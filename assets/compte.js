@@ -1,8 +1,9 @@
 /* ==========================================================================
-   R.O.I — RUN ON INVESTMENT · le compte
+   R.O.I. · RUN ON INVEST · le compte
    Inscription, connexion, espace personnel. Parle à /api/… (server.js).
    Si le site est servi sans serveur (aperçu statique), on bascule sur un
    mode local : les comptes vivent dans le navigateur, et on le dit.
+   Messages au tutoiement (charte V3), identiques à ceux de server.js.
    ========================================================================== */
 (function () {
   'use strict';
@@ -18,11 +19,6 @@
   var SAS = { '5': ['C1', 'C2'], '10': ['D1', 'D2', 'D3'], '21': ['S1', 'S2', 'S3'] };
   var DEPARTS = { S1: '8 h 45', S2: '9 h 10', S3: '9 h 35', D1: '9 h 55', D2: '10 h 15', D3: '10 h 25', C1: '10 h 30', C2: '10 h 45' };
   var sasPour = function (distance, sas) { var l = SAS[distance] || SAS['10']; return l.indexOf(sas) >= 0 ? sas : l[0]; };
-  // Le bandeau du verso : ce que la personne vient chercher.
-  var bandeau = function (objectif) {
-    if (objectif === 'pairs') { return '■ Échanger entre pairs'; }
-    return OBJECTIFS[objectif] ? '■ Cherche : ' + OBJECTIFS[objectif].toLowerCase() : '■ Ce que vous cherchez';
-  };
   /* Le choix du sas suit la distance : seuls les sas de la distance cochée
      restent proposés. Sans JS, toutes les options restent visibles et le
      serveur corrige une combinaison incohérente. */
@@ -87,20 +83,20 @@
       if (methode === 'POST' && chemin === '/api/inscription') {
         var email = String(d.email || '').trim().toLowerCase();
         var erreurs = {};
-        if (!d.prenom) { erreurs.prenom = 'Votre prénom.'; }
-        if (!d.nom) { erreurs.nom = 'Votre nom.'; }
+        if (!String(d.prenom || '').trim()) { erreurs.prenom = 'Ton prénom.'; }
+        if (!String(d.nom || '').trim()) { erreurs.nom = 'Ton nom.'; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erreurs.email = 'Une adresse e-mail valide.'; }
         if (String(d.mdp || '').length < 8) { erreurs.mdp = 'Huit caractères au minimum.'; }
-        if (!d.fonction) { erreurs.fonction = 'Votre fonction, telle qu\'elle figurera sur le dossard.'; }
-        if (!d.entreprise) { erreurs.entreprise = 'Votre entreprise, ou votre nom si vous exercez en propre.'; }
+        if (!String(d.fonction || '').trim()) { erreurs.fonction = 'Ton métier, tel qu\'il figurera sur le dossard.'; }
+        if (!String(d.entreprise || '').trim()) { erreurs.entreprise = 'Ton entreprise, ou ton nom si tu exerces en propre.'; }
         if (!d.consent) { erreurs.consent = 'Il faut accepter les conditions de participation.'; }
         if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Quelques champs à revoir.', champs: erreurs }); }
-        if (l.some(function (c) { return c.email === email; })) { return rep(409, { erreur: 'Un compte existe déjà avec cette adresse.', champs: { email: 'Adresse déjà utilisée. Connectez-vous.' } }); }
+        if (l.some(function (c) { return c.email === email; })) { return rep(409, { erreur: 'Un compte existe déjà avec cette adresse.', champs: { email: 'Adresse déjà utilisée. Connecte-toi.' } }); }
         var now = new Date().toISOString();
         var c = {
           id: 'l-' + Date.now().toString(36), reference: 'E01-L' + String(l.length + 1).padStart(5, '0'),
-          email: email, mdp: local.hache(String(d.mdp)), prenom: d.prenom, nom: d.nom,
-          fonction: d.fonction, entreprise: d.entreprise, profil: d.profil || 'autre', voie: d.voie || 'kbis',
+          email: email, mdp: local.hache(String(d.mdp)), prenom: String(d.prenom).trim(), nom: String(d.nom).trim(),
+          fonction: String(d.fonction).trim(), entreprise: String(d.entreprise).trim(), profil: d.profil || 'autre', voie: d.voie || 'kbis',
           siren: d.siren || '', objectif: OBJECTIFS[d.objectif] ? d.objectif : 'pairs',
           distance: String(d.distance || '10'), sas: sasPour(String(d.distance || '10'), d.sas), formule: d.formule || 'dossard',
           vague: local.vague(), etat: 'demande', cree: now, maj: now
@@ -120,6 +116,7 @@
         try { localStorage.removeItem(CLE_SESSION_LOCALE); } catch (e) { /* privé */ }
         return rep(200, { ok: true });
       }
+      if (methode === 'GET' && chemin === '/api/sante') { return rep(200, { ok: true }); }
       if (chemin === '/api/moi') {
         var moi = local.courant();
         if (!moi) { return rep(401, { erreur: 'Pas de session.' }); }
@@ -142,6 +139,16 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
   function racine() { return document.body.getAttribute('data-racine') || '../'; }
+  // Pose un texte dans tous les éléments marqués data-t="nom".
+  function pose(nom, valeur, r) { $$('[data-t="' + nom + '"]', r).forEach(function (el) { el.textContent = valeur == null ? '' : valeur; }); }
+
+  var LIBELLES = {
+    distance: { '5': '5 km', '10': '10 km', '21': 'Semi-marathon, 21,1 km' },
+    formule: { dossard: 'Dossard', premium: 'Dossard Premium', cercle: 'Cercle R.O.I.' },
+    voie: { kbis: 'Extrait Kbis', sirene: 'Avis de situation SIRENE', cooptation: 'Cooptation employeur' },
+    profil: { entrepreneur: 'Entrepreneur, fondateur, indépendant', intrapreneur: 'Intrapreneur', dirigeant: 'Cadre dirigeant', commercial: 'Commercial, business developer', investisseur: 'Investisseur, conseil', autre: 'Autre' },
+    etat: { demande: 1, justificatif: 2, valide: 3, paye: 4 }
+  };
 
   function marqueNav(compte) {
     try {
@@ -150,29 +157,63 @@
     if (window.roiNavCompte) { window.roiNavCompte(); }
   }
 
+  /* Le dossard : un prénom, un métier, une distance. La taille du prénom suit sa longueur. */
+  function dossard(racineEl, prenom, metier, distance) {
+    if (!racineEl) { return; }
+    prenom = String(prenom || '').trim() || 'Prénom';
+    metier = String(metier || '').trim() || 'Ton métier';
+    var n = prenom.length, p = $('[data-t="prenom"]', racineEl);
+    if (p) { p.textContent = prenom; p.style.fontSize = n <= 6 ? '42px' : n <= 9 ? '31px' : n <= 13 ? '24px' : '20px'; }
+    pose('metier', metier, racineEl);
+    pose('dist', (String(distance) === '21' ? '21,1' : (distance || '10')) + ' km', racineEl);
+    racineEl.setAttribute('aria-label', 'Dossard : ' + prenom + ', ' + metier + '. Édition 01, La Défense, Plénitude Arena.');
+  }
+
+  // Le message d'un champ : data-t="e.<nom>" à l'inscription, "errMdp" dans l'espace.
+  function caseErreur(form, k) { return $('[data-t="e.' + k + '"]', form) || (k === 'mdp' ? $('[data-t="errMdp"]', form) : null); }
+  function effaceErreur(form, k) {
+    var champ = form.elements[k], m = caseErreur(form, k);
+    if (champ && champ.removeAttribute) { champ.removeAttribute('aria-invalid'); }
+    if (m) { m.textContent = ''; }
+    if (k === 'consent') { var c = $('.consent', form); if (c) { c.classList.remove('err'); } }
+  }
   function afficheErreurs(form, rep) {
+    $$('[aria-invalid]', form).forEach(function (e) { e.removeAttribute('aria-invalid'); });
     $$('.champ-err', form).forEach(function (e) { e.textContent = ''; });
-    $$('.champ.err', form).forEach(function (e) { e.classList.remove('err'); });
+    var consent = $('.consent', form);
+    if (consent) { consent.classList.remove('err'); }
+    var premier = null;
+    Object.keys(rep.champs || {}).forEach(function (k) {
+      var champ = form.elements[k], m = caseErreur(form, k);
+      if (m) { m.textContent = rep.champs[k]; }
+      if (k === 'consent' && consent) { consent.classList.add('err'); }
+      if (champ && champ.setAttribute) { champ.setAttribute('aria-invalid', 'true'); premier = premier || champ; }
+    });
     var global = $('.form-msg', form);
-    if (rep.champs) {
-      Object.keys(rep.champs).forEach(function (k) {
-        var champ = form.elements[k] && (form.elements[k].closest ? form.elements[k].closest('.champ') : null);
-        if (!champ && form.elements[k] && form.elements[k][0]) { champ = form.elements[k][0].closest('.champ'); }
-        if (champ) { champ.classList.add('err'); var m = $('.champ-err', champ); if (m) { m.textContent = rep.champs[k]; } }
-      });
+    if (global) { global.textContent = rep.erreur || ''; }
+    // Connexion : pas de message par champ, les deux champs sont marqués.
+    if (rep.erreur && !rep.champs && form.id === 'f-connexion') {
+      $$('input', form).forEach(function (i) { i.setAttribute('aria-invalid', 'true'); });
     }
-    if (global) {
-      global.textContent = rep.erreur || '';
-      global.className = 'form-msg' + (rep.erreur ? ' on' : '');
-    }
-    var premier = $('.champ.err input, .champ.err select', form);
     if (premier) { premier.focus(); }
+  }
+  // Dès qu'on corrige un champ, son message s'efface.
+  function ecouteCorrections(form) {
+    var surSaisie = function (e) {
+      var t = e.target;
+      if (!t.name) { return; }
+      effaceErreur(form, t.name);
+      var global = $('.form-msg', form);
+      if (form.id === 'f-connexion') { $$('[aria-invalid]', form).forEach(function (i) { i.removeAttribute('aria-invalid'); }); }
+      if (global && !$('[aria-invalid]', form)) { global.textContent = ''; }
+    };
+    form.addEventListener('input', surSaisie);
+    form.addEventListener('change', surSaisie);
   }
 
   function noteModeLocal() {
     if (!api.modeLocal) { return; }
-    var n = $('.note-local');
-    if (n) { n.hidden = false; }
+    $$('.note-local').forEach(function (n) { n.hidden = false; });
   }
 
   function donnees(form) {
@@ -192,51 +233,44 @@
   /* -------------------------------------------------------- Inscription ---- */
   var fInscription = $('#f-inscription');
   if (fInscription) {
-    // Le dossard d'aperçu se remplit en tapant : on voit tout de suite ce qu'il portera.
-    var lie = function (nom, cible, defaut) {
-      var i = fInscription.elements[nom], c = $(cible);
-      if (!i || !c) { return; }
-      var maj = function () { c.textContent = i.value.trim() || defaut; };
-      i.addEventListener('input', maj); maj();
-    };
-    lie('fonction', '#ap-fonction', 'Votre fonction');
-    lie('entreprise', '#ap-entreprise', 'Votre entreprise');
-    var apNom = function () {
-      var p = fInscription.elements.prenom.value.trim(), n = fInscription.elements.nom.value.trim();
-      $('#ap-nomcomplet').textContent = (p || n) ? (p + ' ' + n).trim() : 'Votre nom';
-    };
-    fInscription.elements.prenom.addEventListener('input', apNom);
-    fInscription.elements.nom.addEventListener('input', apNom);
-
-    // Ce que vous venez chercher → bandeau du verso.
-    var majObjectif = function () {
-      var e = $('#ap-objectif');
-      if (e) { e.textContent = bandeau(fInscription.elements.objectif.value); }
-    };
-    fInscription.elements.objectif.addEventListener('change', majObjectif);
-    majObjectif();
-    $$('input[name=distance]', fInscription).forEach(function (r) { r.addEventListener('change', function () { filtreSas(fInscription); }); });
-
-    // Une formule peut être pré-choisie depuis la page d'accueil (?formule=premium&distance=10).
+    var el = fInscription.elements;
+    // Une formule ou une distance peut être pré-choisie depuis l'accueil (?formule=premium&distance=10).
     var q = new URLSearchParams(location.search);
     ['formule', 'distance'].forEach(function (k) {
       var v = q.get(k);
-      if (v && fInscription.elements[k]) {
+      if (v && $('input[name=' + k + '][value="' + v.replace(/[^a-z0-9]/g, '') + '"]', fInscription)) {
         $$('input[name=' + k + ']', fInscription).forEach(function (r) { r.checked = (r.value === v); });
+        if (k === 'distance') { el.sas.value = v === '10' ? 'D2' : SAS[v][0]; }
       }
     });
     filtreSas(fInscription);
 
+    // L'aperçu se remplit pendant la saisie : le dossard, puis ce qui ira sur le profil.
+    var apercu = function () {
+      var dist = el.distance.value || '10', sas = sasPour(dist, el.sas.value), v = local.vague();
+      dossard($('.dossard'), el.prenom.value, el.fonction.value, dist);
+      pose('apEntreprise', el.entreprise.value.trim() || 'Ton entreprise');
+      pose('apObjectif', OBJECTIFS[el.objectif.value] || '');
+      pose('apDepart', 'Sas ' + sas + ' · ' + DEPARTS[sas]);
+      pose('apTarif', v.prix + ' € · ' + v.nom);
+    };
+    $$('input[name=distance]', fInscription).forEach(function (r) { r.addEventListener('change', function () { filtreSas(fInscription); }); });
+    fInscription.addEventListener('input', apercu);
+    fInscription.addEventListener('change', apercu);
+    ecouteCorrections(fInscription);
+    apercu();
+    api.appel('GET', '/api/sante').then(noteModeLocal).catch(function () { /* la note attendra l'envoi */ });
+
     fInscription.addEventListener('submit', function (e) {
       e.preventDefault();
       enCours(fInscription, true);
-      var d = donnees(fInscription);
-      api.appel('POST', '/api/inscription', d).then(function (rep) {
+      api.appel('POST', '/api/inscription', donnees(fInscription)).then(function (rep) {
+        noteModeLocal();
         if (rep._status >= 400) { afficheErreurs(fInscription, rep); enCours(fInscription, false); return; }
         marqueNav(rep.compte);
         location.href = racine() + 'espace/' + (rep._local ? '?local=1' : '') + '#bienvenue';
       }).catch(function () {
-        afficheErreurs(fInscription, { erreur: 'Le serveur ne répond pas. Réessayez dans un instant, ou écrivez-nous à contact@runoninvest.fr.' });
+        afficheErreurs(fInscription, { erreur: 'Le service ne répond pas. Réessaie dans un instant, ou écris-nous à contact@runoninvest.fr.' });
         enCours(fInscription, false);
       });
     });
@@ -245,159 +279,141 @@
   /* ---------------------------------------------------------- Connexion ---- */
   var fConnexion = $('#f-connexion');
   if (fConnexion) {
+    ecouteCorrections(fConnexion);
+    api.appel('GET', '/api/sante').then(noteModeLocal).catch(function () { /* la note attendra l'envoi */ });
     fConnexion.addEventListener('submit', function (e) {
       e.preventDefault();
       enCours(fConnexion, true);
       api.appel('POST', '/api/connexion', donnees(fConnexion)).then(function (rep) {
+        noteModeLocal();
         if (rep._status >= 400) { afficheErreurs(fConnexion, rep); enCours(fConnexion, false); return; }
         marqueNav(rep.compte);
         var suite = new URLSearchParams(location.search).get('suite');
         location.href = racine() + (suite && /^[a-z-]+\/$/.test(suite) ? suite : 'espace/');
       }).catch(function () {
-        afficheErreurs(fConnexion, { erreur: 'Le serveur ne répond pas. Réessayez dans un instant.' });
+        afficheErreurs(fConnexion, { erreur: 'Le service ne répond pas. Réessaie dans un instant.' });
         enCours(fConnexion, false);
       });
     });
   }
 
   /* ------------------------------------------------------------- Espace ---- */
-  var espace = $('#espace');
-  if (espace) {
-    var LIBELLES = {
-      distance: { '5': '5 km', '10': '10 km', '21': 'Semi-marathon, 21,1 km' },
-      formule: { dossard: 'Dossard', premium: 'Dossard Premium', cercle: 'Cercle R.O.I' },
-      voie: { kbis: 'Extrait Kbis', sirene: 'Avis de situation SIRENE', cooptation: 'Cooptation employeur' },
-      profil: { entrepreneur: 'Entrepreneur, fondateur, indépendant', intrapreneur: 'Intrapreneur', dirigeant: 'Cadre dirigeant', commercial: 'Commercial, business developer', investisseur: 'Investisseur, conseil', autre: 'Autre' },
-      etat: { demande: 1, justificatif: 2, valide: 3, paye: 4 }
-    };
-
+  var fProfil = $('#f-profil');
+  if (fProfil) {
     var rend = function (c) {
-      espace.hidden = false;
-      $('#es-prenom').textContent = c.prenom;
-      $('#es-ref').textContent = c.reference;
-      $('#es-vague').textContent = c.vague ? c.vague.nom : '—';
-      // Le dossard : recto la course, verso le profil — le même objet qu'à l'accueil.
-      $('#es-d-nom').textContent = (c.prenom + ' ' + c.nom).trim();
-      $('#es-d-fonction').textContent = c.fonction;
-      $('#es-d-entreprise').textContent = c.entreprise;
-      $('#es-d-dist').textContent = (c.distance === '21' ? '21,1' : c.distance) + ' KM';
-      $('#es-d-objectif').textContent = bandeau(c.objectif);
-      $('#es-d-num').textContent = c.reference.slice(-3);
-
-      $('#es-distance').textContent = LIBELLES.distance[c.distance] || c.distance;
+      $$('[data-if="pret"]').forEach(function (s) { s.hidden = false; });
       var sas = sasPour(c.distance, c.sas);
-      $('#es-sas').textContent = 'Sas ' + sas + ', départ ' + DEPARTS[sas];
-      $('#es-objectif').textContent = OBJECTIFS[c.objectif] || '—';
-      $('#es-formule').textContent = LIBELLES.formule[c.formule] || c.formule;
-      $('#es-voie').textContent = LIBELLES.voie[c.voie] || c.voie;
-      $('#es-profil').textContent = LIBELLES.profil[c.profil] || c.profil;
-      // Seul le tarif de la vague est affiché : les conditions d'une formule
-      // Premium ou Cercle sont précisées à la validation, pas ici.
-      $('#es-prix').textContent = c.vague ? c.vague.prix + ' € — vague ' + c.vague.nom : '—';
-      $('#es-prix-note').textContent = (c.formule !== 'dossard' ? 'Tarif de la vague. Les conditions de la formule ' + (LIBELLES.formule[c.formule] || c.formule) + ' vous sont précisées à la validation. ' : '') + 'Prélevé après validation. En cas de refus, aucun montant n\'est prélevé.';
-      $('#es-cercle-note').hidden = c.formule !== 'cercle';
+      var nomFormule = LIBELLES.formule[c.formule] || c.formule, nomVoie = LIBELLES.voie[c.voie] || c.voie;
+      pose('c.prenom', c.prenom);
+      pose('c.reference', c.reference);
+      pose('vagueNom', c.vague ? c.vague.nom : '');
+      dossard($('.dossard'), c.prenom, c.fonction, c.distance);
 
       // Les quatre étapes du dossier.
       var n = LIBELLES.etat[c.etat] || 1;
-      $$('.etape-suivi', espace).forEach(function (el, i) {
-        el.classList.toggle('fait', i + 1 < n);
-        el.classList.toggle('cours', i + 1 === n);
-        el.removeAttribute('aria-current');
-        if (i + 1 === n) { el.setAttribute('aria-current', 'step'); }
+      $$('.etape').forEach(function (li, i) {
+        var k = i + 1;
+        if (k === n) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
+        pose('e' + k + '.l', k < n ? '✓ Fait' : k === n ? 'En cours' : 'À venir', li);
       });
+
+      pose('distance', LIBELLES.distance[c.distance] || c.distance);
+      pose('depart', 'Sas ' + sas + ', départ ' + DEPARTS[sas]);
+      pose('objectif', OBJECTIFS[c.objectif] || 'À renseigner');
+      pose('formule', nomFormule);
+      pose('cercleNote', c.formule === 'cercle' ? 'Le Cercle se confirme sur cooptation. Ta demande est enregistrée, réponse sous 48 heures ouvrées.' : '');
+      // Seul le tarif de la vague est affiché : les conditions d'une formule
+      // Premium ou Cercle sont précisées à la validation, pas ici.
+      pose('prix', c.vague ? c.vague.prix + ' € · vague ' + c.vague.nom : '');
+      pose('prixNote', (c.formule !== 'dossard' ? 'Tarif de la vague. Les conditions de la formule ' + nomFormule + ' te sont précisées à la validation. ' : '') + 'Prélevé après validation. En cas de refus, aucun montant n\'est prélevé.');
+      pose('profil', LIBELLES.profil[c.profil] || c.profil);
+      pose('voie', nomVoie);
+
       var mailto = $('#es-justif');
       if (mailto) {
-        mailto.href = 'mailto:dossiers@runoninvest.fr?subject=' + encodeURIComponent('Justificatif — dossier ' + c.reference) +
-          '&body=' + encodeURIComponent('Bonjour,\n\nCi-joint mon justificatif (' + (LIBELLES.voie[c.voie] || c.voie) + ') pour le dossier ' + c.reference + '.\n\n' + c.prenom + ' ' + c.nom + '\n' + c.fonction + ' — ' + c.entreprise);
+        mailto.href = 'mailto:dossiers@runoninvest.fr?subject=' + encodeURIComponent('Justificatif, dossier ' + c.reference) +
+          '&body=' + encodeURIComponent('Bonjour,\n\nCi-joint mon justificatif (' + nomVoie + ') pour le dossier ' + c.reference + '.\n\n' + c.prenom + ' ' + (c.nom || '') + '\n' + c.fonction + ', ' + (c.entreprise || ''));
       }
-
       // Le pont vers l'app : le même dossard, sur une autre origine. Elle
       // relit le dossier avec la référence et l'e-mail (GET /api/dossier).
       var lienApp = $('#es-app');
-      if (lienApp) {
-        lienApp.href = APP + '/?dossier=' + encodeURIComponent(c.reference) + '&email=' + encodeURIComponent(c.email);
-        lienApp.target = '_blank';
-      }
-      var refApp = $('#es-app-ref');
-      if (refApp) { refApp.textContent = c.reference; }
+      if (lienApp) { lienApp.href = APP + '/?dossier=' + encodeURIComponent(c.reference) + '&email=' + encodeURIComponent(c.email || ''); }
 
-      // Formules : la carte de la formule courante est marquée.
-      $$('.formule-choix', espace).forEach(function (el) {
-        var f = el.getAttribute('data-formule');
-        el.classList.toggle('courante', f === c.formule);
-        var b = $('button', el);
-        if (b) {
-          b.disabled = (f === c.formule);
-          b.textContent = f === c.formule ? 'Votre formule' : (f === 'cercle' ? 'Demander une place' : f === 'premium' ? 'Passer en Premium' : 'Revenir au Dossard');
-        }
+      // Formules : la carte de la formule courante passe à l'encre.
+      $$('.formule-choix').forEach(function (carte) {
+        var f = carte.getAttribute('data-formule'), on = f === c.formule, b = $('.formule-btn', carte);
+        carte.classList.toggle('courante', on);
+        if (!b) { return; }
+        b.disabled = on;
+        b.firstElementChild.textContent = on ? 'Ta formule' : (f === 'cercle' ? 'Demander une place' : f === 'premium' ? 'Passer en Premium' : 'Revenir au Dossard');
+        b.lastElementChild.textContent = on ? '✓' : '→';
       });
 
       // Formulaire de profil pré-rempli.
-      var fp = $('#f-profil');
-      if (fp) {
-        ['prenom', 'nom', 'fonction', 'entreprise', 'profil', 'voie', 'siren', 'objectif'].forEach(function (k) { if (fp.elements[k]) { fp.elements[k].value = c[k] || ''; } });
-        $$('input[name=distance]', fp).forEach(function (r) { r.checked = (r.value === c.distance); });
-        if (fp.elements.sas) { fp.elements.sas.value = sasPour(c.distance, c.sas); filtreSas(fp); }
-      }
+      ['prenom', 'nom', 'fonction', 'entreprise', 'profil', 'voie', 'siren', 'objectif'].forEach(function (k) { if (fProfil.elements[k]) { fProfil.elements[k].value = c[k] || ''; } });
+      $$('input[name=distance]', fProfil).forEach(function (r) { r.checked = (r.value === c.distance); });
+      fProfil.elements.sas.value = sas;
+      filtreSas(fProfil);
       marqueNav(c);
     };
 
-    var charge = function () {
-      api.appel('GET', '/api/moi').then(function (rep) {
-        noteModeLocal();
-        if (rep._status >= 400) {
-          marqueNav(null);
-          location.replace(racine() + 'connexion/?suite=espace/');
-          return;
-        }
-        rend(rep.compte);
-        if (location.hash === '#bienvenue') { var b = $('#es-bienvenue'); if (b) { b.hidden = false; } }
-      }).catch(function () {
-        location.replace(racine() + 'connexion/?suite=espace/');
-      });
-    };
-    charge();
+    var versConnexion = function () { location.replace(racine() + 'connexion/?suite=espace/'); };
+    api.appel('GET', '/api/moi').then(function (rep) {
+      noteModeLocal();
+      if (rep._status >= 400) { marqueNav(null); versConnexion(); return; }
+      rend(rep.compte);
+      if (location.hash === '#bienvenue') { $$('[data-if="bienvenue"]').forEach(function (b) { b.hidden = false; }); }
+    }).catch(versConnexion);
 
     // Changer de formule.
-    $$('.formule-choix button', espace).forEach(function (b) {
+    $$('.formule-choix').forEach(function (carte) {
+      var b = $('.formule-btn', carte);
+      if (!b) { return; }
       b.addEventListener('click', function () {
-        var f = b.closest('.formule-choix').getAttribute('data-formule');
+        var f = carte.getAttribute('data-formule');
         b.disabled = true;
         api.appel('PATCH', '/api/moi', { formule: f }).then(function (rep) {
-          if (rep._status < 400) { rend(rep.compte); var m = $('#es-formule-msg'); if (m) { m.textContent = f === 'cercle' ? 'Demande transmise. Le Cercle se confirme sur cooptation, réponse sous 48 heures ouvrées.' : 'Formule mise à jour.'; m.className = 'form-msg ok on'; } }
-        });
+          if (rep._status >= 400) { b.disabled = false; return; }
+          rend(rep.compte);
+          var m = $('#es-formule-msg');
+          if (m) { m.textContent = f === 'cercle' ? 'Demande transmise. Le Cercle se confirme sur cooptation, réponse sous 48 heures ouvrées.' : 'Formule mise à jour.'; }
+        }).catch(function () { b.disabled = false; });
       });
     });
 
     // Mettre à jour le profil.
-    var fProfil = $('#f-profil');
-    if (fProfil) {
-      $$('input[name=distance]', fProfil).forEach(function (r) { r.addEventListener('change', function () { filtreSas(fProfil); }); });
-      fProfil.addEventListener('submit', function (e) {
-        e.preventDefault();
-        enCours(fProfil, true);
-        var d = donnees(fProfil);
-        if (!d.mdp) { delete d.mdp; }
-        api.appel('PATCH', '/api/moi', d).then(function (rep) {
-          enCours(fProfil, false);
-          if (rep._status >= 400) { afficheErreurs(fProfil, rep); return; }
-          rend(rep.compte);
-          if (fProfil.elements.mdp) { fProfil.elements.mdp.value = ''; }
-          afficheErreurs(fProfil, {});
-          var m = $('.form-msg', fProfil); m.textContent = 'Enregistré. Votre dossard est à jour.'; m.className = 'form-msg ok on';
-        });
-      });
-    }
-
-    // Se déconnecter.
-    $$('.deconnexion').forEach(function (b) {
-      b.addEventListener('click', function (e) {
-        e.preventDefault();
-        api.appel('POST', '/api/deconnexion').then(function () {
-          marqueNav(null);
-          location.href = racine();
-        });
-      });
+    $$('input[name=distance]', fProfil).forEach(function (r) { r.addEventListener('change', function () { filtreSas(fProfil); }); });
+    ecouteCorrections(fProfil);
+    fProfil.addEventListener('submit', function (e) {
+      e.preventDefault();
+      enCours(fProfil, true);
+      var d = donnees(fProfil);
+      delete d.consent;
+      if (!d.mdp) { delete d.mdp; }
+      api.appel('PATCH', '/api/moi', d).then(function (rep) {
+        enCours(fProfil, false);
+        if (rep._status >= 400) {
+          // Dans l'espace, l'erreur se lit sous le champ concerné, pas à côté du bouton.
+          var champs = rep.champs || { mdp: rep.erreur };
+          afficheErreurs(fProfil, { champs: champs });
+          return;
+        }
+        afficheErreurs(fProfil, {});
+        rend(rep.compte);
+        fProfil.elements.mdp.value = '';
+        $('.form-msg', fProfil).textContent = 'Enregistré. Ton dossard est à jour.';
+      }).catch(function () { enCours(fProfil, false); });
     });
   }
+
+  /* -------------------------------------------------------- Déconnexion ---- */
+  $$('.deconnexion').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      api.appel('POST', '/api/deconnexion').then(function () {
+        marqueNav(null);
+        location.href = racine();
+      });
+    });
+  });
 })();

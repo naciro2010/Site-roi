@@ -197,18 +197,18 @@ async function api(req, res, url) {
     const prenom = texte(d.prenom, 60), nom = texte(d.nom, 60);
     const fonction = texte(d.fonction, 80), entreprise = texte(d.entreprise, 80);
     const erreurs = {};
-    if (!prenom) { erreurs.prenom = 'Votre prénom.'; }
-    if (!nom) { erreurs.nom = 'Votre nom.'; }
+    if (!prenom) { erreurs.prenom = 'Ton prénom.'; }
+    if (!nom) { erreurs.nom = 'Ton nom.'; }
     if (!emailValide(email)) { erreurs.email = 'Une adresse e-mail valide.'; }
     if (mdp.length < 8) { erreurs.mdp = 'Huit caractères au minimum.'; }
-    if (!fonction) { erreurs.fonction = 'Votre fonction, telle qu\'elle figurera sur le dossard.'; }
-    if (!entreprise) { erreurs.entreprise = 'Votre entreprise, ou votre nom si vous exercez en propre.'; }
+    if (!fonction) { erreurs.fonction = 'Ton métier, tel qu\'il figurera sur le dossard.'; }
+    if (!entreprise) { erreurs.entreprise = 'Ton entreprise, ou ton nom si tu exerces en propre.'; }
     if (!d.consent) { erreurs.consent = 'Il faut accepter les conditions de participation.'; }
     if (Object.keys(erreurs).length) { return json(res, 422, { erreur: 'Quelques champs à revoir.', champs: erreurs }); }
 
     const b = charge();
     if (b.comptes.some(function (c) { return c.email === email; })) {
-      return json(res, 409, { erreur: 'Un compte existe déjà avec cette adresse.', champs: { email: 'Adresse déjà utilisée. Connectez-vous.' } });
+      return json(res, 409, { erreur: 'Un compte existe déjà avec cette adresse.', champs: { email: 'Adresse déjà utilisée. Connecte-toi.' } });
     }
     const distance = dansListe(String(d.distance), DISTANCES, '10');
     const n = b.suite++;
@@ -350,7 +350,7 @@ function statique(req, res, url) {
   }
   if (!st || !st.isFile()) {
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end('<!doctype html><meta charset="utf-8"><title>404 — R.O.I</title><body style="font-family:system-ui;background:#070707;color:#EFEBE2;padding:10vh 8vw"><p style="font:700 12px/1 monospace;letter-spacing:.2em;color:#FF4400">404</p><h1 style="font-weight:300;text-transform:uppercase">Hors parcours.</h1><p><a href="/" style="color:#EFEBE2">← Retour au départ</a></p>');
+    return res.end('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>404 · R.O.I.</title><body style="margin:0;font-family:system-ui,sans-serif;background:#EFEDE8;color:#111111;padding:10vh 8vw"><p style="font:600 12px/1 system-ui,sans-serif;letter-spacing:.18em;color:#B5412B">404</p><h1 style="font-weight:900;text-transform:uppercase;letter-spacing:-.03em">Hors parcours.</h1><p><a href="/" style="color:#B5412B">← Retour au départ</a></p>');
   }
   const ext = path.extname(fichier).toLowerCase();
   const entetes = {
@@ -379,7 +379,7 @@ const serveur = http.createServer(function (req, res) {
 
 if (require.main === module) {
   serveur.listen(PORT, '0.0.0.0', function () {
-    console.log('R.O.I — Run On Investment · http://localhost:' + PORT + ' · données : ' + FICHIER);
+    console.log('R.O.I. · Run On Invest · http://localhost:' + PORT + ' · données : ' + FICHIER);
   });
 }
 

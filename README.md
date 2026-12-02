@@ -1,4 +1,4 @@
-# R.O.I — Run On Investment
+# R.O.I. · Run On Invest
 
 Site officiel de **R.O.I — Run On Investment** : un événement de networking pour entrepreneurs, dirigeants, commerciaux et investisseurs. Le matin, une course de 5, 10 ou 21,1 km entre les tours de Paris La Défense. L'après-midi, des rencontres d'affaires dans Paris La Défense Arena, avec celles et ceux qui viennent de courir. Un seul dossard pour les deux. Première édition en septembre 2027.
 
@@ -6,23 +6,19 @@ Site officiel de **R.O.I — Run On Investment** : un événement de networking 
 
 Le site n'est plus 100 % statique : un petit serveur Node sans dépendance (`server.js`) le sert **et** porte l'inscription, la connexion et l'espace personnel. Voir « Le compte » plus bas.
 
-## Identité visuelle « La Ligne »
+## Identité visuelle : charte V3 (19/11/2026)
 
-Le site (refonte from scratch) reprend le système des affiches R.O.I. : deux fonds grainés (encre et craie), une typo fine étirée, un seul accent orange en barre.
+Le site applique la charte graphique V3, portée depuis le projet de design (écrans Accueil, Pour qui, Inscription, Connexion, Espace).
 
-- **Palette** : encre `#0A0A0A` et craie `#EFEBE2`, tous deux recouverts d'un grain photographique — les sections alternent les deux fonds comme les affiches alternent noir et papier. Orange impact `#FF4400` en accent unique : la barre sous les titres, les puces, quelques CTA.
-- **Typographies** (100 % auto-hébergées, dossier `fonts/`) : Archivo variable en **graisse fine (250) et chasse étendue (125 %)** pour tous les titres — le style « CE N'EST PAS UN CLUB DE RUNNING. » — + JetBrains Mono pour les labels, la nav, les boutons et toute la data (`COURSE & NETWORKING — ENTREPRENEURS`).
-- **Motifs signature** : la ligne (trait fin + damier d'arrivée), le logotype `R■O■I` à points carrés orange. Les sections sont numérotées `01…08` sur l'accueil et `01…05` sur `/pour-qui`, avec de vraies heures dans les programmes ; la convention chrono **T– / T+** ne subsiste que dans `/espace`.
+- **Palette** : craie `#EFEDE8`, encre `#111111`, terracotta `#B5412B` (accent sur fond clair et aplats), terracotta clair `#D9573C` (le même accent sur l'encre), gris `#8C877E`. Les cinq couleurs sont des variables CSS en tête de `assets/roi.css`.
+- **Typographie** : une seule famille, Archivo variable, auto-hébergée (`fonts/`). 900 étendu en capitales pour les titres, 600 en capitales espacées pour les mentions, 400 pour le texte. JetBrains Mono n'est plus utilisée par ces pages.
+- **Logotype** : `R.O.I.` avec le O en pastille, dans la nav, le pied de page et sur le dossard.
+- **Le dossard** : un prénom, un métier, une distance. Il se remplit pendant la saisie à l'inscription et se retrouve dans l'espace.
+- **Nom** : le site dit « Run On Invest » et signe « We run. We talk. We invest. ».
 
-Aucune dépendance externe (pas de Google Fonts, pas de JS tiers, pas de paquet npm).
+**Où vit le style.** `assets/roi.css` porte les primitives (titres `t-*`, mentions `cap-*`, boutons `btn-*`, champs, nav) et tous les états (survol, focus, sélection, erreur). Le placement propre à chaque bloc (marges, grilles, tailles ponctuelles) est en ligne dans le HTML, tel qu'il sort du projet de design. Une propriété qui change au survol ou selon l'état ne doit jamais rester en ligne : elle passe dans une classe.
 
-## Les quatre gestes d'interface
-
-Tout part du même motif : **la ligne**. Rien n'est décoratif au sens strict — chaque élément dit quelque chose de l'événement.
-
-1. **La typo évidée.** Les titres marchent en deux temps : le premier plein, le second tracé au contour (`.creuse`, via `-webkit-text-stroke`). C'est le geste des affiches. En dessous de 620 px le corps devient trop petit pour qu'un contour reste lisible : on revient au plein.
-2. **La ligne de progression.** Le filet sous la nav se remplit d'orange à mesure qu'on descend, **damier d'arrivée en tête**. La largeur passe par la variable `--progres` posée en JS ; la nav surligne au passage la section courante.
-3. **Le dossard recto/verso.** « Un seul dossard : il te fait franchir la ligne, puis il devient ton profil » — la phrase existait, l'objet non. Recto la course (numéro, chrono, œillets d'épingle), verso le réseau (nom, fonction, entreprise). **Le même papier des deux côtés** : c'est justement l'argument. Retournable au clic et au clavier (`aria-pressed`).
+> ⚠️ **Sections plus bas à relire.** Les parties « Accessibilité », « La page d'accueil, en huit temps » et « Les animations explicatives » décrivent encore l'ancienne identité (orange `#FF4400`, dossard recto/verso). L'accueil compte maintenant deux animations (la journée heure par heure, le plan des départs) et la démonstration de l'app. `og.png`, `favicon.svg` et les icônes PNG sont encore aux anciennes couleurs.
 
 ## Le positionnement : un événement de networking, pas une course avec afterwork
 
@@ -98,9 +94,9 @@ Ce discours vit à deux endroits : la section `06 / POUR QUI` de la page d'accue
 - **JSON-LD** : `url`, `image`, `inLanguage` sur l'événement, `url` sur les offres.
 - **Robustesse** : contenu visible sans JavaScript (`.no-js`), `.sr-only` pour le `<h1>` d'accueil, ancres décalées sous le header sticky.
 
-## Le registre : vouvoiement, phrases factuelles
+## Le registre : tutoiement, phrases factuelles
 
-Tout le contenu visible est au **vouvoiement** — accueil, `/pour-qui`, les trois pages de compte, et les messages de validation de `assets/compte.js` et `server.js`, qui sont identiques de part et d'autre. L'audience est composée de dirigeants, d'investisseurs et de cadres dirigeants, pour un dossard à 350–500 €.
+Depuis la charte V3, tout le contenu visible est au **tutoiement** : accueil, `/pour-qui`, les trois pages de compte, et les messages de validation de `assets/compte.js` et `server.js`, qui sont identiques de part et d'autre.
 
 Trois règles tenues sur l'ensemble des pages :
 

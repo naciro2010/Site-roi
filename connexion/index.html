@@ -1,112 +1,91 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="no-js">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Connexion — R.O.I · Run On Investment</title>
-<meta name="description" content="Retrouvez votre dossier R.O.I : votre dossard, votre formule et l'avancement de votre validation.">
+<title>Connexion · R.O.I. · Run On Invest</title>
+<meta name="description" content="Retrouve ton dossier R.O.I. : son avancement, ton dossard, ton sas de départ et ta formule.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#070707">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23070707'/%3E%3Crect y='7' width='16' height='1' fill='%23EFEBE2' opacity='.45'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%23FF4400'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#EFEDE8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script>document.documentElement.classList.remove('no-js')</script>
+
 <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/roi.css">
 </head>
-<body data-racine="../">
+<body data-racine="../" data-page="connexion">
 
 <a class="skip" href="#top">Aller au contenu</a>
 
-<header>
-  <div class="nav-in">
-    <a class="logo" href="../" aria-label="R.O.I — Run On Investment">R<i></i>O<i></i>I</a>
-    <button class="burger" aria-expanded="false" aria-controls="nav-links">Menu</button>
-    <ul class="nav-links" id="nav-links">
-      <li><a href="../#comment">Comment ça marche</a></li>
-      <li><a href="../#course">La course</a></li>
-      <li><a href="../#arena">L'Arena</a></li>
-      <li><a href="../pour-qui/">Pour qui</a></li>
-      <li><a href="../#dossards">Dossards</a></li>
-      <li><a class="nav-compte" href="./" aria-current="page">Connexion</a></li>
-      <li><a class="nav-cta" href="../inscription/">Demander un dossard</a></li>
-    </ul>
-    <div class="progres" aria-hidden="true"><i></i></div>
-  </div>
+<header class="nav" id="nav">
+<div class="nav-in">
+<a class="logo" href="../" aria-label="R.O.I. Run On Invest, retour à l'accueil"><span>R</span><i class="logo-pt"></i><span class="logo-o"><span></span></span><i class="logo-pt"></i><span>I</span><i class="logo-pt"></i></a>
+<button type="button" class="nav-burger" aria-expanded="false" aria-controls="roi-menu">Menu</button>
+<nav id="roi-menu" class="nav-liens" aria-label="Navigation principale">
+<a href="../#comment" data-section="comment">La journée</a>
+<a href="../#course" data-section="course">La course</a>
+<a href="../#arena" data-section="arena">L'Arena</a>
+<a href="../#app" data-section="app">L'app</a>
+<a href="../pour-qui/">Pour qui</a>
+<a href="../#dossards" data-section="dossards">Dossards</a>
+<a class="nav-compte" href="./" aria-current="page">Connexion</a>
+<a class="nav-cta" href="../inscription/">Demander un dossard</a>
+</nav>
+</div>
+<div class="nav-progres" aria-hidden="true"></div>
 </header>
 
-<main id="top">
-<section class="page-hero court">
-  <div class="wrap">
-    <a class="retour" href="../">← Retour à l'accueil</a>
-    <div class="page-hero-in" style="padding-top:clamp(24px,3vw,40px)">
-      <span class="tmark"><b>MON ESPACE</b> / ÉDITION 01</span>
-      <h1>Retrouvez<br><span class="creuse">votre dossier.</span></h1>
-      <p class="chapeau">Dans votre espace&nbsp;: l'avancement de votre dossier, votre dossard, votre sas de départ et votre formule.</p>
-    </div>
-  </div>
-</section>
-
-<section class="light" style="padding-top:clamp(40px,5vw,64px)">
-  <div class="wrap compte-grid">
-    <div>
-      <p class="note-local" hidden><b>APERÇU SANS SERVEUR</b> — les comptes créés ici n'existent que dans ce navigateur.</p>
-      <form class="roi etroit" id="f-connexion" novalidate>
-        <p class="form-msg" role="alert"></p>
-        <fieldset>
-          <legend><span class="tmark"><b>01</b></span> Se connecter</legend>
-          <div class="champs">
-            <div class="champ large">
-              <label for="email">E-mail</label>
-              <input id="email" name="email" type="email" autocomplete="username" inputmode="email" required>
-              <span class="champ-err" aria-live="polite"></span>
-            </div>
-            <div class="champ large">
-              <label for="mdp">Mot de passe</label>
-              <input id="mdp" name="mdp" type="password" autocomplete="current-password" required>
-              <span class="champ-err" aria-live="polite"></span>
-              <span class="aide">Mot de passe oublié&nbsp;? Écrivez-nous à <a href="mailto:contact@runoninvest.fr?subject=Mot%20de%20passe%20%E2%80%94%20R.O.I" style="color:inherit">contact@runoninvest.fr</a>, nous vous renvoyons un accès.</span>
-            </div>
-          </div>
-        </fieldset>
-        <div class="form-pied">
-          <button class="btn btn-impact" type="submit"><span>Ouvrir mon espace</span><span class="arr">→</span></button>
-          <p class="alt">Pas encore de dossard&nbsp;? <a href="../inscription/">Demander un dossard</a></p>
-        </div>
-      </form>
-    </div>
-
-    <aside class="colle" aria-hidden="true">
-      <div class="dossard" aria-pressed="false">
-        <span class="d-inner">
-          <span class="d-face d-recto">
-            <span class="d-head"><span class="d-logo">R<i></i>O<i></i>I</span><span class="d-ed">Édition 01</span></span>
-            <span class="d-num">···</span>
-            <span class="d-foot"><span>Paris La Défense</span><span>Sept. 2027</span></span>
-          </span>
-          <span class="d-face d-verso">
-            <span class="d-head"><span class="d-logo">R<i></i>O<i></i>I</span><span class="d-ed">Profil</span></span>
-            <span class="d-champs">
-              <span class="d-champ"><b>Nom</b><span>Votre nom</span></span>
-              <span class="d-champ"><b>Fonction</b><span>Votre fonction</span></span>
-              <span class="d-champ"><b>Entreprise</b><span>Votre entreprise</span></span>
-            </span>
-            <span class="d-actif">■ Ce que vous cherchez</span>
-          </span>
-        </span>
-      </div>
-      <p class="dossard-legende">Un seul dossard. Côté course, un numéro et un temps. Côté réseau, <b>vos nom, fonction et entreprise, et ce que vous venez chercher.</b></p>
-    </aside>
-  </div>
+<main id="top" style="min-height:70vh">
+<section style="padding:clamp(24px,3.4vw,44px) 0 clamp(56px,8vw,112px)">
+<div class="wrap">
+<a href="../" class="lien-encre cap-16">← Retour à l'accueil</a>
+<p class="cap" style="margin:clamp(28px,4vw,56px) 0 0;color:var(--terre)">Mon espace · Édition 01</p>
+<h1 class="t-h1" style="margin:14px 0 0;text-wrap:balance">Retrouve ton dossier.</h1>
+<p class="chapo" style="margin:22px 0 0;max-width:60ch">Dans ton espace&nbsp;: l'avancement de ton dossier, ton dossard, ton sas de départ et ta formule.</p>
+<div style="margin-top:clamp(32px,5vw,64px);border-top:2px solid var(--encre);padding-top:clamp(28px,4vw,48px);display:flex;flex-wrap:wrap;gap:40px clamp(32px,6vw,96px);align-items:flex-start">
+<form id="f-connexion" novalidate style="flex:1.3 1 340px;min-width:0;max-width:560px">
+<p class="note-local" hidden style="margin:0 0 22px;border:1px solid var(--gris);padding:12px 14px;font-size:14px;line-height:1.45"><b class="cap-s">Aperçu sans serveur.</b> Les comptes créés ici n'existent que dans ce navigateur.</p>
+<p role="alert" class="form-msg"></p>
+<div style="display:flex;flex-direction:column;gap:18px">
+<div><label for="c-email" class="etq-champ">E-mail</label><input id="c-email" name="email" type="email" autocomplete="username" inputmode="email" class="champ"></div>
+<div><label for="c-mdp" class="etq-champ">Mot de passe</label><input id="c-mdp" name="mdp" type="password" autocomplete="current-password" class="champ"><span style="display:block;margin-top:6px;font-size:14px;line-height:1.45">Mot de passe oublié&nbsp;? Écris-nous à <a href="mailto:contact@runoninvest.fr?subject=Mot%20de%20passe%20R.O.I." style="color:var(--terre)">contact@runoninvest.fr</a>, on te renvoie un accès.</span></div>
+</div>
+<div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center">
+<button type="submit" class="btn btn-terre"><span>Ouvrir mon espace</span><span aria-hidden="true">→</span></button>
+<p style="margin:0;font-size:15px">Pas encore de dossard&nbsp;? <a href="../inscription/" style="color:var(--terre);font-weight:600">Demander un dossard</a></p>
+</div>
+</form>
+<aside aria-hidden="true" style="flex:1 1 300px;min-width:0;max-width:440px">
+<div style="background:var(--terre);padding:clamp(18px,2.6vw,28px)">
+<div role="img" aria-label="Dossard : Prénom, Ton métier. Édition 01, La Défense, Plénitude Arena." class="dossard fond-craie" style="box-sizing:border-box;position:relative;padding:clamp(34px,5vw,46px) clamp(26px,4vw,38px)">
+<i class="oeillet" style="top:10px;left:10px"></i><i class="oeillet" style="top:10px;right:10px"></i><i class="oeillet" style="bottom:10px;left:10px"></i><i class="oeillet" style="bottom:10px;right:10px"></i>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><span style="display:inline-flex;align-items:flex-end;gap:.06em;font:900 expanded 22px/.72 Archivo,sans-serif"><span>R</span><i class="logo-pt"></i><span class="logo-o"><span></span></span><i class="logo-pt"></i><span>I</span><i class="logo-pt"></i></span><span style="font:600 11px/1 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap">Éd. 01 · <span data-t="dist">10 km</span></span></div>
+<p data-t="prenom" style="margin:24px 0 0;font:900 expanded 42px/.98 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase;overflow-wrap:anywhere">Prénom</p>
+<p data-t="metier" style="margin:10px 0 0;font-size:clamp(19px,2.4vw,24px);line-height:1.25;overflow-wrap:anywhere">Ton métier</p>
+<p class="cap-s" style="margin:24px 0 0;border-top:2px solid var(--encre);padding-top:12px">La Défense · Plénitude Arena</p>
+</div>
+</div>
+<p class="c-15" style="margin:14px 0 0">Un seul dossard. Dessus&nbsp;: <b>ton prénom et ton métier.</b> Le reste, ton entreprise et ce que tu viens chercher, est sur ton profil dans l'app.</p>
+</aside>
+</div>
+</div>
 </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div class="foot-bottom" style="padding-top:0">
-      <span>© R.O.I — RUN ON INVESTMENT · ÉDITION 01 · 2027</span>
-      <span><a href="mailto:contact@runoninvest.fr" style="text-decoration:none">CONTACT@RUNONINVEST.FR</a></span>
-      <span>PARIS LA DÉFENSE — GRANDE ARCHE</span>
-    </div>
-  </div>
+<footer class="fond-encre" style="padding:clamp(48px,6vw,80px) 0 32px">
+<div class="wrap">
+
+<div style="display:flex;justify-content:space-between;gap:12px 32px;flex-wrap:wrap;padding-top:0;font:600 11px/1.5 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gris)">
+<span>© R.O.I. · Run On Invest · Édition 01 · 2027</span>
+
+<a href="mailto:contact@runoninvest.fr" class="lien-gris">contact@runoninvest.fr</a>
+<span>La Défense · Grande Arche</span>
+</div>
+</div>
 </footer>
 
 <script src="../assets/roi.js"></script>

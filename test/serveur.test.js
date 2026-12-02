@@ -32,7 +32,7 @@ function appel(base, methode, chemin, corps, cookie) {
     const r = await appel(base, 'GET', '/');
     assert.equal(r.status, 200);
     assert.match(r.headers.get('content-type'), /text\/html/);
-    assert.match(await r.text(), /Run On Investment/);
+    assert.match(await r.text(), /Run On Invest/);
   });
   await t('/pour-qui redirige vers /pour-qui/', async function () {
     const r = await appel(base, 'GET', '/pour-qui');
@@ -51,7 +51,7 @@ function appel(base, methode, chemin, corps, cookie) {
     }
   });
   await t('woff2 servi avec le bon type', async function () {
-    const r = await appel(base, 'GET', '/fonts/jetbrains-mono-latin-500-normal.woff2');
+    const r = await appel(base, 'GET', '/fonts/archivo-latin-wdth-normal.woff2');
     assert.equal(r.status, 200);
     assert.equal(r.headers.get('content-type'), 'font/woff2');
   });
