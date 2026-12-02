@@ -1,5 +1,6 @@
-/* Parcours complet du compte contre le serveur, sur un fichier de données jetable.
-   Lancer : npm test */
+/* Parcours complet contre le serveur, sur une base jetable : statique,
+   préinscription, onboarding de l'app, compte, session, export, reprise de
+   l'ancien fichier JSON. Lancer : npm test */
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -8,12 +9,29 @@ const path = require('path');
 
 process.env.ROI_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'roi-test-'));
 process.env.PORT = '0';
+process.env.ROI_ADMIN_TOKEN = 'jeton-admin-de-test';
+
+/* Un compte de l'ancien stockage (data/comptes.json), posé avant le démarrage :
+   la base doit le reprendre tel quel, mot de passe et référence compris. */
+const crypto = require('crypto');
+const selAncien = crypto.randomBytes(16);
+const ANCIEN = {
+  id: crypto.randomUUID(), reference: 'E01-001007', email: 'ancien@runoninvest.fr',
+  mdp: selAncien.toString('hex') + ':' + crypto.scryptSync('ancienmotdepasse', selAncien, 64).toString('hex'),
+  prenom: 'Hugo', nom: 'Petit', fonction: 'DG', entreprise: 'Atelier Sud', profil: 'dirigeant', voie: 'kbis', siren: '',
+  distance: '21', formule: 'dossard', vague: { code: 'early', nom: 'Early Bird', prix: 350 }, etat: 'valide',
+  cree: '2026-10-02T08:00:00.000Z', maj: '2026-10-02T08:00:00.000Z'
+};
+fs.writeFileSync(path.join(process.env.ROI_DATA_DIR, 'comptes.json'), JSON.stringify({ suite: 1008, comptes: [ANCIEN], sessions: {} }));
+
 const serveur = require('../server.js');
 
-function appel(base, methode, chemin, corps, cookie) {
+/* `ip` simule une autre adresse (X-Forwarded-For) : les garde-fous comptent par IP. */
+function appel(base, methode, chemin, corps, cookie, ip, entetes) {
   return fetch(base + chemin, {
     method: methode,
-    headers: Object.assign({}, corps ? { 'Content-Type': 'application/json' } : {}, cookie ? { Cookie: cookie } : {}),
+    headers: Object.assign({}, corps ? { 'Content-Type': 'application/json' } : {}, cookie ? { Cookie: cookie } : {},
+      ip ? { 'X-Forwarded-For': ip } : {}, entetes || {}),
     body: corps ? JSON.stringify(corps) : undefined,
     redirect: 'manual'
   });
@@ -45,7 +63,7 @@ function appel(base, methode, chemin, corps, cookie) {
     }
   });
   await t('les fichiers sensibles sont cachés', async function () {
-    for (const p of ['/server.js', '/package.json', '/data/comptes.json', '/.gitignore', '/../etc/passwd']) {
+    for (const p of ['/server.js', '/db.js', '/package.json', '/data/roi.db', '/data/comptes.json', '/test/serveur.test.js', '/.gitignore', '/../etc/passwd']) {
       const r = await appel(base, 'GET', p);
       assert.ok(r.status === 404 || r.status === 400, p + ' → ' + r.status);
     }
@@ -56,7 +74,167 @@ function appel(base, methode, chemin, corps, cookie) {
     assert.equal(r.headers.get('content-type'), 'font/woff2');
   });
 
-  console.log('api');
+  await t('le logo et le script de préinscription sont servis', async function () {
+    for (const p of ['/assets/logo.svg', '/assets/logo-s.svg', '/assets/preinscription.js']) {
+      assert.equal((await appel(base, 'GET', p)).status, 200, p);
+    }
+  });
+
+  console.log('reprise de l\'ancien fichier JSON');
+  await t('le compte de comptes.json est en base, le fichier est renommé', async function () {
+    const c = serveur.base.parEmail(ANCIEN.email);
+    assert.equal(c.reference, 'E01-001007');
+    assert.equal(c.etat, 'valide');
+    assert.deepEqual(c.vague, { code: 'early', nom: 'Early Bird', prix: 350 });
+    assert.ok(!fs.existsSync(path.join(process.env.ROI_DATA_DIR, 'comptes.json')));
+    assert.ok(fs.existsSync(path.join(process.env.ROI_DATA_DIR, 'comptes.json.repris')));
+  });
+  await t('il se connecte avec son ancien mot de passe', async function () {
+    const r = await appel(base, 'POST', '/api/connexion', { email: ANCIEN.email, mdp: 'ancienmotdepasse' }, null, '10.0.0.9');
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).compte.prenom, 'Hugo');
+  });
+
+  console.log('préinscription');
+  const emailPre = 'pre+' + Date.now() + '@runoninvest.fr';
+  let pre = null, jeton = null;
+  await t('préinscription incomplète → 422 avec les champs, sans mot de passe demandé', async function () {
+    const r = await appel(base, 'POST', '/api/preinscription', { email: 'pas-un-mail' });
+    assert.equal(r.status, 422);
+    const j = await r.json();
+    assert.ok(j.champs.email && j.champs.prenom && j.champs.nom && j.champs.fonction && j.champs.entreprise && j.champs.consent);
+    assert.equal(j.champs.mdp, undefined);
+  });
+  await t('préinscription → 201, la référence suit l\'ancienne numérotation, la vague est gardée', async function () {
+    const r = await appel(base, 'POST', '/api/preinscription', {
+      prenom: ' Nora ', nom: 'Haddad', email: emailPre.toUpperCase(), fonction: 'Directrice commerciale', entreprise: 'Fret & Co',
+      profil: 'commercial', objectif: 'vendre', distance: '5', source: 'linkedin', consent: true
+    });
+    assert.equal(r.status, 201);
+    assert.equal(r.headers.get('set-cookie'), null, 'pas de session : une préinscription ne se connecte pas');
+    const j = await r.json();
+    pre = j.preinscription; jeton = j.jeton;
+    assert.equal(pre.reference, 'E01-001008');
+    assert.equal(pre.prenom, 'Nora');
+    assert.equal(pre.email, emailPre);
+    assert.equal(pre.etat, 'preinscrit');
+    assert.equal(pre.distance, '5');
+    assert.equal(pre.objectif, 'vendre');
+    assert.equal(pre.compte, false);
+    assert.ok(pre.vague && pre.vague.prix > 0);
+    assert.match(jeton, /^[A-Za-z0-9_-]{32}$/);
+    ['mdp', 'id', 'siren', 'voie', 'jeton'].forEach(function (k) { assert.equal(pre[k], undefined, k + ' ne sort jamais'); });
+  });
+  await t('même e-mail → 409, rien n\'est renvoyé ni modifié', async function () {
+    const r = await appel(base, 'POST', '/api/preinscription', {
+      prenom: 'Autre', nom: 'Personne', email: emailPre, fonction: 'x', entreprise: 'y', consent: true
+    });
+    assert.equal(r.status, 409);
+    const j = await r.json();
+    assert.equal(j.jeton, undefined);
+    assert.equal(j.preinscription, undefined);
+    assert.equal(serveur.base.parEmail(emailPre).prenom, 'Nora');
+  });
+  await t('une préinscription ne se connecte pas', async function () {
+    const r = await appel(base, 'POST', '/api/connexion', { email: emailPre, mdp: '' }, null, '10.0.0.9');
+    assert.equal(r.status, 401);
+  });
+
+  console.log('onboarding de l\'app');
+  await t('GET /api/onboarding?jeton → le profil à reprendre, CORS ouvert', async function () {
+    const r = await appel(base, 'GET', '/api/onboarding?jeton=' + jeton, null, null, '10.0.0.2');
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('access-control-allow-origin'), '*');
+    const o = (await r.json()).onboarding;
+    assert.equal(o.reference, 'E01-001008');
+    assert.equal(o.email, emailPre);
+    assert.equal(o.fonction, 'Directrice commerciale');
+    assert.equal(o.entreprise, 'Fret & Co');
+    assert.equal(o.profil, 'commercial');
+    assert.equal(o.etat, 'preinscrit');
+    assert.equal(o.onboarde, false);
+  });
+  await t('jeton absent → 400, jeton inconnu → 404', async function () {
+    assert.equal((await appel(base, 'GET', '/api/onboarding', null, null, '10.0.0.2')).status, 400);
+    assert.equal((await appel(base, 'GET', '/api/onboarding?jeton=' + 'x'.repeat(32), null, null, '10.0.0.2')).status, 404);
+  });
+  await t('OPTIONS /api/onboarding → 204, POST autorisé', async function () {
+    const r = await appel(base, 'OPTIONS', '/api/onboarding');
+    assert.equal(r.status, 204);
+    assert.equal(r.headers.get('access-control-allow-methods'), 'GET, HEAD, POST, OPTIONS');
+    assert.equal(r.headers.get('access-control-allow-headers'), 'Content-Type');
+  });
+  await t('POST /api/onboarding note la fin de l\'onboarding, une seule fois', async function () {
+    let r = await appel(base, 'POST', '/api/onboarding', { jeton: jeton }, null, '10.0.0.2');
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).onboarding.onboarde, true);
+    const date = serveur.base.parEmail(emailPre).app_le;
+    assert.ok(date);
+    r = await appel(base, 'POST', '/api/onboarding', { jeton: jeton }, null, '10.0.0.2');
+    assert.equal(serveur.base.parEmail(emailPre).app_le, date, 'la date ne bouge plus');
+  });
+  await t('GET /api/dossier relit aussi une préinscription (référence + e-mail), sans e-mail en réponse', async function () {
+    const r = await appel(base, 'GET', '/api/dossier?reference=E01-001008&email=' + encodeURIComponent(emailPre), null, null, '10.0.0.2');
+    assert.equal(r.status, 200);
+    const d = (await r.json()).dossier;
+    assert.equal(d.etat, 'preinscrit');
+    assert.equal(d.email, undefined);
+  });
+
+  console.log('de la préinscription au dossier');
+  await t('créer le compte avec le même e-mail garde la ligne, la référence et la vague', async function () {
+    const avant = serveur.base.parEmail(emailPre);
+    const r = await appel(base, 'POST', '/api/inscription', {
+      prenom: 'Nora', nom: 'Haddad', email: emailPre, mdp: 'motdepasse2', fonction: 'Directrice commerciale', entreprise: 'Fret & Co',
+      profil: 'commercial', voie: 'cooptation', objectif: 'vendre', distance: '5', sas: 'C2', consent: true
+    });
+    assert.equal(r.status, 201);
+    const c = (await r.json()).compte;
+    assert.equal(c.reference, 'E01-001008');
+    assert.equal(c.etat, 'demande');
+    assert.equal(c.sas, 'C2');
+    assert.deepEqual(c.vague, avant.vague);
+    const apres = serveur.base.parEmail(emailPre);
+    assert.equal(apres.id, avant.id);
+    assert.equal(apres.preinscrit_le, avant.preinscrit_le);
+    assert.ok(apres.inscrit_le);
+    assert.equal(serveur.base.liste().length, 2, 'toujours deux lignes : l\'ancien compte et Nora');
+  });
+  await t('le compte existe : une nouvelle préinscription renvoie vers la connexion', async function () {
+    const r = await appel(base, 'POST', '/api/preinscription', {
+      prenom: 'Nora', nom: 'Haddad', email: emailPre, fonction: 'x', entreprise: 'y', consent: true
+    });
+    assert.equal(r.status, 409);
+    assert.equal((await r.json()).compte, true);
+  });
+
+  console.log('export d\'administration');
+  await t('sans jeton ou avec un mauvais jeton → 404', async function () {
+    assert.equal((await appel(base, 'GET', '/api/admin/dossiers')).status, 404);
+    assert.equal((await appel(base, 'GET', '/api/admin/dossiers', null, null, null, { Authorization: 'Bearer faux' })).status, 404);
+  });
+  await t('avec le jeton → JSON, sans hachage, avec le lien d\'onboarding', async function () {
+    const r = await appel(base, 'GET', '/api/admin/dossiers', null, null, null, { Authorization: 'Bearer jeton-admin-de-test' });
+    assert.equal(r.status, 200);
+    const j = await r.json();
+    assert.equal(j.total, 2);
+    assert.deepEqual(j.parEtat, { valide: 1, demande: 1 });
+    const l = j.dossiers.find(function (x) { return x.email === emailPre; });
+    assert.equal(l.source, 'linkedin');
+    assert.equal(l.mdp, undefined);
+    assert.ok(l.lien_app.indexOf('?dossier=E01-001008&email=') > 0 && l.lien_app.indexOf('&jeton=' + jeton) > 0);
+  });
+  await t('?format=csv → un fichier lisible par un tableur, filtrable par état', async function () {
+    const r = await appel(base, 'GET', '/api/admin/dossiers?format=csv&etat=valide', null, null, null, { Authorization: 'Bearer jeton-admin-de-test' });
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('content-type'), /text\/csv/);
+    const lignes = (await r.text()).trim().split('\r\n');
+    assert.equal(lignes.length, 2);
+    assert.match(lignes[0], /reference;etat;prenom/);
+    assert.match(lignes[1], /"E01-001007";"valide";"Hugo"/);
+  });
+
+  console.log('compte');
   let cookie = null;
   let reference = null;
   const email = 'test+' + Date.now() + '@runoninvest.fr';
@@ -77,7 +255,7 @@ function appel(base, methode, chemin, corps, cookie) {
     assert.equal(j.compte.objectif, 'financer');
     assert.equal(j.compte.sas, 'D2');
     assert.equal(j.compte.formule, 'premium');
-    assert.match(j.compte.reference, /^E01-\d{6}$/);
+    assert.equal(j.compte.reference, 'E01-001009');
     assert.equal(j.compte.etat, 'demande');
     assert.equal(j.compte.mdp, undefined, 'le hachage ne sort jamais');
     reference = j.compte.reference;
@@ -196,9 +374,11 @@ function appel(base, methode, chemin, corps, cookie) {
     assert.equal((await r2.json()).compte.formule, 'cercle');
   });
   await t('les données sont sur disque, mot de passe haché', async function () {
-    const b = JSON.parse(fs.readFileSync(path.join(process.env.ROI_DATA_DIR, 'comptes.json'), 'utf8'));
-    assert.equal(b.comptes.length, 1);
-    assert.match(b.comptes[0].mdp, /^[0-9a-f]{32}:[0-9a-f]{128}$/);
+    assert.ok(fs.statSync(path.join(process.env.ROI_DATA_DIR, 'roi.db')).size > 0);
+    const c = serveur.base.parEmail(email);
+    assert.match(c.mdp, /^[0-9a-f]{32}:[0-9a-f]{128}$/);
+    const brut = fs.readFileSync(path.join(process.env.ROI_DATA_DIR, 'roi.db'));
+    assert.ok(brut.indexOf(cookie.split('=')[1]) < 0, 'le cookie de session n\'est pas en clair dans la base');
   });
   await t('au-delà de dix lectures par minute → 429', async function () {
     let dernier = 0;
@@ -214,6 +394,7 @@ function appel(base, methode, chemin, corps, cookie) {
   });
 
   serveur.close();
+  serveur.base.ferme();
   fs.rmSync(process.env.ROI_DATA_DIR, { recursive: true, force: true });
   console.log(echecs ? '\n' + echecs + ' échec(s)' : '\nTout passe.');
   process.exit(echecs ? 1 : 0);

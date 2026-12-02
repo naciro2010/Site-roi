@@ -1,16 +1,18 @@
 /* ==========================================================================
    R.O.I — RUN ON INVESTMENT · serveur
-   Sert le site statique et expose une petite API de compte (inscription,
-   connexion, espace personnel). Zéro dépendance : Node ≥ 18 suffit.
+   Sert le site statique et expose une petite API : la préinscription, puis
+   le compte (inscription, connexion, espace personnel). Zéro dépendance :
+   Node ≥ 22.13 suffit (SQLite intégré, voir db.js).
 
-   Données : un fichier JSON (data/comptes.json par défaut, ROI_DATA_DIR
-   pour le déplacer — sur Railway, monter un volume dessus). Les mots de
-   passe sont hachés en scrypt, la session vit dans un cookie HttpOnly.
+   Données : une base SQLite (data/roi.db par défaut, ROI_DATA_DIR pour la
+   déplacer — sur Railway, monter un volume dessus). Les mots de passe sont
+   hachés en scrypt, la session vit dans un cookie HttpOnly.
 
    Ce n'est pas la billetterie : le paiement arrive après la validation du
-   dossier, hors de ce serveur. Ici on crée le compte, on garde la vague,
-   on suit le dossier. Et on tend un pont vers l'app R.O.I (GET /api/dossier) :
-   elle lit le dossier, elle ne l'écrit jamais.
+   dossier, hors de ce serveur. Ici on préinscrit, on crée le compte, on
+   garde la vague, on suit le dossier. Et on tend un pont vers l'app R.O.I :
+   GET /api/onboarding (le profil à reprendre) et GET /api/dossier (l'état
+   du dossard). L'app lit ; elle n'écrit qu'une chose, « onboarding terminé ».
    ========================================================================== */
 'use strict';
 
@@ -22,7 +24,10 @@ const crypto = require('crypto');
 const RACINE = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = process.env.ROI_DATA_DIR || path.join(RACINE, 'data');
-const FICHIER = path.join(DATA_DIR, 'comptes.json');
+const ADMIN = process.env.ROI_ADMIN_TOKEN || '';
+// L'app R.O.I : sert à écrire les liens d'onboarding dans l'export d'administration.
+const APP_URL = (process.env.ROI_APP_URL || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
+const base = require('./db.js').ouvre(DATA_DIR);
 const COOKIE = 'roi_session';
 const DUREE_SESSION = 30 * 24 * 3600 * 1000; // 30 jours
 
@@ -34,33 +39,12 @@ const VOIES = ['kbis', 'sirene', 'cooptation'];
 // quartier de l'Arena où ses rendez-vous auront lieu.
 const OBJECTIFS = ['recruter', 'financer', 'vendre', 'associer', 'pairs'];
 // Les sas de départ, par distance, du plus lent au plus rapide. Le temps
-// visé choisit le sas ; le sas fixe l'heure de départ (voir index.html #course).
+// visé choisit le sas ; le sas fixe l'heure de départ (voir inscription/index.html).
 const SAS = { '5': ['C1', 'C2'], '10': ['D1', 'D2', 'D3'], '21': ['S1', 'S2', 'S3'] };
 /* Un sas qui n'appartient pas à la distance retombe sur le premier sas de
    celle-ci (le plus lent, donc le départ le plus tôt) : on n'arrive jamais
    après la fenêtre à cause d'une incohérence de formulaire. */
 function sasPour(distance, sas) { return dansListe(sas, SAS[distance], SAS[distance][0]); }
-
-/* ---- Stockage : lecture/écriture atomique du fichier JSON ---- */
-let base = null;
-function charge() {
-  if (base) { return base; }
-  try {
-    base = JSON.parse(fs.readFileSync(FICHIER, 'utf8'));
-  } catch (e) {
-    base = { suite: 1001, comptes: [], sessions: {} };
-  }
-  base.suite = base.suite || 1001;
-  base.comptes = base.comptes || [];
-  base.sessions = base.sessions || {};
-  return base;
-}
-function sauve() {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tmp = FICHIER + '.' + process.pid + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(base, null, 1));
-  fs.renameSync(tmp, FICHIER);
-}
 
 /* ---- Mots de passe ---- */
 function hache(mdp) {
@@ -69,7 +53,7 @@ function hache(mdp) {
   return sel.toString('hex') + ':' + cle.toString('hex');
 }
 function verifie(mdp, stocke) {
-  const [selHex, cleHex] = String(stocke).split(':');
+  const [selHex, cleHex] = String(stocke || '').split(':');
   if (!selHex || !cleHex) { return false; }
   const attendu = Buffer.from(cleHex, 'hex');
   const cle = crypto.scryptSync(mdp, Buffer.from(selHex, 'hex'), attendu.length);
@@ -89,39 +73,38 @@ function estHttps(req) {
   return (req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
 }
 function poseSession(req, res, id) {
-  const b = charge();
   const jeton = crypto.randomBytes(32).toString('hex');
-  b.sessions[jeton] = { id: id, exp: Date.now() + DUREE_SESSION };
-  // Purge des sessions périmées au passage.
-  Object.keys(b.sessions).forEach(function (k) { if (b.sessions[k].exp < Date.now()) { delete b.sessions[k]; } });
-  sauve();
+  base.poseSession(jeton, id, Date.now() + DUREE_SESSION);
   res.setHeader('Set-Cookie', COOKIE + '=' + jeton + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + (DUREE_SESSION / 1000) + (estHttps(req) ? '; Secure' : ''));
 }
 function videSession(req, res) {
   const jeton = litCookies(req)[COOKIE];
-  const b = charge();
-  if (jeton && b.sessions[jeton]) { delete b.sessions[jeton]; sauve(); }
+  if (jeton) { base.oteSession(jeton); }
   res.setHeader('Set-Cookie', COOKIE + '=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
 }
 function compteCourant(req) {
   const jeton = litCookies(req)[COOKIE];
-  if (!jeton) { return null; }
-  const b = charge();
-  const s = b.sessions[jeton];
-  if (!s || s.exp < Date.now()) { return null; }
-  return b.comptes.find(function (c) { return c.id === s.id; }) || null;
+  return jeton ? base.session(jeton) : null;
 }
 
-/* ---- Garde-fou sur la connexion et la lecture du dossier : 10 essais / minute / IP ---- */
+/* ---- Garde-fous, par minute et par IP ----
+   « lecture » : la connexion et les lectures de l'app (10 essais), un seul
+   compteur pour les deux. « ecriture » : les préinscriptions (20 envois). */
 const essais = new Map();
-function tropDEssais(req) {
+function tropDEssais(req, seau, max) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const cle = (seau || 'lecture') + ' ' + ip;
   const now = Date.now();
-  const l = (essais.get(ip) || []).filter(function (t) { return now - t < 60000; });
+  const l = (essais.get(cle) || []).filter(function (t) { return now - t < 60000; });
   l.push(now);
-  essais.set(ip, l);
-  return l.length > 10;
+  essais.set(cle, l);
+  return l.length > (max || 10);
 }
+// Les compteurs des IP qui ne reviennent pas ne restent pas en mémoire.
+setInterval(function () {
+  const now = Date.now();
+  essais.forEach(function (l, cle) { if (!l.length || now - l[l.length - 1] > 60000) { essais.delete(cle); } });
+}, 600000).unref();
 
 /* ---- Utilitaires HTTP ---- */
 function json(res, code, corps, req) {
@@ -161,7 +144,8 @@ function vagueCourante() {
   return { code: 'last', nom: 'Last Call', prix: 500 };
 }
 
-/* Ce que le navigateur a le droit de voir d'un compte : jamais le hachage. */
+/* Ce que le navigateur a le droit de voir d'un compte : jamais le hachage,
+   ni le jeton d'onboarding. */
 function publie(c) {
   return {
     id: c.id, reference: c.reference, prenom: c.prenom, nom: c.nom, email: c.email,
@@ -182,6 +166,64 @@ function publieDossier(c) {
   };
 }
 
+/* Ce que rend le jeton d'onboarding : le profil à reprendre, e-mail compris.
+   Le jeton est personnel (192 bits, remis une seule fois, à la préinscription) :
+   qui le présente est la personne elle-même. Jamais le SIREN, la voie de
+   justificatif ni le hachage. */
+function publieOnboarding(c) {
+  return Object.assign(publieDossier(c), {
+    email: c.email,
+    compte: !!c.mdp,            // true : un mot de passe existe, l'espace est ouvert
+    onboarde: !!c.app_le        // true : l'onboarding de l'app a déjà été terminé
+  });
+}
+
+/* Les champs communs à la préinscription et à l'inscription. */
+function champsProfil(d) {
+  return {
+    email: texte(d.email, 160).toLowerCase(),
+    prenom: texte(d.prenom, 60), nom: texte(d.nom, 60),
+    fonction: texte(d.fonction, 80), entreprise: texte(d.entreprise, 80)
+  };
+}
+function erreursProfil(p, d) {
+  const erreurs = {};
+  if (!p.prenom) { erreurs.prenom = 'Ton prénom.'; }
+  if (!p.nom) { erreurs.nom = 'Ton nom.'; }
+  if (!emailValide(p.email)) { erreurs.email = 'Une adresse e-mail valide.'; }
+  if (!p.fonction) { erreurs.fonction = 'Ton métier, tel qu\'il figurera sur le dossard.'; }
+  if (!p.entreprise) { erreurs.entreprise = 'Ton entreprise, ou ton nom si tu exerces en propre.'; }
+  if (!d.consent) { erreurs.consent = 'Il faut accepter pour continuer.'; }
+  return erreurs;
+}
+
+function adminAutorise(req) {
+  if (!ADMIN) { return false; }
+  const recu = Buffer.from(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+  const attendu = Buffer.from(ADMIN);
+  return recu.length === attendu.length && crypto.timingSafeEqual(recu, attendu);
+}
+function lienApp(c) {
+  return APP_URL + '/?dossier=' + encodeURIComponent(c.reference) + '&email=' + encodeURIComponent(c.email) + '&jeton=' + encodeURIComponent(c.jeton);
+}
+const COLONNES_EXPORT = ['reference', 'etat', 'prenom', 'nom', 'email', 'fonction', 'entreprise', 'profil', 'objectif',
+  'distance', 'sas', 'formule', 'vague', 'prix', 'voie', 'siren', 'source', 'preinscrit_le', 'inscrit_le', 'app_le', 'lien_app'];
+function ligneExport(c) {
+  return {
+    reference: c.reference, etat: c.etat, prenom: c.prenom, nom: c.nom, email: c.email, fonction: c.fonction,
+    entreprise: c.entreprise, profil: c.profil, objectif: c.objectif, distance: c.distance, sas: c.sas || '',
+    formule: c.formule, vague: c.vague.nom, prix: c.vague.prix, voie: c.voie || '', siren: c.siren || '',
+    source: c.source || '', preinscrit_le: c.preinscrit_le || '', inscrit_le: c.inscrit_le || '', app_le: c.app_le || '',
+    lien_app: lienApp(c)
+  };
+}
+function celluleCsv(v) {
+  let s = String(v == null ? '' : v);
+  // Un tableur exécute une cellule qui commence par = + - @ : on la désamorce.
+  if (/^[=+\-@\t\r]/.test(s)) { s = '\'' + s; }
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
 /* ---- Routes API ---- */
 async function api(req, res, url) {
   const route = req.method + ' ' + url.pathname;
@@ -190,34 +232,54 @@ async function api(req, res, url) {
     return json(res, 200, { ok: true, vague: vagueCourante() }, req);
   }
 
-  if (route === 'POST /api/inscription') {
+  /* ---- La préinscription ----
+     Une minute, sans mot de passe ni paiement. Elle crée la ligne en base,
+     attribue la référence et garde la vague du jour. La réponse porte le
+     jeton d'onboarding : c'est le seul moment où il est remis. */
+  if (route === 'POST /api/preinscription') {
+    if (tropDEssais(req, 'ecriture', 20)) { return json(res, 429, { erreur: 'Trop d\'envois. Réessaie dans une minute.' }); }
     let d; try { d = await litCorps(req); } catch (e) { return json(res, 400, { erreur: 'Requête illisible.' }); }
-    const email = texte(d.email, 160).toLowerCase();
+    const p = champsProfil(d);
+    const erreurs = erreursProfil(p, d);
+    if (Object.keys(erreurs).length) { return json(res, 422, { erreur: 'Quelques champs à revoir.', champs: erreurs }); }
+    const deja = base.parEmail(p.email);
+    if (deja) {
+      // Rien n'est modifié ni renvoyé : seule la personne qui a le jeton relit sa préinscription.
+      return json(res, 409, deja.mdp
+        ? { erreur: 'Un dossier existe déjà avec cette adresse.', champs: { email: 'Adresse déjà inscrite. Connecte-toi.' }, compte: true }
+        : { erreur: 'Cette adresse est déjà préinscrite.', champs: { email: 'Adresse déjà préinscrite : ta place est gardée.' }, compte: false });
+    }
+    const now = new Date().toISOString();
+    const c = base.cree(Object.assign(p, {
+      profil: dansListe(d.profil, PROFILS, 'autre'),
+      objectif: dansListe(d.objectif, OBJECTIFS, 'pairs'),
+      distance: dansListe(String(d.distance), DISTANCES, '10'),
+      vague: vagueCourante(),
+      etat: 'preinscrit',
+      source: texte(d.source, 80),
+      preinscrit_le: now
+    }));
+    return json(res, 201, { preinscription: publieOnboarding(c), jeton: c.jeton });
+  }
+
+  if (route === 'POST /api/inscription') {
+    if (tropDEssais(req, 'ecriture', 20)) { return json(res, 429, { erreur: 'Trop d\'envois. Réessaie dans une minute.' }); }
+    let d; try { d = await litCorps(req); } catch (e) { return json(res, 400, { erreur: 'Requête illisible.' }); }
+    const p = champsProfil(d);
     const mdp = String(d.mdp || '');
-    const prenom = texte(d.prenom, 60), nom = texte(d.nom, 60);
-    const fonction = texte(d.fonction, 80), entreprise = texte(d.entreprise, 80);
-    const erreurs = {};
-    if (!prenom) { erreurs.prenom = 'Ton prénom.'; }
-    if (!nom) { erreurs.nom = 'Ton nom.'; }
-    if (!emailValide(email)) { erreurs.email = 'Une adresse e-mail valide.'; }
+    const erreurs = erreursProfil(p, d);
     if (mdp.length < 8) { erreurs.mdp = 'Huit caractères au minimum.'; }
-    if (!fonction) { erreurs.fonction = 'Ton métier, tel qu\'il figurera sur le dossard.'; }
-    if (!entreprise) { erreurs.entreprise = 'Ton entreprise, ou ton nom si tu exerces en propre.'; }
-    if (!d.consent) { erreurs.consent = 'Il faut accepter les conditions de participation.'; }
+    if (erreurs.consent) { erreurs.consent = 'Il faut accepter les conditions de participation.'; }
     if (Object.keys(erreurs).length) { return json(res, 422, { erreur: 'Quelques champs à revoir.', champs: erreurs }); }
 
-    const b = charge();
-    if (b.comptes.some(function (c) { return c.email === email; })) {
+    const deja = base.parEmail(p.email);
+    if (deja && deja.mdp) {
       return json(res, 409, { erreur: 'Un compte existe déjà avec cette adresse.', champs: { email: 'Adresse déjà utilisée. Connecte-toi.' } });
     }
     const distance = dansListe(String(d.distance), DISTANCES, '10');
-    const n = b.suite++;
     const now = new Date().toISOString();
-    const c = {
-      id: crypto.randomUUID(),
-      reference: 'E01-' + String(n).padStart(6, '0'),
-      email: email, mdp: hache(mdp), prenom: prenom, nom: nom,
-      fonction: fonction, entreprise: entreprise,
+    const dossier = {
+      mdp: hache(mdp), prenom: p.prenom, nom: p.nom, fonction: p.fonction, entreprise: p.entreprise,
       profil: dansListe(d.profil, PROFILS, 'autre'),
       voie: dansListe(d.voie, VOIES, 'kbis'),
       siren: texte(d.siren, 20).replace(/\s+/g, ''),
@@ -225,22 +287,24 @@ async function api(req, res, url) {
       distance: distance,
       sas: sasPour(distance, d.sas),
       formule: dansListe(d.formule, FORMULES, 'dossard'),
-      vague: vagueCourante(),
-      etat: 'demande',           // demande → justificatif → valide → paye
-      cree: now, maj: now
+      etat: 'demande',           // preinscrit → demande → justificatif → valide → paye
+      inscrit_le: now, maj: now
     };
-    b.comptes.push(c);
-    sauve();
+    // Une préinscription devient un dossier : même ligne, même référence, et
+    // la vague gardée le jour de la préinscription.
+    const c = deja
+      ? base.maj(deja.id, dossier)
+      : base.cree(Object.assign(dossier, { email: p.email, vague: vagueCourante(), source: texte(d.source, 80) }));
     poseSession(req, res, c.id);
     return json(res, 201, { compte: publie(c) });
   }
 
   if (route === 'POST /api/connexion') {
-    if (tropDEssais(req)) { return json(res, 429, { erreur: 'Trop d\'essais. Réessayez dans une minute.' }); }
+    if (tropDEssais(req)) { return json(res, 429, { erreur: 'Trop d\'essais. Réessaie dans une minute.' }); }
     let d; try { d = await litCorps(req); } catch (e) { return json(res, 400, { erreur: 'Requête illisible.' }); }
-    const email = texte(d.email, 160).toLowerCase();
-    const c = charge().comptes.find(function (x) { return x.email === email; });
-    if (!c || !verifie(String(d.mdp || ''), c.mdp)) {
+    const c = base.parEmail(texte(d.email, 160).toLowerCase());
+    // Une préinscription n'a pas de mot de passe : elle ne se connecte pas.
+    if (!c || !c.mdp || !verifie(String(d.mdp || ''), c.mdp)) {
       return json(res, 401, { erreur: 'Adresse ou mot de passe inconnu.' });
     }
     poseSession(req, res, c.id);
@@ -262,57 +326,98 @@ async function api(req, res, url) {
     const c = compteCourant(req);
     if (!c) { return json(res, 401, { erreur: 'Pas de session.' }); }
     let d; try { d = await litCorps(req); } catch (e) { return json(res, 400, { erreur: 'Requête illisible.' }); }
-    if (d.prenom != null) { c.prenom = texte(d.prenom, 60) || c.prenom; }
-    if (d.nom != null) { c.nom = texte(d.nom, 60) || c.nom; }
-    if (d.fonction != null) { c.fonction = texte(d.fonction, 80) || c.fonction; }
-    if (d.entreprise != null) { c.entreprise = texte(d.entreprise, 80) || c.entreprise; }
-    if (d.profil != null) { c.profil = dansListe(d.profil, PROFILS, c.profil); }
-    if (d.voie != null) { c.voie = dansListe(d.voie, VOIES, c.voie); }
-    if (d.siren != null) { c.siren = texte(d.siren, 20).replace(/\s+/g, ''); }
-    if (d.objectif != null) { c.objectif = dansListe(d.objectif, OBJECTIFS, c.objectif || 'pairs'); }
-    if (d.distance != null) { c.distance = dansListe(String(d.distance), DISTANCES, c.distance); }
+    const m = {};
+    if (d.prenom != null) { m.prenom = texte(d.prenom, 60) || c.prenom; }
+    if (d.nom != null) { m.nom = texte(d.nom, 60) || c.nom; }
+    if (d.fonction != null) { m.fonction = texte(d.fonction, 80) || c.fonction; }
+    if (d.entreprise != null) { m.entreprise = texte(d.entreprise, 80) || c.entreprise; }
+    if (d.profil != null) { m.profil = dansListe(d.profil, PROFILS, c.profil); }
+    if (d.voie != null) { m.voie = dansListe(d.voie, VOIES, c.voie); }
+    if (d.siren != null) { m.siren = texte(d.siren, 20).replace(/\s+/g, ''); }
+    if (d.objectif != null) { m.objectif = dansListe(d.objectif, OBJECTIFS, c.objectif || 'pairs'); }
+    if (d.distance != null) { m.distance = dansListe(String(d.distance), DISTANCES, c.distance); }
     // Changer de distance sans préciser le sas ramène au premier sas de la nouvelle distance.
-    if (d.sas != null || d.distance != null) { c.sas = sasPour(c.distance, d.sas != null ? d.sas : c.sas); }
-    if (d.formule != null) { c.formule = dansListe(d.formule, FORMULES, c.formule); }
+    if (d.sas != null || d.distance != null) { m.sas = sasPour(m.distance || c.distance, d.sas != null ? d.sas : c.sas); }
+    if (d.formule != null) { m.formule = dansListe(d.formule, FORMULES, c.formule); }
     if (d.mdp) {
       if (String(d.mdp).length < 8) { return json(res, 422, { erreur: 'Huit caractères au minimum.', champs: { mdp: 'Huit caractères au minimum.' } }); }
-      c.mdp = hache(String(d.mdp));
+      m.mdp = hache(String(d.mdp));
     }
-    c.maj = new Date().toISOString();
-    sauve();
-    return json(res, 200, { compte: publie(c) });
+    m.maj = new Date().toISOString();
+    return json(res, 200, { compte: publie(base.maj(c.id, m)) });
   }
 
   /* ---- Le pont vers l'app ----
      L'app R.O.I (annuaire, rencontres, sorties — toute l'année) vit sur une
-     autre origine. Elle lit le dossier, elle ne l'écrit jamais : un seul
-     point d'entrée public, en lecture, verrouillé par le couple
-     référence + e-mail. Jamais l'e-mail, l'id, le SIREN, le hachage ni les
-     dates dans la réponse — le strict nécessaire pour reconnaître un dossard. */
-  if (url.pathname === '/api/dossier') {
+     autre origine. Deux lectures publiques, CORS ouvert, sans cookie :
+
+     GET /api/onboarding?jeton=…            le profil à reprendre à l'onboarding
+     GET /api/dossier?reference=…&email=…   l'état du dossard, sans coordonnées
+
+     et une seule écriture : POST /api/onboarding { jeton } note que
+     l'onboarding est terminé dans l'app. Rien d'autre ne change depuis l'app. */
+  if (url.pathname === '/api/onboarding' || url.pathname === '/api/dossier') {
+    const onboarding = url.pathname === '/api/onboarding';
+    const methodes = onboarding ? 'GET, HEAD, POST, OPTIONS' : 'GET, HEAD, OPTIONS';
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Vary', 'Origin');
     if (req.method === 'OPTIONS') {
       res.writeHead(204, {
-        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Allow-Methods': methodes,
+        'Access-Control-Allow-Headers': 'Content-Type',
         'Access-Control-Max-Age': '86400'
       });
       return res.end();
     }
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.setHeader('Allow', 'GET, HEAD, OPTIONS');
+    if (methodes.indexOf(req.method) < 0) {
+      res.setHeader('Allow', methodes);
       return json(res, 405, { erreur: 'Méthode non autorisée.' }, req);
     }
-    if (tropDEssais(req)) { return json(res, 429, { erreur: 'Trop d\'essais. Réessayez dans une minute.' }, req); }
+    if (tropDEssais(req)) { return json(res, 429, { erreur: 'Trop d\'essais. Réessaie dans une minute.' }, req); }
+
+    if (onboarding) {
+      let jeton = url.searchParams.get('jeton');
+      if (req.method === 'POST') {
+        let d; try { d = await litCorps(req); } catch (e) { return json(res, 400, { erreur: 'Requête illisible.' }); }
+        jeton = d.jeton;
+      }
+      jeton = texte(jeton, 80);
+      if (!jeton) { return json(res, 400, { erreur: 'Jeton requis.' }, req); }
+      let c = base.parJeton(jeton);
+      if (!c) { return json(res, 404, { erreur: 'Aucune préinscription avec ce jeton.' }, req); }
+      // Seule la première fois compte : la date ne bouge plus ensuite.
+      if (req.method === 'POST' && !c.app_le) { c = base.maj(c.id, { app_le: new Date().toISOString() }); }
+      return json(res, 200, { onboarding: publieOnboarding(c) }, req);
+    }
+
     const reference = texte(url.searchParams.get('reference'), 20).toUpperCase();
     const email = texte(url.searchParams.get('email'), 160).toLowerCase();
     if (!reference || !email) { return json(res, 400, { erreur: 'Référence et e-mail requis.' }, req); }
-    const c = charge().comptes.find(function (x) {
-      return String(x.reference).toUpperCase() === reference && x.email === email;
-    });
+    const c = base.parReference(reference, email);
     // Même message que la référence ou l'e-mail soit faux : on n'énumère pas.
     if (!c) { return json(res, 404, { erreur: 'Aucun dossier avec cette référence et cet e-mail.' }, req); }
     return json(res, 200, { dossier: publieDossier(c) }, req);
+  }
+
+  /* ---- L'export d'administration ----
+     Fermé tant que ROI_ADMIN_TOKEN n'est pas posé. Avec le jeton en
+     Authorization: Bearer, rend les préinscriptions et les dossiers, en JSON
+     ou en CSV (?format=csv), filtrables par état (?etat=preinscrit). */
+  if (url.pathname === '/api/admin/dossiers') {
+    if (!adminAutorise(req) || tropDEssais(req, 'admin', 30)) { return json(res, 404, { erreur: 'Route inconnue.' }); }
+    if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return json(res, 405, { erreur: 'Méthode non autorisée.' }); }
+    const lignes = base.liste(texte(url.searchParams.get('etat'), 20) || null).map(ligneExport);
+    if (url.searchParams.get('format') === 'csv') {
+      const csv = '﻿' + [COLONNES_EXPORT.join(';')].concat(lignes.map(function (l) {
+        return COLONNES_EXPORT.map(function (k) { return celluleCsv(l[k]); }).join(';');
+      })).join('\r\n') + '\r\n';
+      res.writeHead(200, {
+        'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store',
+        'Content-Disposition': 'attachment; filename="roi-dossiers-' + new Date().toISOString().slice(0, 10) + '.csv"'
+      });
+      return res.end(csv);
+    }
+    return json(res, 200, { total: lignes.length, parEtat: base.comptes(), dossiers: lignes });
   }
 
   return json(res, 404, { erreur: 'Route inconnue.' });
@@ -325,7 +430,7 @@ const TYPES = {
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff',
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.webmanifest': 'application/manifest+json', '.pdf': 'application/pdf'
 };
-const INTERDIT = ['data', 'node_modules', 'server.js', 'package.json', 'package-lock.json'];
+const INTERDIT = ['data', 'node_modules', 'test', 'server.js', 'db.js', 'package.json', 'package-lock.json', 'README.md'];
 
 function statique(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -379,8 +484,9 @@ const serveur = http.createServer(function (req, res) {
 
 if (require.main === module) {
   serveur.listen(PORT, '0.0.0.0', function () {
-    console.log('R.O.I. · Run On Invest · http://localhost:' + PORT + ' · données : ' + FICHIER);
+    console.log('R.O.I. · Run On Invest · http://localhost:' + PORT + ' · base : ' + base.fichier);
   });
 }
 
 module.exports = serveur;
+module.exports.base = base;

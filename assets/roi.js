@@ -1,9 +1,9 @@
 /* ==========================================================================
    R.O.I. · RUN ON INVEST · le site
-   La nav (menu, session, filet de progression, section courante), puis les
-   trois démonstrations de l'accueil : la journée heure par heure, le plan des
-   départs, l'app. Aucune dépendance. Sans JavaScript, tout le contenu reste
-   lisible : les animations affichent leur état final.
+   La nav (menu, session, filet de progression, section courante), la vague
+   tarifaire du jour, puis les deux démonstrations de l'accueil : la journée
+   heure par heure et l'app. Aucune dépendance. Sans JavaScript, tout le
+   contenu reste lisible : l'animation affiche son état final.
    ========================================================================== */
 (function () {
   'use strict';
@@ -18,6 +18,16 @@
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || d).querySelectorAll(s)); }
   function texte(el, t) { if (el && el.textContent !== t) { el.textContent = t; } }
+
+  /* La vague tarifaire du jour, pour l'aperçu sans serveur (compte.js,
+     preinscription.js). Mêmes dates que vagueCourante() dans server.js et que
+     les cartes de index.html : à garder alignées. */
+  window.roiVague = function () {
+    var t = Date.now();
+    if (t <= Date.parse('2026-11-30T23:59:59+01:00')) { return { code: 'early', nom: 'Early Bird', prix: 350 }; }
+    if (t <= Date.parse('2027-01-31T23:59:59+01:00')) { return { code: 'regulier', nom: 'Régulier', prix: 400 }; }
+    return { code: 'last', nom: 'Last Call', prix: 500 };
+  };
 
   $$('a.lien-app').forEach(function (a) { a.href = APP + '/'; a.target = '_blank'; a.rel = 'noopener'; });
 
@@ -89,46 +99,28 @@
     calibre(); mesure();
   }
 
-  /* ---------------------------------------------- Accueil : les animations -- */
-  // Les minutes depuis minuit servent d'horloge commune aux deux frises.
+  /* ------------------------------------- Accueil : la journée heure par heure -- */
   function deux(n) { return (n < 10 ? '0' : '') + n; }
   function hhmm(m) { m = Math.round(m); return deux(Math.floor(m / 60)) + ':' + deux(m % 60); }
-  function lisible(m) { m = Math.round(m); return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + deux(m % 60) : ''); }
 
-  var elJ = $('#anim-journee'), elD = $('#anim-departs');
-  if (elJ || elD) {
-    var J0 = 420, J1 = 1200, D0 = 510, D1 = 705;
-    // À garder alignés avec les libellés des segments et des sas dans index.html.
+  var elJ = $('#anim-journee');
+  if (elJ) {
+    // En minutes depuis minuit (525 = 8 h 45). À garder alignés avec les libellés des segments dans index.html.
+    var J0 = 420, J1 = 1200;
     var SEGS = [
       { debut: 450, fin: 525, lieu: 'Grande Arche', legende: 'Village au pied de la Grande Arche : retrait des dossards, consigne, échauffement.' },
       { debut: 525, fin: 660, lieu: 'Parcours', legende: 'Les sas partent l\'un après l\'autre, du semi-marathon au 5 km. Chacun court à son allure.' },
       { debut: 660, fin: 690, lieu: 'Plénitude Arena', legende: 'Toutes les distances arrivent dans l\'Arena dans la même demi-heure. Ton dossard te sert de badge.' },
-      { debut: 690, fin: 750, lieu: 'Plénitude Arena', legende: 'Café des finishers, tables par sas : premières conversations avec ceux qui ont couru à ton allure.' },
-      { debut: 750, fin: 840, lieu: 'Plénitude Arena', legende: 'Déjeuner par secteur d\'activité. Le placement est préparé à partir des profils.' },
-      { debut: 840, fin: 1020, lieu: 'Plénitude Arena', legende: 'Rendez-vous acceptés des deux côtés, aux bornes des cinq quartiers et aux stands d\'hôtes.' },
-      { debut: 1035, fin: 1080, lieu: 'Plénitude Arena', legende: 'Trois fondateurs qui ont couru le matin prennent la parole, sans support projeté.' },
-      { debut: 1110, fin: 1200, lieu: 'Plénitude Arena', legende: 'Soirée ouverte à tous. Dîner des fondateurs pour les formules Premium et Cercle.' }
-    ];
-    var SAS = [
-      { dep: 525, a1: 660, a2: 685, km: 21.1 }, { dep: 550, a1: 660, a2: 685, km: 21.1 }, { dep: 575, a1: 660, a2: 685, km: 21.1 },
-      { dep: 595, a1: 660, a2: 680, km: 10 }, { dep: 615, a1: 660, a2: 680, km: 10 }, { dep: 625, a1: 660, a2: 670, km: 10 },
-      { dep: 630, a1: 660, a2: 680, km: 5 }, { dep: 645, a1: 665, a2: 675, km: 5 }
-    ];
-    var LEGENDES = [
-      [510, '8 h 30 : le village est ouvert. Le semi-marathon partira en premier.'],
-      [525, '8 h 45 : premier départ. Le semi part en premier, les allures les plus lentes d\'abord.'],
-      [575, '9 h 35 : dernier sas du semi. Plus l\'allure est rapide, plus le départ est tardif.'],
-      [595, '9 h 55 : départs du 10 km, pendant que le semi est à mi-parcours.'],
-      [630, '10 h 30 : départs du 5 km. Toutes les courses convergent vers l\'Arena.'],
-      [660, '11 h : premières arrivées, toutes distances confondues.'],
-      [685, '11 h 25 : tous les sas sont arrivés. L\'après-midi commence en même temps pour tout le monde.']
+      { debut: 690, fin: 750, lieu: 'Plénitude Arena', legende: 'Café d\'arrivée : premières conversations avec ceux qui ont couru à ton allure.' },
+      { debut: 750, fin: 840, lieu: 'Plénitude Arena', legende: 'Déjeuner, par secteur d\'activité.' },
+      { debut: 840, fin: 1020, lieu: 'Plénitude Arena', legende: 'Les rendez-vous acceptés des deux côtés, chacun avec un lieu et une heure.' },
+      { debut: 1035, fin: 1080, lieu: 'Plénitude Arena', legende: 'Prises de parole de participants qui ont couru le matin, sans support projeté.' },
+      { debut: 1110, fin: 1200, lieu: 'Plénitude Arena', legende: 'Soirée ouverte à tous les participants.' }
     ];
     // Avec prefers-reduced-motion, rien ne bouge seul : la lecture reste à la main.
     var j = { t: J1, lecture: !reduit, vu: false, deja: false, attente: 0, cur: -2 };
-    var dp = { t: D1, lecture: !reduit, vu: false, deja: false, attente: 0 };
 
     var dessineJ = function () {
-      if (!elJ) { return; }
       var t = j.t, cur = -1;
       texte($('[data-jr="heure"]', elJ), hhmm(t));
       $$('[data-jr-seg]', elJ).forEach(function (el, k) {
@@ -148,80 +140,41 @@
       texte($('[data-jr="play"]', elJ), j.lecture ? 'Pause' : 'Lecture');
     };
 
-    var dessineD = function () {
-      if (!elD) { return; }
-      var t = dp.t, plage = D1 - D0, enCourse = 0, arrives = 0;
-      texte($('[data-dp="heure"]', elD), hhmm(t));
-      $$('[data-dp-row]', elD).forEach(function (el, k) {
-        var l = SAS[k];
-        if (!l) { return; }
-        var fin = (l.a1 + l.a2) / 2, run = 0, txt;
-        if (t < l.dep) { txt = 'Départ ' + lisible(l.dep); }
-        else if (t < fin) { run = t - l.dep; enCourse++; txt = 'Km ' + (l.km * run / (fin - l.dep)).toFixed(1).replace('.', ','); }
-        else { run = fin - l.dep; arrives++; txt = '✓ Arrivé'; }
-        var b = $('[data-dp-barre]', el);
-        if (b) { b.style.width = (run / plage * 100).toFixed(2) + '%'; }
-        texte($('[data-dp-etat]', el), txt);
+    $$('[data-seg]', elJ).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var s = SEGS[+b.getAttribute('data-seg')];
+        if (s) { j.t = s.debut + 0.01; j.attente = 0; j.cur = -2; dessineJ(); }
       });
-      texte($('[data-dp="course"]', elD), String(enCourse));
-      texte($('[data-dp="arrives"]', elD), String(arrives));
-      var leg = LEGENDES[0][1];
-      LEGENDES.forEach(function (x) { if (t >= x[0]) { leg = x[1]; } });
-      texte($('[data-dp="legende"]', elD), leg);
-      var c = $('[data-dp="curseur"]', elD);
-      if (c) { c.value = Math.round(t); c.setAttribute('aria-valuetext', lisible(t)); }
-      texte($('[data-dp="play"]', elD), dp.lecture ? 'Pause' : 'Lecture');
-    };
-
-    var avance = function (a, t0, t1, v, pause, dt) {
-      if (!a.lecture || !a.vu) { return false; }
-      if (a.t >= t1) { a.attente += dt; if (a.attente > pause) { a.t = t0; a.attente = 0; return true; } return false; }
-      a.t = Math.min(t1, a.t + dt * v);
-      return true;
-    };
-    var bascule = function (a, t0, t1, dessine) {
-      a.lecture = !a.lecture; a.vu = true;
-      if (a.lecture && a.t >= t1) { a.t = t0; a.attente = 0; }
-      dessine();
-    };
-
-    if (elJ) {
-      $$('[data-seg]', elJ).forEach(function (b) {
-        b.addEventListener('click', function () {
-          var s = SEGS[+b.getAttribute('data-seg')];
-          if (s) { j.t = s.debut + 0.01; j.attente = 0; j.cur = -2; dessineJ(); }
-        });
+    });
+    var playJ = $('[data-action="jouerJ"]', elJ);
+    if (playJ) {
+      playJ.addEventListener('click', function () {
+        j.lecture = !j.lecture; j.vu = true;
+        if (j.lecture && j.t >= J1) { j.t = J0; j.attente = 0; }
+        dessineJ();
       });
-      var playJ = $('[data-action="jouerJ"]', elJ);
-      if (playJ) { playJ.addEventListener('click', function () { bascule(j, J0, J1, dessineJ); }); }
-    }
-    if (elD) {
-      var playD = $('[data-action="jouerD"]', elD);
-      if (playD) { playD.addEventListener('click', function () { bascule(dp, D0, D1, dessineD); }); }
-      var curseur = $('[data-dp="curseur"]', elD);
-      if (curseur) { curseur.addEventListener('input', function () { dp.lecture = false; dp.t = +curseur.value; dessineD(); }); }
     }
 
-    // Les animations ne tournent que lorsqu'elles sont à l'écran, et repartent
-    // du début la première fois qu'on les voit.
+    // L'animation ne tourne que lorsqu'elle est à l'écran, et repart du début
+    // la première fois qu'on la voit.
     if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (ens) {
+      new IntersectionObserver(function (ens) {
         ens.forEach(function (en) {
-          var a = en.target === elJ ? j : dp;
-          a.vu = en.isIntersecting;
-          if (a.vu && !a.deja && a.lecture) { a.deja = true; a.t = a === j ? J0 : D0; }
+          j.vu = en.isIntersecting;
+          if (j.vu && !j.deja && j.lecture) { j.deja = true; j.t = J0; }
         });
-      }, { threshold: 0.2 });
-      [elJ, elD].forEach(function (el) { if (el) { io.observe(el); } });
-    } else { j.vu = dp.vu = true; }
+      }, { threshold: 0.2 }).observe(elJ);
+    } else { j.vu = true; }
 
-    dessineJ(); dessineD();
-    var dernier = 0;
+    dessineJ();
+    var dernier = 0, V = (J1 - J0) / 24000;
     var boucle = function (now) {
       var dt = dernier ? Math.min(100, now - dernier) : 0;
       dernier = now;
-      if (avance(j, J0, J1, (J1 - J0) / 24000, 2500, dt)) { dessineJ(); }
-      if (avance(dp, D0, D1, (D1 - D0) / 18000, 3000, dt)) { dessineD(); }
+      if (j.lecture && j.vu) {
+        if (j.t >= J1) { j.attente += dt; if (j.attente > 2500) { j.t = J0; j.attente = 0; dessineJ(); } }
+        else { j.t = Math.min(J1, j.t + dt * V); dessineJ(); }
+      }
       requestAnimationFrame(boucle);
     };
     requestAnimationFrame(boucle);

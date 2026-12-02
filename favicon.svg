@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- R.O.I. : le O en pastille du logotype, craie sur terracotta (charte V3) -->
+  <!-- ROI : le O en piste du logotype, encre sur terracotta. Deux couloirs à cette taille. -->
   <rect width="64" height="64" fill="#B5412B"/>
-  <rect x="9" y="17" width="46" height="30" rx="15" fill="#EFEDE8"/>
-  <rect x="19" y="26" width="26" height="12" rx="6" fill="#B5412B"/>
+  <g fill="none" stroke="#111111" stroke-width="5">
+    <rect x="8.5" y="16.5" width="47" height="31" rx="15.5"/>
+    <rect x="16.5" y="24.5" width="31" height="15" rx="7.5"/>
+  </g>
 </svg>

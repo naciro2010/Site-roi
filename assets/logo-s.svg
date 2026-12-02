@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2243 688" role="img" aria-label="ROI">
+<!-- Logotype ROI, dessin pour les petites tailles (nav, dossard) : mêmes trois couloirs, intervalles élargis pour rester lisibles sous 40 px de haut. -->
+<path d="M0 688V0H596Q673 0 724.5 32Q776 64 802 116Q828 168 828 228Q828 297 797.5 350.5Q767 404 708 436L844 688H565L461 473H247V688ZM247 302H509Q537 302 556 284.5Q575 267 575 236Q575 215 566 200.5Q557 186 542.5 178.5Q528 171 509 171H247Z"/>
+<g fill="none" stroke="#000" stroke-width="57"><rect x="917.5" y="28.5" width="1005" height="631" rx="315.5"/><rect x="1012.5" y="123.5" width="815" height="441" rx="220.5"/><rect x="1107.5" y="218.5" width="625" height="251" rx="125.5"/></g>
+<path d="M1996 0h247v688h-247z"/>
+</svg>

@@ -40,10 +40,13 @@ button,input,select{font-family:inherit}
 /* ------------------------------------------------------------------- Nav -- */
 .nav{position:sticky;top:0;z-index:50;background:var(--craie);color:var(--encre);border-bottom:2px solid var(--encre)}
 .nav-in{max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,48px);min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.logo{display:inline-flex;align-items:flex-end;gap:.06em;font:900 expanded 26px/.72 Archivo,sans-serif;color:var(--encre);text-decoration:none;padding:12px 0}
-.logo:hover{color:var(--encre)}
-.logo-o{display:flex;height:.7em;width:1.05em;border-radius:99px;background:currentColor;padding:.2em .22em;box-sizing:border-box;margin-bottom:.03em}
-.logo-o>span{flex:1;border-radius:99px;background:var(--craie)}
+/* Le logotype ROI (R, O en piste à trois couloirs, I) est un masque : il prend
+   la couleur du texte. logo-s.svg est le dessin des petites tailles, logo.svg
+   celui des grandes (.logo-xl). La hauteur se règle par height. */
+.logo{display:inline-block;flex:none;height:24px;aspect-ratio:2243/688;background:currentColor;color:var(--encre);-webkit-mask:url('logo-s.svg') center/contain no-repeat;mask:url('logo-s.svg') center/contain no-repeat;text-decoration:none}
+span.logo,div.logo{color:inherit}
+.logo:hover{color:var(--terre)}
+.logo-xl{height:clamp(44px,5vw,60px);-webkit-mask-image:url('logo.svg');mask-image:url('logo.svg')}
 .nav-liens{display:flex;align-items:center;gap:clamp(14px,1.9vw,28px)}
 .nav-liens a{font:600 12px/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--encre);text-decoration:none;padding:10px 0 8px;border-bottom:2px solid transparent;white-space:nowrap}
 .nav-liens a:hover{color:var(--terre)}
@@ -113,7 +116,6 @@ button,input,select{font-family:inherit}
 .fiche-dd{flex:1 1 240px;margin:0;font-weight:500}
 .faq-item{border-top:2px solid var(--encre)}
 .faq-q{cursor:pointer;padding:18px 0;font-size:clamp(17px,1.6vw,20px);font-weight:600;line-height:1.35}
-.logo-pt{width:.15em;height:.15em;border-radius:50%;background:currentColor;margin-bottom:.03em}
 .t-h1{font:900 expanded clamp(28px,5.4vw,80px)/.94 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
 .t-h2{font:900 expanded clamp(26px,4.4vw,60px)/.98 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
 .t-h3{font:900 expanded clamp(23px,3.4vw,46px)/1 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
@@ -177,10 +179,39 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 .formule-btn[disabled]{cursor:default}
 .formule-btn:not([disabled]):hover{background:var(--encre);color:var(--craie)}
 
+/* Préinscription : le bloc du hero, le choix de distance, le rappel fixe. */
+.hero-grille{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);grid-template-rows:auto 1fr;grid-template-areas:"texte pre" "faits pre";gap:clamp(24px,3.4vw,44px) clamp(28px,4vw,64px);align-items:start}
+.hero-texte{grid-area:texte}
+.hero-faits{grid-area:faits}
+.pre{grid-area:pre}
+@media (max-width:1019px){.hero-grille{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"texte" "pre" "faits"}}
+.pre{color:var(--encre);border:2px solid var(--encre);box-shadow:10px 10px 0 var(--encre);scroll-margin-top:calc(var(--nav-h) + 16px)}
+.pre .champ{min-height:46px}
+.pre .etq-champ{font-size:11px}
+.pre :focus-visible{outline-color:var(--terre)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--encre)}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;cursor:pointer;font:900 expanded 15px/1 Archivo,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.seg label+label{border-left:2px solid var(--encre)}
+.seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--encre);color:var(--craie)}
+.seg label:has(input:focus-visible){outline:3px solid var(--terre);outline-offset:2px;z-index:1}
+.lien-bouton{padding:0;border:0;background:none;color:var(--encre);font:inherit;text-decoration:underline;cursor:pointer}
+.lien-bouton:hover{color:var(--terre)}
+.pre.eclat{animation:eclat 1s ease-out}
+@keyframes eclat{0%{box-shadow:10px 10px 0 var(--encre),0 0 0 0 var(--craie)}40%{box-shadow:10px 10px 0 var(--encre),0 0 0 8px var(--craie)}100%{box-shadow:10px 10px 0 var(--encre),0 0 0 0 var(--craie)}}
+/* Sur petit écran, un rappel reste en bas dès que le formulaire sort de la vue (classe posée par preinscription.js). */
+.cta-fixe{display:none}
+@media (max-width:1119px){
+  .cta-fixe{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 clamp(20px,4vw,48px) env(safe-area-inset-bottom);background:var(--encre);color:var(--craie);font:600 13px/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transform:translateY(105%);transition:transform .2s ease-out}
+  .cta-fixe.visible{transform:none}
+  .cta-fixe:hover{background:var(--terre);color:var(--craie)}
+}
+@media (prefers-reduced-motion:reduce){.cta-fixe{transition:none}.pre.eclat{animation:none}}
+
 /* FAQ */
 .faq-q::marker{color:var(--terre)}
 
 @media print{
-  .nav,.skip{display:none}
+  .nav,.skip,.cta-fixe{display:none}
   body{background:#fff}
 }

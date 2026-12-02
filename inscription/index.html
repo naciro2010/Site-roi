@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demander un dossard · R.O.I. · Run On Invest</title>
+<title>Compléter mon dossier · R.O.I. · Run On Invest</title>
 <meta name="description" content="Ta demande de dossard R.O.I. : distance, temps visé, formule et ce que tu viens chercher. Le tarif de la vague est réservé dès l'envoi, tu ne paies qu'après la validation du dossier.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#EFEDE8">
@@ -23,17 +23,16 @@
 
 <header class="nav" id="nav">
 <div class="nav-in">
-<a class="logo" href="../" aria-label="R.O.I. Run On Invest, retour à l'accueil"><span>R</span><i class="logo-pt"></i><span class="logo-o"><span></span></span><i class="logo-pt"></i><span>I</span><i class="logo-pt"></i></a>
+<a class="logo" href="../" aria-label="R.O.I. Run On Invest, retour à l'accueil"></a>
 <button type="button" class="nav-burger" aria-expanded="false" aria-controls="roi-menu">Menu</button>
 <nav id="roi-menu" class="nav-liens" aria-label="Navigation principale">
 <a href="../#comment" data-section="comment">La journée</a>
-<a href="../#course" data-section="course">La course</a>
-<a href="../#arena" data-section="arena">L'Arena</a>
+<a href="../#arena" data-section="arena">L'après-midi</a>
 <a href="../#app" data-section="app">L'app</a>
 <a href="../pour-qui/">Pour qui</a>
-<a href="../#dossards" data-section="dossards">Dossards</a>
+<a href="../#dossards" data-section="dossards">Tarifs</a>
 <a class="nav-compte" href="../connexion/">Connexion</a>
-<a class="nav-cta" href="./" aria-current="page">Demander un dossard</a>
+<a class="nav-cta" href="../#preinscription">Se préinscrire</a>
 </nav>
 </div>
 <div class="nav-progres" aria-hidden="true"></div>
@@ -43,13 +42,14 @@
 <section style="padding:clamp(24px,3.4vw,44px) 0 clamp(56px,8vw,112px)">
 <div class="wrap">
 <a href="../" class="lien-encre cap-16">← Retour à l'accueil</a>
-<p class="cap" style="margin:clamp(28px,4vw,56px) 0 0;color:var(--terre)">Demande de dossard · Édition 01</p>
+<p class="cap" style="margin:clamp(28px,4vw,56px) 0 0;color:var(--terre)">Après la préinscription · Édition 01</p>
 <h1 class="t-h1" style="margin:14px 0 0;text-wrap:balance">Ta demande de dossard.</h1>
-<p class="chapo" style="margin:22px 0 0;max-width:64ch">Quatre parties&nbsp;: toi, ton dossard, ta course, ta formule. <b>Le tarif de la vague en cours est réservé dès l'envoi.</b> Tu ne paies qu'après la validation de ton dossier.</p>
+<p class="chapo" style="margin:22px 0 0;max-width:64ch">Quatre parties&nbsp;: toi, ton dossard, ta course, ta formule. <b>Si tu es préinscrit, tu gardes ta référence et ton tarif.</b> Tu ne paies qu'après la validation de ton dossier. Pas encore préinscrit&nbsp;? <a href="../#preinscription" style="color:var(--terre)">C'est plus court par là</a>.</p>
 
 <div style="margin-top:clamp(32px,5vw,64px);border-top:2px solid var(--encre);padding-top:clamp(28px,4vw,48px);display:flex;flex-wrap:wrap;gap:40px clamp(32px,6vw,96px);align-items:flex-start">
 <form id="f-inscription" novalidate style="flex:1.7 1 420px;min-width:0">
 <p class="note-local" hidden style="margin:0 0 26px;border:1px solid var(--gris);padding:12px 14px;font-size:14px;line-height:1.45"><b class="cap-s">Aperçu sans serveur.</b> Le compte n'est enregistré que dans ce navigateur. Sur runoninvest.fr, il est enregistré durablement.</p>
+<p class="note-pre" hidden style="margin:0 0 26px;border:2px solid var(--terre);padding:12px 14px;font-size:15px;line-height:1.45"><b class="cap-s" style="color:var(--terre)">Préinscription <span data-t="pre.reference"></span> reprise.</b> Tes informations sont déjà là. Il reste ton mot de passe, ton justificatif et ton temps visé. Ta référence et ton tarif ne changent pas.</p>
 <p role="alert" class="form-msg"></p>
 
 <fieldset style="border:0;margin:0 0 clamp(32px,4vw,48px);padding:0;min-width:0">
@@ -82,7 +82,7 @@
 <label class="choix" style="display:flex;flex-direction:column;gap:6px;padding:16px;border:2px solid var(--encre);cursor:pointer"><span style="display:flex;justify-content:space-between;align-items:flex-start"><span style="font:900 expanded 34px/.9 Archivo,sans-serif;letter-spacing:-.035em">10<small style="margin-left:6px;font:600 12px/1 Archivo,sans-serif;letter-spacing:.16em">KM</small></span><input type="radio" name="distance" value="10" checked class="coche"></span><span style="font-size:14px;line-height:1.4">Le format principal, entre les tours. Départs de 9&nbsp;h&nbsp;55 à 10&nbsp;h&nbsp;25.</span></label>
 <label class="choix" style="display:flex;flex-direction:column;gap:6px;padding:16px;border:2px solid var(--encre);cursor:pointer"><span style="display:flex;justify-content:space-between;align-items:flex-start"><span style="font:900 expanded 34px/.9 Archivo,sans-serif;letter-spacing:-.035em">21,1<small style="margin-left:6px;font:600 12px/1 Archivo,sans-serif;letter-spacing:.16em">KM</small></span><input type="radio" name="distance" value="21" class="coche"></span><span style="font-size:14px;line-height:1.4">Semi-marathon, distance officielle. Départs de 8&nbsp;h&nbsp;45 à 9&nbsp;h&nbsp;35.</span></label>
 </div>
-<div style="margin-top:22px"><label for="sas" class="etq-champ">Temps visé</label><select id="sas" name="sas" class="champ" style="padding:0 10px"><option value="S1" data-distance="21">2 h 15 à 2 h 40 · sas S1, départ 8 h 45</option><option value="S2" data-distance="21">1 h 50 à 2 h 15 · sas S2, départ 9 h 10</option><option value="S3" data-distance="21">Moins de 1 h 50 · sas S3, départ 9 h 35</option><option value="D1" data-distance="10">1 h 05 à 1 h 25 · sas D1, départ 9 h 55</option><option value="D2" data-distance="10" selected>45 min à 1 h 05 · sas D2, départ 10 h 15</option><option value="D3" data-distance="10">Moins de 45 min · sas D3, départ 10 h 25</option><option value="C1" data-distance="5">30 à 50 min, marche rapide comprise · sas C1, départ 10 h 30</option><option value="C2" data-distance="5">Moins de 30 min · sas C2, départ 10 h 45</option></select><span style="display:block;margin-top:6px;font-size:14px;line-height:1.45">Un temps récent ou réaliste sur cette distance. Il fixe ton sas et ton heure de départ, pour une arrivée dans l'Arena entre 11&nbsp;h et 11&nbsp;h&nbsp;30. Modifiable depuis ton espace. <a href="../#course" style="color:var(--terre)">Le plan des départs →</a></span></div>
+<div style="margin-top:22px"><label for="sas" class="etq-champ">Temps visé</label><select id="sas" name="sas" class="champ" style="padding:0 10px"><option value="S1" data-distance="21">2 h 15 à 2 h 40 · sas S1, départ 8 h 45</option><option value="S2" data-distance="21">1 h 50 à 2 h 15 · sas S2, départ 9 h 10</option><option value="S3" data-distance="21">Moins de 1 h 50 · sas S3, départ 9 h 35</option><option value="D1" data-distance="10">1 h 05 à 1 h 25 · sas D1, départ 9 h 55</option><option value="D2" data-distance="10" selected>45 min à 1 h 05 · sas D2, départ 10 h 15</option><option value="D3" data-distance="10">Moins de 45 min · sas D3, départ 10 h 25</option><option value="C1" data-distance="5">30 à 50 min, marche rapide comprise · sas C1, départ 10 h 30</option><option value="C2" data-distance="5">Moins de 30 min · sas C2, départ 10 h 45</option></select><span style="display:block;margin-top:6px;font-size:14px;line-height:1.45">Un temps récent ou réaliste sur cette distance. Il fixe ton sas et ton heure de départ, pour une arrivée dans l'Arena entre 11&nbsp;h et 11&nbsp;h&nbsp;30. Modifiable depuis ton espace. <a href="../#comment" style="color:var(--terre)">La journée heure par heure →</a></span></div>
 </fieldset>
 
 <fieldset style="border:0;margin:0 0 clamp(28px,3.4vw,40px);padding:0;min-width:0">
@@ -109,7 +109,7 @@
 <div style="background:var(--terre);padding:clamp(18px,2.6vw,28px)">
 <div role="img" aria-label="Dossard : Prénom, Ton métier. Édition 01, La Défense, Plénitude Arena." class="dossard fond-craie" style="box-sizing:border-box;position:relative;padding:clamp(34px,5vw,46px) clamp(26px,4vw,38px)">
 <i class="oeillet" style="top:10px;left:10px"></i><i class="oeillet" style="top:10px;right:10px"></i><i class="oeillet" style="bottom:10px;left:10px"></i><i class="oeillet" style="bottom:10px;right:10px"></i>
-<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><span style="display:inline-flex;align-items:flex-end;gap:.06em;font:900 expanded 22px/.72 Archivo,sans-serif"><span>R</span><i class="logo-pt"></i><span class="logo-o"><span></span></span><i class="logo-pt"></i><span>I</span><i class="logo-pt"></i></span><span style="font:600 11px/1 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap">Éd. 01 · <span data-t="dist">10 km</span></span></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><span class="logo" style="height:17px"></span><span style="font:600 11px/1 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap">Éd. 01 · <span data-t="dist">10 km</span></span></div>
 <p data-t="prenom" style="margin:24px 0 0;font:900 expanded 42px/.98 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase;overflow-wrap:anywhere">Prénom</p>
 <p data-t="metier" style="margin:10px 0 0;font-size:clamp(19px,2.4vw,24px);line-height:1.25;overflow-wrap:anywhere">Ton métier</p>
 <p class="cap-s" style="margin:24px 0 0;border-top:2px solid var(--encre);padding-top:12px">La Défense · Plénitude Arena</p>

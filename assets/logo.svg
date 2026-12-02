@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2243 688" role="img" aria-label="ROI">
+<!-- Logotype ROI : R et I en Archivo 900 étendu, O en piste à trois couloirs. Posé en masque CSS (.logo), il prend la couleur du texte. -->
+<path d="M0 688V0H596Q673 0 724.5 32Q776 64 802 116Q828 168 828 228Q828 297 797.5 350.5Q767 404 708 436L844 688H565L461 473H247V688ZM247 302H509Q537 302 556 284.5Q575 267 575 236Q575 215 566 200.5Q557 186 542.5 178.5Q528 171 509 171H247Z"/>
+<g fill="none" stroke="#000" stroke-width="67"><rect x="922.5" y="33.5" width="995" height="621" rx="310.5"/><rect x="1012.5" y="123.5" width="815" height="441" rx="220.5"/><rect x="1102.5" y="213.5" width="635" height="261" rx="130.5"/></g>
+<path d="M1996 0h247v688h-247z"/>
+</svg>

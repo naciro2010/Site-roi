@@ -64,12 +64,7 @@
       var h = 5381; for (var i = 0; i < mdp.length; i++) { h = ((h << 5) + h + mdp.charCodeAt(i)) | 0; }
       return 'l:' + (h >>> 0).toString(16);
     },
-    vague: function () {
-      var t = Date.now();
-      if (t <= Date.parse('2026-11-30T23:59:59+01:00')) { return { code: 'early', nom: 'Early Bird', prix: 350 }; }
-      if (t <= Date.parse('2027-01-31T23:59:59+01:00')) { return { code: 'regulier', nom: 'Régulier', prix: 400 }; }
-      return { code: 'last', nom: 'Last Call', prix: 500 };
-    },
+    vague: function () { return window.roiVague(); }, // défini par roi.js, chargé avant
     publie: function (c) { var o = {}; for (var k in c) { if (k !== 'mdp') { o[k] = c[k]; } } return o; },
     courant: function () {
       var id; try { id = localStorage.getItem(CLE_SESSION_LOCALE); } catch (e) { id = null; }
@@ -245,6 +240,25 @@
     });
     filtreSas(fInscription);
 
+    /* La préinscription reprise : ce navigateur l'a gardée (clé roi.pre, posée
+       par preinscription.js), ou le lien porte le jeton (?pre=…) et le serveur
+       la rend (GET /api/onboarding). Rien n'est repris si un champ est déjà saisi. */
+    var reprend = function (pre) {
+      if (!pre || !pre.reference || pre.compte || el.prenom.value || el.email.value) { return; }
+      ['prenom', 'nom', 'email', 'fonction', 'entreprise', 'profil', 'objectif'].forEach(function (k) { if (pre[k] && el[k]) { el[k].value = pre[k]; } });
+      if (SAS[pre.distance]) {
+        $$('input[name=distance]', fInscription).forEach(function (r) { r.checked = (r.value === pre.distance); });
+        el.sas.value = pre.distance === '10' ? 'D2' : SAS[pre.distance][0];
+        filtreSas(fInscription);
+      }
+      pose('pre.reference', pre.reference);
+      $$('.note-pre').forEach(function (n) { n.hidden = false; });
+      apercu();
+      el.mdp.focus({ preventScroll: true });
+    };
+    var preLocale = null;
+    try { preLocale = JSON.parse(localStorage.getItem('roi.pre')); } catch (e) { /* stockage indisponible */ }
+
     // L'aperçu se remplit pendant la saisie : le dossard, puis ce qui ira sur le profil.
     var apercu = function () {
       var dist = el.distance.value || '10', sas = sasPour(dist, el.sas.value), v = local.vague();
@@ -260,6 +274,13 @@
     ecouteCorrections(fInscription);
     apercu();
     api.appel('GET', '/api/sante').then(noteModeLocal).catch(function () { /* la note attendra l'envoi */ });
+    if (preLocale && preLocale.reference) { reprend(preLocale); }
+    else if (q.get('pre')) {
+      fetch('/api/onboarding?jeton=' + encodeURIComponent(q.get('pre')), { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && j.onboarding) { reprend(j.onboarding); } })
+        .catch(function () { /* sans serveur, le formulaire reste vide */ });
+    }
 
     fInscription.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -268,6 +289,11 @@
         noteModeLocal();
         if (rep._status >= 400) { afficheErreurs(fInscription, rep); enCours(fInscription, false); return; }
         marqueNav(rep.compte);
+        // L'accueil saura que la préinscription est devenue un dossier.
+        if (preLocale && preLocale.email === rep.compte.email) {
+          preLocale.compte = true;
+          try { localStorage.setItem('roi.pre', JSON.stringify(preLocale)); } catch (e2) { /* privé */ }
+        }
         location.href = racine() + 'espace/' + (rep._local ? '?local=1' : '') + '#bienvenue';
       }).catch(function () {
         afficheErreurs(fInscription, { erreur: 'Le service ne répond pas. Réessaie dans un instant, ou écris-nous à contact@runoninvest.fr.' });

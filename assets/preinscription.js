@@ -1,0 +1,182 @@
+/* ==========================================================================
+   R.O.I. · RUN ON INVEST · la préinscription
+   Le formulaire du haut de l'accueil. Il parle à POST /api/preinscription
+   (server.js), garde la réponse dans ce navigateur pour ne pas redemander
+   deux fois la même chose, et tend le lien vers l'app.
+
+   Ce que ce navigateur retient (localStorage, clé roi.pre) : la référence,
+   le jeton d'onboarding et les champs saisis. /inscription/ s'en sert pour
+   pré-remplir le dossier (assets/compte.js).
+
+   Sans serveur (aperçu statique), la préinscription reste dans le navigateur
+   et un bandeau le dit, comme pour le compte.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var d = document, body = d.body;
+  var CLE = 'roi.pre', CLE_LOCAL = 'roi.local.pre';
+  var racine = body.getAttribute('data-racine') || './';
+  var APP = (body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
+  var DISTANCES = { '5': '5 km', '10': '10 km', '21': 'Semi-marathon, 21,1 km' };
+
+  function $(s, r) { return (r || d).querySelector(s); }
+  function $$(s, r) { return [].slice.call((r || d).querySelectorAll(s)); }
+  function pose(nom, valeur) { $$('[data-t="' + nom + '"]').forEach(function (el) { el.textContent = valeur == null ? '' : valeur; }); }
+  function lit(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
+  function ecrit(cle, v) { try { if (v == null) { localStorage.removeItem(cle); } else { localStorage.setItem(cle, JSON.stringify(v)); } } catch (e) { /* navigation privée */ } }
+
+  var bloc = $('#preinscription'), form = $('#f-preinscription'), fait = $('#pre-ok'), rappel = $('.cta-fixe');
+  if (!bloc || !form || !fait) { return; }
+
+  /* ---- L'état « déjà préinscrit » ---- */
+  function affiche(pre, focus) {
+    var oui = !!(pre && pre.reference);
+    form.hidden = oui; fait.hidden = !oui;
+    if (rappel) { rappel.hidden = oui; }
+    if (!oui) { return; }
+    pose('pre.prenom', pre.prenom || 'C\'est fait');
+    pose('pre.reference', pre.reference);
+    pose('pre.distance', DISTANCES[pre.distance] || '');
+    pose('pre.vague', pre.vague ? pre.vague.prix + ' € · vague ' + pre.vague.nom : '');
+    // L'app relit le dossard avec la référence et l'e-mail (GET /api/dossier) ;
+    // le jeton lui ouvre le profil complet pour son onboarding (GET /api/onboarding).
+    var app = $('#pre-app');
+    if (app) {
+      app.href = APP + '/?dossier=' + encodeURIComponent(pre.reference) + '&email=' + encodeURIComponent(pre.email || '') +
+        (pre.jeton ? '&jeton=' + encodeURIComponent(pre.jeton) : '');
+    }
+    var dossier = $('#pre-dossier');
+    if (dossier) {
+      dossier.href = racine + (pre.compte ? 'espace/' : 'inscription/' + (pre.jeton ? '?pre=' + encodeURIComponent(pre.jeton) : ''));
+      dossier.firstElementChild.textContent = pre.compte ? 'Mon espace' : 'Compléter mon dossier';
+    }
+    if (focus) { fait.focus(); }
+  }
+
+  /* ---- Le serveur, ou le navigateur s'il n'y en a pas ---- */
+  var modeLocal = false;
+  function noteLocal() { if (modeLocal) { $$('.note-local', bloc).forEach(function (n) { n.hidden = false; }); } }
+  function appel(methode, chemin, corps) {
+    return fetch(racine + chemin, {
+      method: methode,
+      headers: corps ? { 'Content-Type': 'application/json' } : {},
+      body: corps ? JSON.stringify(corps) : undefined,
+      credentials: 'same-origin'
+    }).then(function (r) {
+      // Pas de serveur derrière (hébergement statique) : la réponse est du HTML.
+      if ((r.headers.get('content-type') || '').indexOf('application/json') < 0) { throw { statique: true }; }
+      return r.json().then(function (j) { j._status = r.status; return j; });
+    }).catch(function (e) {
+      if (e && e.statique || e instanceof TypeError) { modeLocal = true; return local(methode, chemin, corps || {}); }
+      throw e;
+    });
+  }
+  function local(methode, chemin, c) {
+    var rep = function (status, corps) { corps._status = status; return Promise.resolve(corps); };
+    var vague = window.roiVague ? window.roiVague() : { code: 'regulier', nom: 'Régulier', prix: 400 };
+    if (chemin === 'api/sante') { return rep(200, { ok: true, vague: vague }); }
+    var email = String(c.email || '').trim().toLowerCase(), erreurs = {};
+    if (!String(c.prenom || '').trim()) { erreurs.prenom = 'Ton prénom.'; }
+    if (!String(c.nom || '').trim()) { erreurs.nom = 'Ton nom.'; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erreurs.email = 'Une adresse e-mail valide.'; }
+    if (!String(c.fonction || '').trim()) { erreurs.fonction = 'Ton métier, tel qu\'il figurera sur le dossard.'; }
+    if (!String(c.entreprise || '').trim()) { erreurs.entreprise = 'Ton entreprise, ou ton nom si tu exerces en propre.'; }
+    if (!c.consent) { erreurs.consent = 'Il faut accepter pour continuer.'; }
+    if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Quelques champs à revoir.', champs: erreurs }); }
+    var l = lit(CLE_LOCAL) || [];
+    if (l.indexOf(email) >= 0) { return rep(409, { erreur: 'Cette adresse est déjà préinscrite.', champs: { email: 'Adresse déjà préinscrite : ta place est gardée.' } }); }
+    l.push(email); ecrit(CLE_LOCAL, l);
+    return rep(201, {
+      jeton: '',
+      preinscription: {
+        reference: 'E01-L' + String(l.length).padStart(5, '0'), email: email, prenom: String(c.prenom).trim(), nom: String(c.nom).trim(),
+        fonction: String(c.fonction).trim(), entreprise: String(c.entreprise).trim(), profil: c.profil || 'autre',
+        objectif: c.objectif || 'pairs', distance: String(c.distance || '10'), vague: vague, etat: 'preinscrit', compte: false
+      }
+    });
+  }
+
+  /* ---- Les erreurs, champ par champ ---- */
+  function erreurs(rep) {
+    $$('[aria-invalid]', form).forEach(function (e) { e.removeAttribute('aria-invalid'); });
+    $$('.champ-err', form).forEach(function (e) { e.textContent = ''; });
+    var consent = $('.consent', form), premier = null;
+    consent.classList.remove('err');
+    Object.keys(rep.champs || {}).forEach(function (k) {
+      var champ = form.elements[k], m = $('[data-t="e.' + k + '"]', form);
+      if (m) { m.textContent = rep.champs[k]; }
+      if (k === 'consent') { consent.classList.add('err'); premier = premier || champ; return; }
+      if (champ && champ.setAttribute) { champ.setAttribute('aria-invalid', 'true'); premier = premier || champ; }
+    });
+    $('.form-msg', form).textContent = rep.erreur || '';
+    if (premier && premier.focus) { premier.focus(); }
+  }
+  function corrige(e) {
+    var t = e.target, m = t.name ? $('[data-t="e.' + t.name + '"]', form) : null;
+    if (!t.name) { return; }
+    if (t.removeAttribute) { t.removeAttribute('aria-invalid'); }
+    if (m) { m.textContent = ''; }
+    if (t.name === 'consent') { $('.consent', form).classList.remove('err'); }
+    if (!$('[aria-invalid]', form) && !$('.consent.err', form)) { $('.form-msg', form).textContent = ''; }
+  }
+  form.addEventListener('input', corrige);
+  form.addEventListener('change', corrige);
+
+  /* ---- L'envoi ---- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var bouton = $('button[type=submit]', form), corps = {};
+    new FormData(form).forEach(function (v, k) { corps[k] = v; });
+    corps.consent = form.elements.consent.checked;
+    // D'où vient la préinscription, quand le lien le dit (?utm_source=linkedin).
+    corps.source = (new URLSearchParams(location.search).get('utm_source') || '').slice(0, 80);
+    bouton.disabled = true; bouton.setAttribute('aria-busy', 'true');
+    appel('POST', 'api/preinscription', corps).then(function (rep) {
+      bouton.disabled = false; bouton.setAttribute('aria-busy', 'false');
+      noteLocal();
+      if (rep._status >= 400) { erreurs(rep); return; }
+      var pre = rep.preinscription;
+      pre.jeton = rep.jeton || '';
+      ecrit(CLE, pre);
+      affiche(pre, true);
+    }).catch(function () {
+      bouton.disabled = false; bouton.setAttribute('aria-busy', 'false');
+      erreurs({ erreur: 'Le service ne répond pas. Réessaie dans un instant, ou écris-nous à contact@runoninvest.fr.' });
+    });
+  });
+
+  /* « Ce n'est pas moi » : ce navigateur oublie la préinscription (elle reste enregistrée). */
+  $$('[data-action="preOublier"]').forEach(function (b) {
+    b.addEventListener('click', function () { ecrit(CLE, null); form.reset(); affiche(null); form.elements.prenom.focus(); });
+  });
+
+  /* ---- Tout ce qui mène au formulaire ---- */
+  // Une carte de distance (ou ?distance=10 dans l'adresse) coche la distance au passage.
+  function distance(v) {
+    $$('input[name=distance]', form).forEach(function (r) { if (r.value === v) { r.checked = true; } });
+  }
+  distance(new URLSearchParams(location.search).get('distance') || '');
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href$="#preinscription"]') : null;
+    if (!a) { return; }
+    if (a.getAttribute('data-distance')) { distance(a.getAttribute('data-distance')); }
+    // Le bloc s'allume un instant, et le premier champ prend le focus sans faire sauter la page.
+    bloc.classList.remove('eclat'); void bloc.offsetWidth; bloc.classList.add('eclat');
+    if (!form.hidden) { setTimeout(function () { form.elements.prenom.focus({ preventScroll: true }); }, 450); }
+  });
+
+  // Le rappel du bas d'écran n'apparaît que lorsque le formulaire n'est plus visible.
+  if (rappel && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (ens) {
+      rappel.classList.toggle('visible', !ens[0].isIntersecting);
+    }, { threshold: 0 }).observe(bloc);
+  }
+
+  affiche(lit(CLE));
+  // Le tarif gardé est celui de la vague du jour, tel que le serveur le calcule.
+  appel('GET', 'api/sante').then(function (rep) {
+    noteLocal();
+    if (rep.vague) { pose('pre.tarif', rep.vague.prix + ' €, ' + rep.vague.nom); }
+  }).catch(function () { /* le texte de la page reste */ });
+})();
