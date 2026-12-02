@@ -1,0 +1,61 @@
+package fr.runoninvest.site.api
+
+import jakarta.servlet.http.HttpServletRequest
+import org.slf4j.LoggerFactory
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.web.HttpMediaTypeNotSupportedException
+import org.springframework.web.HttpRequestMethodNotSupportedException
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.servlet.NoHandlerFoundException
+import org.springframework.web.servlet.resource.NoResourceFoundException
+
+/* Toutes les erreurs sortent sous la même forme : `{ "erreur": "…" }` pour
+   l'API, une page « Hors parcours » pour le site. */
+@RestControllerAdvice
+class Erreurs {
+    private val journal = LoggerFactory.getLogger(Erreurs::class.java)
+
+    @ExceptionHandler(ErreurApi::class)
+    fun api(e: ErreurApi): ResponseEntity<Any> = json(e.statut, e.corps)
+
+    @ExceptionHandler(HttpMessageNotReadableException::class, HttpMediaTypeNotSupportedException::class)
+    fun illisible(): ResponseEntity<Any> = json(HttpStatus.BAD_REQUEST, mapOf("erreur" to "Requête illisible."))
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException::class)
+    fun methode(e: HttpRequestMethodNotSupportedException): ResponseEntity<Any> =
+        ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+            .header(HttpHeaders.ALLOW, (e.supportedMethods ?: emptyArray()).joinToString(", "))
+            .header(HttpHeaders.CACHE_CONTROL, "no-store")
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(mapOf("erreur" to "Méthode non autorisée."))
+
+    @ExceptionHandler(NoResourceFoundException::class, NoHandlerFoundException::class)
+    fun introuvable(requete: HttpServletRequest): ResponseEntity<Any> =
+        if (requete.requestURI.startsWith("/api/")) json(HttpStatus.NOT_FOUND, mapOf("erreur" to "Route inconnue."))
+        else ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .header(HttpHeaders.CACHE_CONTROL, "no-store")
+            .contentType(MediaType("text", "html", Charsets.UTF_8))
+            .body(PAGE_404)
+
+    @ExceptionHandler(Exception::class)
+    fun imprevu(e: Exception, requete: HttpServletRequest): ResponseEntity<Any> {
+        journal.error("{} {}", requete.method, requete.requestURI, e)
+        return json(HttpStatus.INTERNAL_SERVER_ERROR, mapOf("erreur" to "Erreur côté serveur."))
+    }
+
+    private fun json(statut: HttpStatus, corps: Map<String, Any?>): ResponseEntity<Any> =
+        ResponseEntity.status(statut).header(HttpHeaders.CACHE_CONTROL, "no-store").contentType(MediaType.APPLICATION_JSON).body(corps)
+
+    private companion object {
+        const val PAGE_404 = "<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+            "<title>404 · R.O.I.</title><body style=\"margin:0;font-family:system-ui,sans-serif;background:#EFEDE8;color:#111111;padding:10vh 8vw\">" +
+            "<p style=\"font:600 12px/1 system-ui,sans-serif;letter-spacing:.18em;color:#B5412B\">404</p>" +
+            "<h1 style=\"font-weight:900;text-transform:uppercase;letter-spacing:-.03em\">Hors parcours.</h1>" +
+            "<p><a href=\"/\" style=\"color:#B5412B\">← Retour au départ</a></p>"
+    }
+}

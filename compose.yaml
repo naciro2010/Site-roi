@@ -1,0 +1,17 @@
+# PostgreSQL pour le développement : docker compose up -d
+# Crée la base `roi` (le serveur) et la base `roi_test` (./gradlew test).
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: roi
+      POSTGRES_PASSWORD: roi
+      POSTGRES_DB: roi
+    ports:
+      - "5432:5432"
+    volumes:
+      - roi-postgres:/var/lib/postgresql/data
+      - ./backend/dev/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  roi-postgres:

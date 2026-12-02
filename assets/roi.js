@@ -20,7 +20,7 @@
   function texte(el, t) { if (el && el.textContent !== t) { el.textContent = t; } }
 
   /* La vague tarifaire du jour, pour l'aperçu sans serveur (compte.js,
-     preinscription.js). Mêmes dates que vagueCourante() dans server.js et que
+     preinscription.js). Mêmes dates que vagueCourante() du backend (Referentiel.kt) et que
      les cartes de index.html : à garder alignées. */
   window.roiVague = function () {
     var t = Date.now();

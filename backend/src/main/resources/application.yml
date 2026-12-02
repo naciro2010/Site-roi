@@ -1,0 +1,37 @@
+# R.O.I — RUN ON INVESTMENT · le backend
+# PostgreSQL : DATABASE_URL (postgresql://…) si elle est posée, sinon les variables PG*.
+spring:
+  application:
+    name: roi-site
+  datasource:
+    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:roi}
+    username: ${PGUSER:roi}
+    password: ${PGPASSWORD:roi}
+    hikari:
+      maximum-pool-size: ${ROI_POOL:10}
+  flyway:
+    enabled: true            # le schéma vit dans src/main/resources/db/migration
+  mvc:
+    problemdetails:
+      enabled: false
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:3000}
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,text/javascript,application/javascript,application/json,image/svg+xml,application/manifest+json
+  error:
+    whitelabel:
+      enabled: false
+
+roi:
+  admin-token: ${ROI_ADMIN_TOKEN:}                               # vide : l'export d'administration reste fermé
+  app-url: ${ROI_APP_URL:https://roi-mvp.up.railway.app}         # l'app R.O.I, pour les liens d'onboarding de l'export
+  reprise-json: ${ROI_REPRISE_JSON:}                             # chemin d'un ancien comptes.json à reprendre au démarrage
+
+logging:
+  level:
+    root: INFO

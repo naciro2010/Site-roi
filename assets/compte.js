@@ -1,9 +1,9 @@
 /* ==========================================================================
    R.O.I. · RUN ON INVEST · le compte
-   Inscription, connexion, espace personnel. Parle à /api/… (server.js).
+   Inscription, connexion, espace personnel. Parle à /api/… (le backend, dossier backend/).
    Si le site est servi sans serveur (aperçu statique), on bascule sur un
    mode local : les comptes vivent dans le navigateur, et on le dit.
-   Messages au tutoiement (charte V3), identiques à ceux de server.js.
+   Messages au tutoiement (charte V3), identiques à ceux du backend.
    ========================================================================== */
 (function () {
   'use strict';
@@ -14,7 +14,7 @@
   // L'app R.O.I vit sur une autre origine : data-app sur <body> pour la changer (voir README).
   var APP = (document.body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
 
-  /* Les listes partagées avec server.js : à garder alignées. */
+  /* Les listes partagées avec le backend (Referentiel.kt) : à garder alignées. */
   var OBJECTIFS = { recruter: 'Recruter', financer: 'Lever des fonds', vendre: 'Vendre', associer: 'S\'associer', pairs: 'Échanger entre pairs' };
   var SAS = { '5': ['C1', 'C2'], '10': ['D1', 'D2', 'D3'], '21': ['S1', 'S2', 'S3'] };
   var DEPARTS = { S1: '8 h 45', S2: '9 h 10', S3: '9 h 35', D1: '9 h 55', D2: '10 h 15', D3: '10 h 25', C1: '10 h 30', C2: '10 h 45' };

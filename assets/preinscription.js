@@ -1,7 +1,7 @@
 /* ==========================================================================
    R.O.I. · RUN ON INVEST · la préinscription
    Le formulaire du haut de l'accueil. Il parle à POST /api/preinscription
-   (server.js), garde la réponse dans ce navigateur pour ne pas redemander
+   (le backend, dossier backend/), garde la réponse dans ce navigateur pour ne pas redemander
    deux fois la même chose, et tend le lien vers l'app.
 
    Ce que ce navigateur retient (localStorage, clé roi.pre) : la référence,

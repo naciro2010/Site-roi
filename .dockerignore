@@ -1,0 +1,7 @@
+.git
+.github
+node_modules
+data
+backend/build
+backend/.gradle
+backend/.kotlin

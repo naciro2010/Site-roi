@@ -4,7 +4,7 @@ Site officiel de **R.O.I — Run On Investment** : un événement de networking 
 
 > **R.O.I — Une course le matin. Des affaires l'après-midi.**
 
-Un petit serveur Node sans dépendance (`server.js`) sert le site **et** porte la préinscription, l'inscription, la connexion et l'espace personnel, sur une base SQLite (`db.js`). Voir « La préinscription et la base de données » et « Le compte » plus bas.
+Le site est servi par **un backend Kotlin + Spring Boot** (`backend/`), qui porte aussi la préinscription, l'inscription, la connexion et l'espace personnel, sur une base **PostgreSQL**. Voir « La préinscription et la base de données », « Le backend » et « Le compte » plus bas.
 
 ## Identité visuelle : charte V3 (19/11/2026)
 
@@ -43,7 +43,7 @@ Section `06 / TARIFS`, sous les vagues (ancre `#formules`) : une ligne par formu
 - **Premium** (sur demande) : l'annuaire ouvert dès validation, six demandes de rendez-vous à envoyer avant l'événement, le Salon de l'Arena, le dîner des fondateurs. Demande possible à tout moment depuis l'espace personnel.
 - **Cercle** (sur cooptation, quarante places) : Premium, plus la table des investisseurs (avec les fonds présents, sans rendez-vous garanti : ce serait contraire à la règle de l'accord des deux), trois dossards invités, la place reconduite. Sur demande depuis l'espace, ou sur cooptation de deux membres.
 
-**Les seuls prix affichés sur le site sont ceux des vagues** (350 / 400 / 500 €, entreprises sur devis), inchangés. Premium et Cercle n'ont pas de montant : leurs conditions « sont précisées à la validation ». Les dates des vagues vivent à trois endroits — `index.html`, `vagueCourante()` dans `server.js` et `roiVague()` dans `assets/roi.js` (pour le mode local) — à garder alignées.
+**Les seuls prix affichés sur le site sont ceux des vagues** (350 / 400 / 500 €, entreprises sur devis), inchangés. Premium et Cercle n'ont pas de montant : leurs conditions « sont précisées à la validation ». Les dates des vagues vivent à trois endroits — `index.html`, `Referentiel.vagueCourante()` dans le backend et `roiVague()` dans `assets/roi.js` (pour le mode local) — à garder alignées.
 
 > ⚠️ Contenus des formules et jauge du Cercle sont des **propositions** à arbitrer (commentaire HTML dans `index.html`).
 
@@ -60,28 +60,28 @@ Ce qu'elle fait :
 
 Une même adresse ne se préinscrit qu'une fois : la seconde tentative répond `409` sans rien renvoyer ni modifier.
 
-### La base : SQLite, un fichier, zéro dépendance
+### La base : PostgreSQL
 
-`db.js` ouvre `data/roi.db` avec le module intégré de Node (`node:sqlite`, **Node ≥ 22.13**). `ROI_DATA_DIR` déplace le dossier — **sur Railway, monter un volume dessus**, sinon les données disparaissent au redéploiement.
+Le schéma vit dans `backend/src/main/resources/db/migration/` et il est appliqué par **Flyway** au démarrage : `V1__dossiers_et_sessions.sql` aujourd'hui, un fichier `V2__…` pour chaque évolution, jamais de modification d'un fichier déjà joué.
 
 **Une seule table, `dossiers`, porte toute la vie d'une personne** : la préinscription est un dossier à l'état `preinscrit`, sans mot de passe. Créer le compte met à jour la même ligne (`etat` passe à `demande`, puis `justificatif → valide → paye`).
 
 | Colonne | Contenu |
 |---|---|
-| `id`, `reference`, `email` | Identité de la ligne. `reference` et `email` sont uniques |
+| `id` (UUID), `reference`, `email` | Identité de la ligne. `reference` et `email` sont uniques ; la référence sort de la séquence `dossier_numero` |
 | `prenom`, `nom`, `fonction`, `entreprise`, `profil`, `objectif`, `distance` | Saisis à la préinscription, modifiables depuis l'espace |
 | `mdp`, `voie`, `siren`, `sas`, `formule` | Arrivent à la création du compte. `mdp` est `NULL` tant que ce n'est qu'une préinscription |
 | `vague_code`, `vague_nom`, `vague_prix` | La vague gardée le jour de la préinscription |
-| `etat` | `preinscrit → demande → justificatif → valide → paye` |
+| `etat` | `preinscrit → demande → justificatif → valide → paye` (contrainte `CHECK`) |
 | `jeton` | Jeton d'onboarding : le lien personnel vers l'app |
 | `source` | `utm_source` du lien d'arrivée, s'il y en avait un |
-| `consenti_le`, `preinscrit_le`, `inscrit_le`, `app_le`, `cree`, `maj` | Dates. `app_le` : première fois que l'app a signalé la fin de son onboarding |
+| `consenti_le`, `preinscrit_le`, `inscrit_le`, `app_le`, `cree`, `maj` | Dates (`TIMESTAMPTZ`). `app_le` : première fois que l'app a signalé la fin de son onboarding |
 
-Deux autres tables : `sessions` (l'empreinte SHA-256 du cookie, jamais le cookie) et `meta` (le prochain numéro de référence).
+La table `sessions` garde l'empreinte SHA-256 du cookie, jamais le cookie, et tombe avec le dossier (`ON DELETE CASCADE`).
 
-**Reprise de l'ancien stockage.** Au premier démarrage, si `data/comptes.json` existe, ses comptes et sessions sont importés tels quels (référence, mot de passe, vague), puis le fichier est renommé `comptes.json.repris`.
+**L'app peut lire la même base** si elle se dote un jour d'un backend : c'est un PostgreSQL ordinaire, joignable par le réseau privé de Railway. Tant qu'elle reste une application de navigateur, elle passe par l'API (voir « Le pont vers l'app »).
 
-**Si le volume devient un jour trop étroit** (plusieurs instances, accès direct depuis l'app), tout le SQL est dans `db.js` : c'est le seul fichier à réécrire pour passer à PostgreSQL.
+**Reprise de l'ancien stockage.** Si des comptes existent encore dans le `comptes.json` de l'ancien serveur Node, poser `ROI_REPRISE_JSON=/chemin/vers/comptes.json` : au démarrage, ils sont insérés avec leur référence, leur vague, leurs dates et leur mot de passe (le hachage scrypt est au même format : chacun se connecte comme avant). Une adresse déjà en base est laissée telle quelle ; les sessions ne sont pas reprises.
 
 ### Récupérer les données : l'export d'administration
 
@@ -95,20 +95,44 @@ curl -H "Authorization: Bearer $ROI_ADMIN_TOKEN" "https://runoninvest.fr/api/adm
 
 Chaque ligne porte `lien_app`, le lien d'onboarding personnel : c'est lui qu'on envoie par e-mail pour faire entrer les préinscrits dans l'app (`ROI_APP_URL` change l'adresse de l'app, par défaut `https://roi-mvp.up.railway.app`). Le hachage du mot de passe ne sort jamais.
 
-> ⚠️ **À arbitrer.** Le site promet que la préinscription « garde le tarif de la vague en cours » : c'est la règle déjà annoncée pour la création du compte, avancée d'une étape. Si ce n'est pas l'engagement voulu, changer la phrase dans `index.html` (hero, tarifs, finale) et la ligne `vague` de `POST /api/inscription`.
+> ⚠️ **À arbitrer.** Le site promet que la préinscription « garde le tarif de la vague en cours » : c'est la règle déjà annoncée pour la création du compte, avancée d'une étape. Si ce n'est pas l'engagement voulu, changer la phrase dans `index.html` (hero, tarifs, finale) et `CompteController.inscrit`.
 
 > ⚠️ **Le serveur n'envoie aucun e-mail.** La confirmation n'existe qu'à l'écran et dans le navigateur. Qui change d'appareil retrouve sa préinscription en créant son compte avec la même adresse (même ligne, même référence) ; pour l'app, il faut lui renvoyer son `lien_app` depuis l'export.
+
+## Le backend : Kotlin, Spring Boot, PostgreSQL
+
+`backend/` est un projet Gradle : **Kotlin 2.5, Spring Boot 4.2, Java 21**, PostgreSQL par `JdbcClient` (du SQL écrit à la main, pas d'ORM), schéma par Flyway. Il produit un seul jar, qui contient aussi le site statique.
+
+| Fichier (`backend/src/main/kotlin/fr/runoninvest/site/`) | Rôle |
+|---|---|
+| `SiteApplication.kt` | Le point d'entrée, les propriétés `roi.*`, la lecture de `DATABASE_URL` |
+| `dossier/Dossier.kt` · `DossierRepository.kt` | La ligne de la table et le seul endroit qui parle SQL |
+| `dossier/Referentiel.kt` | Les listes fermées (distances, sas, profils, objectifs, formules) et la vague du jour |
+| `dossier/RepriseJson.kt` | La reprise de l'ancien `comptes.json` |
+| `api/PreinscriptionController.kt` | `POST /api/preinscription`, `GET /api/sante` |
+| `api/CompteController.kt` | `POST /api/inscription`, `/api/connexion`, `/api/deconnexion`, `GET`·`PATCH /api/moi` |
+| `api/AppController.kt` | Le pont vers l'app : `GET`·`POST /api/onboarding`, `GET /api/dossier` |
+| `api/AdminController.kt` | L'export `GET /api/admin/dossiers` |
+| `api/Echanges.kt` · `Erreurs.kt` | Ce qui entre et sort de l'API ; toutes les erreurs en `{ "erreur": "…" }` |
+| `securite/` | Mots de passe en scrypt, sessions par cookie, garde-fous par IP |
+| `web/SiteConfig.kt` | Le CORS des deux routes de l'app, les redirections de dossier (`/pour-qui` → `/pour-qui/`), le cache |
+
+**Le site statique reste à la racine du dépôt.** Gradle l'embarque dans le jar par liste blanche (`build.gradle.kts`, `val site`) : seuls ces fichiers sont servis. Une nouvelle page ou un nouveau dossier doit y être ajouté. Après une modification du HTML, du CSS ou du JS, relancer `./gradlew bootRun`.
+
+**Sécurité.** Mots de passe en **scrypt** (sel par compte), session en cookie **HttpOnly / SameSite=Lax** (Secure derrière HTTPS), 10 essais de connexion ou de lecture par minute et par IP, 20 préinscriptions ou inscriptions par minute et par IP, corps d'API limité à 64 Ko. Le CORS n'est ouvert que sur `/api/onboarding` et `/api/dossier`.
+
+**Tests.** `./gradlew test` démarre le vrai serveur sur un vrai PostgreSQL (base `roi_test`, vidée à chaque lancement) et déroule 30 cas : statique, reprise de l'ancien JSON, préinscription, doublon, onboarding de l'app, CORS, passage de la préinscription au dossier, export, compte, session, garde-fous.
 
 ## Le compte : compléter son dossier, se connecter, le suivre
 
 Après la préinscription, le parcours continue : **`/inscription/`** (pré-remplie depuis la préinscription, par le navigateur ou par `?pre={jeton}` ; mot de passe + ce que portera le dossard, dont **ce que vous venez chercher** + distance et **temps visé** + formule, avec l'aperçu du verso qui se remplit en tapant) → **`/espace/`** (les quatre étapes du dossier, la fiche, le dossard recto/verso, changement de formule, modification du profil) → **`/connexion/`** pour y revenir. Le lien « Connexion » de la nav devient « Mon espace » dès qu'une session est ouverte.
 
-- **`server.js`** — Node ≥ 22.13, zéro dépendance. Sert le statique (redirection `/pour-qui` → `/pour-qui/`, types MIME, cache) et l'API : `POST /api/preinscription`, `POST /api/inscription`, `POST /api/connexion`, `POST /api/deconnexion`, `GET|PATCH /api/moi`, `GET /api/sante`, `GET /api/admin/dossiers`, plus `GET|POST /api/onboarding` et `GET /api/dossier` — le pont vers l'app (voir plus bas). Mots de passe en **scrypt** (sel par compte), session en cookie **HttpOnly / SameSite=Lax** (Secure derrière HTTPS), 10 essais de connexion par minute et par IP, 20 préinscriptions ou inscriptions par minute et par IP, corps limité à 64 Ko. Les fichiers `server.js`, `db.js`, `package.json`, `README.md`, `data/`, `test/` et les dotfiles ne sont jamais servis. Créer un compte avec l'adresse d'une préinscription met à jour la même ligne : même référence, même vague.
-- **Deux champs liés à l'accueil** : `objectif` (`recruter`, `financer`, `vendre`, `associer`, `pairs` ; imprimé au verso du dossard et quartier de l'Arena) et `sas` (le temps visé, qui fixe le groupe et l'heure de départ). Les sas dépendent de la distance (`5` → C1–C2, `10` → D1–D3, `21` → S1–S3) : un sas qui n'appartient pas à la distance, ou un changement de distance sans sas, retombe sur le premier sas de la distance, le départ le plus tôt. Les listes vivent dans `server.js` et `assets/compte.js` (mode local), à garder alignées avec les horaires de `index.html`. Les comptes créés avant l'ajout n'ont ni l'un ni l'autre : l'espace l'affiche sans erreur et les propose à la modification.
-- **Données** : `data/roi.db` (gitignoré), voir « La base » plus haut.
+- **L'API** (`backend/`, voir « Le backend ») : `POST /api/preinscription`, `POST /api/inscription`, `POST /api/connexion`, `POST /api/deconnexion`, `GET|PATCH /api/moi`, `GET /api/sante`, `GET /api/admin/dossiers`, plus `GET|POST /api/onboarding` et `GET /api/dossier` — le pont vers l'app (voir plus bas). Créer un compte avec l'adresse d'une préinscription met à jour la même ligne : même référence, même vague.
+- **Deux champs liés à l'accueil** : `objectif` (`recruter`, `financer`, `vendre`, `associer`, `pairs` ; imprimé au verso du dossard et quartier de l'Arena) et `sas` (le temps visé, qui fixe le groupe et l'heure de départ). Les sas dépendent de la distance (`5` → C1–C2, `10` → D1–D3, `21` → S1–S3) : un sas qui n'appartient pas à la distance, ou un changement de distance sans sas, retombe sur le premier sas de la distance, le départ le plus tôt. Les listes vivent dans `backend/…/dossier/Referentiel.kt` et `assets/compte.js` (mode local), à garder alignées avec les horaires de `index.html`. Les comptes créés avant l'ajout n'ont ni l'un ni l'autre : l'espace l'affiche sans erreur et les propose à la modification.
+- **Données** : PostgreSQL, voir « La base » plus haut.
 - **`assets/compte.js`** — le client du compte ; `assets/preinscription.js` est celui du formulaire de l'accueil, avec le même repli. Si le site est servi sans serveur (aperçu statique, GitHub Pages), il bascule en **mode local** : les comptes vivent dans le `localStorage` du navigateur, et un bandeau « aperçu sans serveur » le dit. Ce mode ne sert qu'à l'aperçu.
 - **Ce que le serveur ne fait pas** (volontairement, pour l'instant) : la réception du justificatif (un `mailto:dossiers@runoninvest.fr` pré-rempli avec la référence du dossier), la validation (l'état `demande → justificatif → valide → paye` est dans les données mais ne change pas depuis le site), le paiement, la réinitialisation de mot de passe (par mail à contact@). Le SIREN est facultatif et n'est pas vérifié.
-- **Tests** : `npm test` déroule le parcours complet contre le serveur, sur une base jetable (statique, reprise de l'ancien JSON, préinscription, doublon, onboarding de l'app, passage de la préinscription au dossier, export, inscription, le pont vers l'app, session, modification, déconnexion, reconnexion, hachage en base, garde-fou 429).
+- **Tests** : `cd backend && ./gradlew test`, voir « Le backend ».
 
 > ⚠️ **RGPD** : la base stocke nom, e-mail, fonction, entreprise, SIREN facultatif et un hachage de mot de passe, dès la préinscription pour les quatre premiers. La case de consentement de la préinscription dit à quoi servent les données et comment les faire supprimer (contact@), et la date du consentement est gardée (`consenti_le`). Il manque encore une politique de confidentialité à lier depuis les deux formulaires, et la suppression se fait à la main.
 
@@ -141,7 +165,7 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
   - `405` pour toute autre méthode : sur cette route, l'app lit, elle n'écrit pas.
   - Une préinscription se relit aussi par cette route (`etat: 'preinscrit'`, `sas: null`) : le lien profond fonctionne donc dès la préinscription, sans attendre le compte.
   - **Ce que la réponse ne contient jamais** : l'e-mail, l'`id`, le SIREN, la voie de justificatif, le hachage de mot de passe, les dates de création et de mise à jour.
-- **CORS.** L'endpoint est fait pour être appelé depuis une autre origine : `Access-Control-Allow-Origin: *` et `Vary: Origin` sur toutes ses réponses, et `OPTIONS /api/dossier` répond `204` avec `Access-Control-Allow-Methods: GET, HEAD, OPTIONS` et `Access-Control-Max-Age: 86400` (`/api/onboarding` ajoute `POST` et `Access-Control-Allow-Headers: Content-Type`). Aucun cookie n'entre en jeu : la session du site reste `SameSite=Lax`, hors de portée de l'app.
+- **CORS.** L'endpoint est fait pour être appelé depuis une autre origine : `Access-Control-Allow-Origin: *` dès que la requête porte un en-tête `Origin` (ce que fait tout navigateur depuis une autre origine), et `Vary: Origin`. Le préflight (`OPTIONS` avec `Origin` et `Access-Control-Request-Method`) répond `200` avec `Access-Control-Allow-Methods` et `Access-Control-Max-Age: 86400` : `GET`, `HEAD` sur `/api/dossier`, plus `POST` et l'en-tête `Content-Type` sur `/api/onboarding`. Une méthode non prévue reçoit `403`. Aucun cookie n'entre en jeu : la session du site reste `SameSite=Lax`, hors de portée de l'app.
 
 ## SEO, partage & confort
 
@@ -153,7 +177,7 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 
 ## Le registre : tutoiement, phrases factuelles
 
-Depuis la charte V3, tout le contenu visible est au **tutoiement** : accueil, `/pour-qui`, les trois pages de compte, et les messages de validation de `assets/compte.js` et `server.js`, qui sont identiques de part et d'autre.
+Depuis la charte V3, tout le contenu visible est au **tutoiement** : accueil, `/pour-qui`, les trois pages de compte, et les messages de validation de `assets/compte.js`, `assets/preinscription.js` et du backend, qui sont identiques de part et d'autre.
 
 Trois règles tenues sur l'ensemble des pages :
 
@@ -208,7 +232,7 @@ Pilotées par `assets/roi.js`. L'animation ne tourne que lorsqu'elle est à l'é
 | `#anim-journee` (section `02`) | La journée de 7 h à 20 h en 24 s : l'heure, le lieu, une phrase par moment. Cliquer un segment ou une puce y amène. |
 | Le téléphone (section `04`) | Trois onglets et quelques gestes : proposer un rendez-vous, s'inscrire à une sortie, accepter ou décliner, laisser expirer une demande. Les noms sont fictifs, et la page le dit. |
 
-**Les horaires vivent à deux endroits** : les libellés et les positions des barres dans `index.html`, et le tableau `SEGS` de `roi.js` (en minutes depuis minuit, 525 = 8 h 45). À garder alignés, ainsi qu'avec les listes de sas de `server.js`, `assets/compte.js` et `inscription/index.html`. **Les dates des vagues vivent à trois endroits** : `index.html`, `vagueCourante()` dans `server.js` et `roiVague()` dans `roi.js` (pour l'aperçu sans serveur).
+**Les horaires vivent à deux endroits** : les libellés et les positions des barres dans `index.html`, et le tableau `SEGS` de `roi.js` (en minutes depuis minuit, 525 = 8 h 45). À garder alignés, ainsi qu'avec les listes de sas de `Referentiel.kt`, `assets/compte.js` et `inscription/index.html`. **Les dates des vagues vivent à trois endroits** : `index.html`, `Referentiel.vagueCourante()` dans le backend et `roiVague()` dans `roi.js` (pour l'aperçu sans serveur).
 
 > ⚠️ **Plan indicatif** : horaires et programme restent à valider avec l'organisateur et le lieu.
 
@@ -220,8 +244,9 @@ Pilotées par `assets/roi.js`. L'animation ne tourne que lorsqu'elle est à l'é
 |---|---|
 | `index.html` | **Site officiel**, charte V3, servi à la racine `/` |
 | `inscription/` · `connexion/` · `espace/` | **Le compte** — créer son dossier, y revenir, le suivre. Pages `noindex`, même design system, `assets/compte.js` en plus |
-| `server.js` | **Serveur** statique + API (préinscription, compte, export, pont vers l'app), zéro dépendance (`npm start`) · `test/serveur.test.js` (`npm test`) |
-| `db.js` | **La base** SQLite : schéma, requêtes, reprise de l'ancien `comptes.json`. Le seul fichier qui parle SQL |
+| `backend/` | **Le backend** Kotlin + Spring Boot : l'API, le schéma PostgreSQL (Flyway), les tests. Voir « Le backend » |
+| `Dockerfile` · `.dockerignore` | L'image de production : Gradle construit le jar (site embarqué), un JRE 21 le lance |
+| `compose.yaml` | PostgreSQL pour le développement (`docker compose up -d`) |
 | `pour-qui/` | **Page « Pour qui, et comment »** — le réseau derrière la course, les six familles de profils, les trois justificatifs d'accès, le parcours du dossier et la FAQ d'éligibilité. Accessible sur `/pour-qui` |
 | `assets/roi.css` | **Feuille de style partagée** par les cinq pages : primitives et états (les URL de fontes y sont relatives au fichier CSS, donc en `../fonts/`) |
 | `assets/roi.js` | Comportements partagés : nav mobile, bascule « Connexion » → « Mon espace », filet de progression et section courante, adresse de l'app sur les liens `.lien-app` (`data-app`), la vague du jour (`roiVague`), et sur l'accueil la frise de la journée et le téléphone de démonstration. Chaque bloc ne s'active que si son élément est présent |
@@ -237,15 +262,33 @@ Pilotées par `assets/roi.js`. L'animation ne tourne que lorsqu'elle est à l'é
 
 ## Déploiement sur Railway
 
-1. Créer un nouveau projet Railway → **Deploy from GitHub repo** → sélectionner ce repo.
-2. Railway détecte le `package.json` et lance `npm start` automatiquement (`node server.js`, qui écoute sur `$PORT`). Aucun `npm install` nécessaire. **Node ≥ 22.13** est exigé par `engines` (SQLite intégré).
-3. **Ajouter un volume** (Settings → Volumes) monté sur `/data`, et poser la variable `ROI_DATA_DIR=/data` : c'est là que vit la base `roi.db`. Sans volume, chaque redéploiement repart d'une base vide.
+1. Dans le projet Railway, **ajouter une base PostgreSQL** (New → Database → PostgreSQL).
+2. Créer le service du site : **Deploy from GitHub repo** → ce dépôt. Railway trouve le `Dockerfile` à la racine et construit l'image (Gradle compile le backend et embarque le site).
+3. Dans les variables du service, poser **`DATABASE_URL=${{Postgres.DATABASE_URL}}`** (une référence vers la base de l'étape 1). Le backend la lit telle quelle ; à défaut, il prend `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`.
 4. Poser `ROI_ADMIN_TOKEN` (une longue chaîne aléatoire) pour ouvrir l'export des préinscriptions. Sans elle, l'export répond 404.
-5. Générer un domaine dans **Settings → Networking → Generate Domain**.
+5. Générer un domaine dans **Settings → Networking → Generate Domain**. Le serveur écoute sur `$PORT`.
+
+Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les données sont dans PostgreSQL. Penser à activer les sauvegardes de la base côté Railway. Si l'ancien service Node tourne encore avec des comptes, récupérer son `comptes.json` avant de le remplacer et le reprendre avec `ROI_REPRISE_JSON` (voir « La base »).
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `DATABASE_URL` | `postgresql://utilisateur:motdepasse@hote:port/base` | les variables `PG*` |
+| `PGHOST` · `PGPORT` · `PGDATABASE` · `PGUSER` · `PGPASSWORD` | La base, variable par variable | `localhost` · `5432` · `roi` · `roi` · `roi` |
+| `PORT` | Le port d'écoute | `3000` |
+| `ROI_ADMIN_TOKEN` | Ouvre l'export d'administration | vide : fermé |
+| `ROI_APP_URL` | L'adresse de l'app, pour les `lien_app` de l'export | `https://roi-mvp.up.railway.app` |
+| `ROI_REPRISE_JSON` | Chemin d'un ancien `comptes.json` à reprendre | vide |
+
+> ⚠️ L'image Docker n'a pas pu être construite dans la session qui a écrit ce backend (pas de démon Docker) : le jar, lui, a été construit, lancé et testé. Vérifier le premier déploiement.
 
 ## Développement local
 
+Il faut un JDK 21 et un PostgreSQL avec un rôle `roi` (mot de passe `roi`) et deux bases, `roi` et `roi_test`. `docker compose up -d` les crée.
+
 ```bash
-npm start          # → http://localhost:3000 — la base est ./data/roi.db
-npm test           # parcours complet contre le serveur, sur une base jetable
+docker compose up -d          # PostgreSQL : bases roi et roi_test
+cd backend
+./gradlew bootRun             # → http://localhost:3000 (site + API)
+./gradlew test                # 30 cas contre le vrai serveur et la base roi_test
+./gradlew bootJar             # → build/libs/roi-site.jar
 ```
