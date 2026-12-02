@@ -59,7 +59,7 @@ button,input,select{font-family:inherit}
   .nav-liens{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:var(--craie);border-top:1px solid var(--encre);border-bottom:2px solid var(--encre);padding:4px clamp(20px,4vw,48px) 22px}
   .nav.ouvert .nav-liens{display:flex}
   .nav-liens a{min-height:50px;display:flex;align-items:center;padding:0;border-bottom:1px solid var(--gris);font-size:13px}
-  .nav-liens a.actif,.nav-liens a[aria-current]{border-bottom-color:var(--gris);color:var(--terre)}
+  .nav-liens a.actif,.nav-liens a[aria-current]:not(.nav-cta){border-bottom-color:var(--gris);color:var(--terre)}
   .nav-liens a.nav-cta{margin-top:18px;min-height:50px;justify-content:center;padding:0 20px;border:2px solid var(--terre)}
   /* Sans JavaScript, pas de bouton : le menu reste déplié sous la barre. */
   .no-js .nav-burger{display:none}

@@ -18,8 +18,6 @@ Le site applique la charte graphique V3, portée depuis le projet de design (éc
 
 **Où vit le style.** `assets/roi.css` porte les primitives (titres `t-*`, mentions `cap-*`, boutons `btn-*`, champs, nav) et tous les états (survol, focus, sélection, erreur). Le placement propre à chaque bloc (marges, grilles, tailles ponctuelles) est en ligne dans le HTML, tel qu'il sort du projet de design. Une propriété qui change au survol ou selon l'état ne doit jamais rester en ligne : elle passe dans une classe.
 
-> ⚠️ **Sections plus bas à relire.** Les parties « Accessibilité », « La page d'accueil, en huit temps » et « Les animations explicatives » décrivent encore l'ancienne identité (orange `#FF4400`, dossard recto/verso). L'accueil compte maintenant deux animations (la journée heure par heure, le plan des départs) et la démonstration de l'app. `og.png`, `favicon.svg` et les icônes PNG sont encore aux anciennes couleurs.
-
 ## Le positionnement : un événement de networking, pas une course avec afterwork
 
 Le contenu dit d'abord ce qu'est R.O.I, en une phrase, dès le haut de page : un événement de networking pour entrepreneurs, dirigeants, commerciaux et investisseurs, qui commence par une course. Le ton est direct et professionnel : phrases courtes, peu de métaphores, une idée par paragraphe. La baseline des affiches (« L'impact après la ligne d'arrivée ») reste sur le sceau du concept ; la nav appelle la première section « Le concept ».
@@ -106,81 +104,58 @@ Trois règles tenues sur l'ensemble des pages :
 
 Reste volontairement en place : la signature « L'impact après la ligne d'arrivée » et le texte des deux affiches de campagne (« Au 3e km, plus personne ne joue un rôle », « Personne ne vend en montée · Zéro pitch »), qui sont dans l'image.
 
-## Accessibilité — un point ouvert sur l'orange
+## Accessibilité : contrastes mesurés
 
-Le contraste a été mesuré sur toute la palette. Tout passe le seuil AA (4,5:1) **sauf l'orange de marque `#FF4400`**, qui est un héritage des affiches :
+Contrastes de la palette V3, seuil AA à 4,5:1 pour le texte courant :
 
 | Usage | Ratio | AA 4,5:1 |
 |---|---|---|
-| Orange sur craie (`.tmark b`, numéros, liens des sections claires) | 2,90 | ✗ |
-| Craie sur orange (bouton principal, `nav-cta`, badge « vague ouverte ») | 2,90 | ✗ |
-| Orange sur encre (sections sombres) | 5,83 | ✓ |
+| Encre sur craie (texte) | 16,14 | ✓ |
+| Terracotta `#B5412B` sur craie, et craie sur terracotta (liens, mentions, boutons, hero) | 4,78 | ✓ |
+| Terracotta clair `#D9573C` sur encre (mentions des sections sombres) | 4,84 | ✓ |
+| Gris `#8C877E` sur encre (pied de page, légendes des sections sombres) | 5,29 | ✓ |
+| Gris `#8C877E` sur craie (quelques légendes de 12 px dans le téléphone de démonstration) | 3,05 | ✗ |
 
-Sur fond sombre l'orange est conforme ; c'est **sur fond clair** qu'il ne l'est pas. **Tranché avec la refonte « La Ligne, affûtée » : sorties 2 et 3 combinées.** Les boutons orange portent un texte encre, et le texte orange sur la craie passe par `--accent` (`#C63500` dans `.light`, `#FF4400` ailleurs). Pour mémoire, les trois sorties étudiées :
+Seul point ouvert : le gris sur fond clair. Il ne sert qu'à des légendes secondaires, mais il est sous le seuil ; à assombrir si l'on veut tout tenir en AA.
 
-1. **Ne rien changer** — assumé, mais le CTA principal reste sous le seuil.
-2. **Texte encre sur les boutons orange** (`#070707` sur `#FF4400` = 5,83:1) — conforme, et graphiquement très proche de l'affiche.
-3. **Un orange assombri réservé aux fonds clairs** (`#C63500` = 4,51:1), l'orange d'origine restant sur les fonds sombres.
+L'anneau de focus clavier est terracotta sur les fonds clairs et craie sur les fonds sombres. Les cartes à cocher (distance, formule) et les étapes du dossier doublent la couleur par un état lisible (`:checked`, `aria-current`, libellé « En cours »).
 
-Le reste de la palette a été corrigé : `--beton` sur fond clair est passé de `#7C7669` (3,79:1) à `#6B6558` (4,87:1). L'anneau de focus clavier utilise `var(--texte)` et non l'orange, précisément parce que l'orange ne tient pas les 3:1 exigés pour un indicateur de focus sur la craie.
+## La page d'accueil
 
-## La page d'accueil, en huit temps
+Le hero (aplat terracotta), puis : `01` Le principe (affiche « Au 3e km » et trois phrases) · `02` La journée (cinq étapes du dossier à l'app, la frise heure par heure, `02.1` la course et le plan des départs, `02.2` le lieu) · `03` L'Arena (le dossard, `03.1` le plan des quartiers et des bornes, le programme, `03.3` les règles) · `04` L'app (un téléphone manipulable : courses, rendez-vous, rencontres) · `05` Pour qui (`05.1` l'accès sur justificatif) · `06` Les dossards (`06.1` les formules, `06.2` les vagues). Puis la finale.
 
-`01` Le principe (affiche « Au 3e km » + quatre phrases) · `02` Comment ça marche (le parcours en cinq étapes, du dossier à l'app, chacune renvoie à sa section) · `03` La course (le plan des départs animé, puis les cinq règles qui tiennent la fenêtre d'arrivée) · `04` L'Arena (le dossard recto/verso, le plan animé de l'après-midi, le programme, les règles) · `05` L'app (un téléphone manipulable : courses, rendez-vous, rencontres) · `06` Pour qui (le laïus, les quatre publics, l'accès sur justificatif) · `07` Les dossards (distances, formules, vagues tarifaires) · `08` Le lieu. Puis la finale « Prenez votre place sur la ligne ».
+Le projet de design propose une seconde variante de hero, « Craie et couloirs ». Elle n'est pas dans le site : seule la variante « Aplat terracotta » est en place.
 
-### Les animations explicatives
+### Les deux animations et la démonstration de l'app
 
-Cinq animations, toutes en CSS pilotées par `roi.js`. Elles ne tournent que lorsqu'elles sont à l'écran, ont un bouton Pause et restent lisibles sans JavaScript. Avec `prefers-reduced-motion`, rien ne bouge seul :
+Tout est piloté par `assets/roi.js`. Les animations ne tournent que lorsqu'elles sont à l'écran, ont un bouton Pause, et repartent du début la première fois qu'on les voit. Avec `prefers-reduced-motion`, rien ne bouge seul. Sans JavaScript, elles affichent leur état final et le contenu reste lisible.
 
 | Où | Ce qu'elle explique |
 |---|---|
-| Accueil `02.1` (`[data-journee]`) | La journée de 7 h à 20 h en 24 s : l'heure, le lieu (Grande Arche → parcours → Arena), une phrase par moment. Cliquer un segment y amène. |
-| Accueil `03` (`[data-departs]`) | Les départs échelonnés et l'arrivée commune (détail ci-dessous). |
-| Accueil `04.1` (`[data-arena]`) | Un rendez-vous dans l'Arena en cinq temps (détail ci-dessous). |
-| Accueil `04.3` (`[data-accord]`) | Une demande de rendez-vous vue des deux côtés, dans les deux issues : acceptée (borne et horaire réservés) ou laissée à expirer (aucune notification, aucune coordonnée transmise). |
-| `/pour-qui` `03.1` (`[data-dossier]`) | Le dossier qui avance, synchronisé avec la grille des étapes : le montant prélevé reste à 0 € jusqu'à la validation. |
+| `#anim-journee` (section `02`) | La journée de 7 h à 20 h en 24 s : l'heure, le lieu, une phrase par moment. Cliquer un segment ou une puce y amène. |
+| `#anim-departs` (section `02.1`) | Les huit sas, du semi au 5 km : les distances longues et les allures lentes partent en premier, pour que toutes les arrivées tombent entre 11 h et 11 h 30. Un curseur permet de régler l'heure à la main. |
+| Le téléphone (section `04`) | Trois onglets et quelques gestes : proposer un rendez-vous, s'inscrire à une sortie, accepter ou décliner, laisser expirer une demande. Les noms sont fictifs. |
 
-Les trois dernières partagent un petit séquenceur (`sequence()` dans `roi.js`) : des étapes à durée fixe, un attribut `data-etape` posé sur la racine, et le CSS fait le reste.
+**Les horaires vivent à deux endroits** : les libellés et les positions des barres dans `index.html`, et les tableaux `SEGS`, `SAS` et `LEGENDES` de `roi.js` (en minutes depuis minuit, 525 = 8 h 45). À garder alignés, ainsi qu'avec les listes de sas de `server.js` et `assets/compte.js`.
 
-### Les départs échelonnés (`#course`)
-
-Trois distances (5 km, 10 km, semi-marathon), un seul départ au pied de la Grande Arche, une seule arrivée à l'intérieur de Paris La Défense Arena. Pour que l'après-midi commence au même moment pour tous, **les distances longues et les allures lentes partent en premier** : huit sas de 8 h 45 à 10 h 45, calculés pour que toutes les arrivées tombent entre 11 h et 11 h 30. Le mot « sas » désigne les groupes de départ ; « vague » reste réservé aux vagues tarifaires (Early Bird, Régulier, Last Call).
-
-- **Les horaires vivent dans le HTML**, sur chaque ligne `.dp-row` : `data-dep`, `data-a1`, `data-a2` en minutes depuis minuit (525 = 8 h 45), `data-km`. Le libellé affiché à côté doit dire la même chose. `roi.js` n'invente rien : il place les barres sur l'axe 8 h 30 → 11 h 45 et fait avancer l'horloge (18 s pour la matinée, en boucle, uniquement quand le bloc est à l'écran). Un curseur permet de se placer à une heure précise ; il arrête la lecture.
-- Les cinq règles affichées dessous (temps visé, horaire par sas, meneurs d'allure, temps net, ligne ouverte jusqu'à 11 h 45) sont ce qui rend la fenêtre crédible.
-
-> ⚠️ **Plan indicatif** (commentaire HTML) : jauges des sas, horaires et fermeture des routes à valider avec l'organisateur technique. Le temps visé est demandé à l'inscription (champ `sas`) et modifiable depuis l'espace.
-
-### L'après-midi dans l'Arena (`#arena`, `#plan`)
-
-Aucun stand d'exposant. L'Arena est découpée en **cinq quartiers, un par objectif** (Recruter, Financer, Vendre, S'associer, Entre pairs), chacun avec des **bornes numérotées** (`F-07` = quartier Financer, borne 7). Le plan animé déroule un rendez-vous en cinq temps :
-
-1. **L'arrivée** : le café des finishers est organisé par sas, on y retrouve ceux qui ont couru à la même allure.
-2. **La demande** : proposée depuis l'app avec son objet, elle n'existe que si l'autre l'accepte ; l'app réserve alors une borne et un horaire.
-3. **Le tableau des rencontres** : à l'entrée des quartiers, les rendez-vous de l'heure s'affichent **par numéro de dossard, jamais par nom**.
-4. **La borne** : on s'y retrouve. Pas de chrono.
-5. **Les stands d'hôtes** : un participant admis (entreprise qui recrute, fonds, acheteur) tient une borne une heure, sujet affiché ; on demande un passage, l'hôte accepte ou non. Aucun emplacement n'est vendu.
-
-Le mouvement est **entièrement en CSS** (`data-etape` sur `.ar-scene`, la classe `.joue` relancée à chaque étape) ; le JS ne fait que changer d'étape, générer les 40 bornes et la foule du café, et mettre en pause hors écran. Avec `prefers-reduced-motion`, rien ne bouge seul : les étapes restent cliquables et s'affichent dans leur état final.
-
-> ⚠️ **Proposition à valider** avec la production et le lieu (commentaire HTML) : quartiers, bornes, tableau et stands d'hôtes. Les noms et numéros de dossard de l'animation et du téléphone sont fictifs.
+> ⚠️ **Plan indicatif** : jauges des sas, horaires, quartiers, bornes et programme de l'après-midi restent à valider avec l'organisateur et le lieu.
 
 ## Structure
 
 | Chemin | Contenu |
 |---|---|
-| `index.html` | **Site officiel** — identité « La Ligne » — servi à la racine `/` |
+| `index.html` | **Site officiel**, charte V3, servi à la racine `/` |
 | `inscription/` · `connexion/` · `espace/` | **Le compte** — créer son dossier, y revenir, le suivre. Pages `noindex`, même design system, `assets/compte.js` en plus |
 | `server.js` | **Serveur** statique + API de compte, zéro dépendance (`npm start`), plus `GET /api/dossier`, le pont en lecture seule vers l'app · `test/serveur.test.js` (`npm test`) |
 | `pour-qui/` | **Page « Pour qui, et comment »** — le réseau derrière la course, les six familles de profils, les trois justificatifs d'accès, le parcours du dossier et la FAQ d'éligibilité. Accessible sur `/pour-qui` |
-| `assets/roi.css` | **Design system partagé** par `/` et `/pour-qui` (les URL de fontes y sont relatives au fichier CSS, donc en `../fonts/`) |
-| `assets/roi.js` | Comportements partagés : reveal au scroll, ligne de progression et section courante dans la nav, dossard recto/verso, nav mobile, bascule « Connexion » → « Mon espace », adresse de l'app sur les liens `.lien-app` (`data-app`), et sur l'accueil le plan des départs, le plan de l'Arena et le téléphone de démonstration. Chaque bloc ne s'active que si son élément est présent. |
+| `assets/roi.css` | **Feuille de style partagée** par les cinq pages : primitives et états (les URL de fontes y sont relatives au fichier CSS, donc en `../fonts/`) |
+| `assets/roi.js` | Comportements partagés : nav mobile, bascule « Connexion » → « Mon espace », filet de progression et section courante, adresse de l'app sur les liens `.lien-app` (`data-app`), et sur l'accueil les deux animations et le téléphone de démonstration. Chaque bloc ne s'active que si son élément est présent |
 | `assets/compte.js` | Le client du compte (inscription, connexion, espace) avec repli en mode local sans serveur. Pose le lien profond vers l'app depuis l'espace. |
 | `assets/img/` | Les deux affiches de campagne (« Personne ne vend en montée », « Au 3e km, plus personne ne joue un rôle »), en 1200 px et 640 px. Le texte est dans l'image : elles se posent entières, jamais recadrées. |
 | `cv/` | **Site indépendant** de Mohamed Ennaciri (Architecte Backend · Tech Lead · Engineering Partner) — hébergé ici temporairement sur `/cv`, destiné à être extrait dans son propre repo. Design system propre (« Le Dossier » : papier ivoire, encre vert nuit, accent émeraude, Fraunces/Instrument Sans/Plex Mono, schéma d'architecture animé en SVG). Positionnement cabinet d'ingénierie : expertise, engagements (renfort / forfait / squad), méthode en 5 temps, études de cas détaillées. Fontes auto-hébergées dans `cv/fonts/` — le dossier est 100 % autonome. |
 | `v2/index.html` | Ancienne piste « Roadbook » — accessible sur `/v2` |
-| `fonts/` | Fontes auto-hébergées (Archivo variable + JetBrains Mono) |
-| `og.png`, `favicon*.{svg,png}`, `apple-touch-icon.png`, `icon-512.png` | Image de partage (1200 × 630) et icônes, en remplacement du favicon data-URI |
+| `fonts/` | Fontes auto-hébergées. Les cinq pages n'utilisent qu'Archivo variable ; les fichiers JetBrains Mono ne servent plus à ces pages |
+| `og.png`, `favicon*.{svg,png}`, `apple-touch-icon.png`, `icon-512.png` | Image de partage (1200 × 630) et icônes, aux couleurs de la charte V3. L'icône est le O en pastille du logotype |
 | `site.webmanifest`, `robots.txt`, `sitemap.xml`, `serve.json` | Manifest, indexation (`robots.txt` exclut `/v2/`, `sitemap.xml` couvre `/` et `/pour-qui/`), cache du serveur statique |
 
 ## Déploiement sur Railway
