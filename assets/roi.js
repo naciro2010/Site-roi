@@ -26,7 +26,7 @@
     var t = Date.now();
     if (t <= Date.parse('2026-11-30T23:59:59+01:00')) { return { code: 'early', nom: 'Early Bird', prix: 350 }; }
     if (t <= Date.parse('2027-01-31T23:59:59+01:00')) { return { code: 'regulier', nom: 'Régulier', prix: 400 }; }
-    return { code: 'last', nom: 'Last Call', prix: 500 };
+    return { code: 'last', nom: 'Dernière vague', prix: 500 };
   };
 
   $$('a.lien-app').forEach(function (a) { a.href = APP + '/'; a.target = '_blank'; a.rel = 'noopener'; });
@@ -108,14 +108,14 @@
     // En minutes depuis minuit (525 = 8 h 45). À garder alignés avec les libellés des segments dans index.html.
     var J0 = 420, J1 = 1200;
     var SEGS = [
-      { debut: 450, fin: 525, lieu: 'Grande Arche', legende: 'Village au pied de la Grande Arche : retrait des dossards, consigne, échauffement.' },
-      { debut: 525, fin: 660, lieu: 'Parcours', legende: 'Les sas partent l\'un après l\'autre, du semi-marathon au 5 km. Chacun court à son allure.' },
-      { debut: 660, fin: 690, lieu: 'Plénitude Arena', legende: 'Toutes les distances arrivent dans l\'Arena dans la même demi-heure. Ton dossard te sert de badge.' },
-      { debut: 690, fin: 750, lieu: 'Plénitude Arena', legende: 'Café d\'arrivée : premières conversations avec ceux qui ont couru à ton allure.' },
-      { debut: 750, fin: 840, lieu: 'Plénitude Arena', legende: 'Déjeuner, par secteur d\'activité.' },
-      { debut: 840, fin: 1020, lieu: 'Plénitude Arena', legende: 'Les rendez-vous acceptés des deux côtés, chacun avec un lieu et une heure.' },
-      { debut: 1035, fin: 1080, lieu: 'Plénitude Arena', legende: 'Prises de parole de participants qui ont couru le matin, sans support projeté.' },
-      { debut: 1110, fin: 1200, lieu: 'Plénitude Arena', legende: 'Soirée ouverte à tous les participants.' }
+      { debut: 450, fin: 525, lieu: 'Grande Arche', legende: 'Ouverture du village au pied de la Grande Arche : dossards, consignes, échauffement.' },
+      { debut: 525, fin: 660, lieu: 'Parcours', legende: 'Premiers départs : le semi-marathon, puis le 10 km et le 5 km. Chacun court à son allure.' },
+      { debut: 660, fin: 690, lieu: 'Arena de La Défense', legende: 'Arrivées groupées dans l\'Arena : tout le monde franchit la ligne dans la même demi-heure.' },
+      { debut: 690, fin: 750, lieu: 'Arena de La Défense', legende: 'Café et récupération, avec ceux qui viennent de courir à ton rythme.' },
+      { debut: 750, fin: 840, lieu: 'Arena de La Défense', legende: 'Déjeuner sur place.' },
+      { debut: 840, fin: 1020, lieu: 'Arena de La Défense', legende: 'Sessions de rendez-vous, confirmés des deux côtés, chacun à sa borne.' },
+      { debut: 1035, fin: 1080, lieu: 'Arena de La Défense', legende: 'Prises de parole sur scène, par des participants qui ont couru le matin.' },
+      { debut: 1110, fin: 1200, lieu: 'Arena de La Défense', legende: 'Cocktail et soirée, ouverts à tous les participants.' }
     ];
     // Avec prefers-reduced-motion, rien ne bouge seul : la lecture reste à la main.
     var j = { t: J1, lecture: !reduit, vu: false, deja: false, attente: 0, cur: -2 };
@@ -184,7 +184,7 @@
   var onglets = $$('[data-onglet]');
   if (onglets.length) {
     var e = { onglet: 0, propose: false, sortie: false, marc: null, ines: null };
-    var TITRES = ['Mes courses', 'Mes rendez-vous', 'Mes rencontres'];
+    var TITRES = ['Ma course', 'Mes rendez-vous', 'Mes échanges'];
     var si = function (nom, oui) { $$('[data-if="' + nom + '"]').forEach(function (el) { el.hidden = !oui; }); };
     var bProp = $('[data-action="proposer"]'), bSortie = $('[data-action="venir"]');
     var rend = function () {
@@ -199,8 +199,8 @@
       si('marcVisible', e.marc !== 'non'); si('marcAttente', e.marc === null); si('marcOk', e.marc === 'ok'); si('marcDecline', e.marc === 'non');
       si('inesAttente', e.ines === null); si('inesFait', e.ines !== null);
       texte($('[data-t="inesNote"]'), e.ines === 'ok'
-        ? 'Demande acceptée. Le contact est ouvert : tu peux écrire à Inès et lui proposer un créneau.'
-        : 'Demande laissée à expirer. Inès ne reçoit aucune notification : elle ne saura pas si tu l\'as vue.');
+        ? 'Demande acceptée. Tu peux écrire à Inès et lui proposer un créneau.'
+        : 'Demande laissée sans réponse. Inès ne reçoit aucune alerte.');
     };
     var ACTIONS = {
       proposer: function () { e.propose = true; },

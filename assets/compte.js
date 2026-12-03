@@ -15,7 +15,7 @@
   var APP = (document.body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
 
   /* Les listes partagées avec le backend (Referentiel.kt) : à garder alignées. */
-  var OBJECTIFS = { recruter: 'Recruter', financer: 'Lever des fonds', vendre: 'Vendre', associer: 'S\'associer', pairs: 'Échanger entre pairs' };
+  var OBJECTIFS = { recruter: 'Recruter', financer: 'Lever des fonds', vendre: 'Trouver des clients', associer: 'S\'associer', pairs: 'Échanger entre pairs' };
   var SAS = { '5': ['C1', 'C2'], '10': ['D1', 'D2', 'D3'], '21': ['S1', 'S2', 'S3'] };
   var DEPARTS = { S1: '8 h 45', S2: '9 h 10', S3: '9 h 35', D1: '9 h 55', D2: '10 h 15', D3: '10 h 25', C1: '10 h 30', C2: '10 h 45' };
   var sasPour = function (distance, sas) { var l = SAS[distance] || SAS['10']; return l.indexOf(sas) >= 0 ? sas : l[0]; };
@@ -140,7 +140,7 @@
   var LIBELLES = {
     distance: { '5': '5 km', '10': '10 km', '21': 'Semi-marathon, 21,1 km' },
     formule: { dossard: 'Dossard', premium: 'Dossard Premium', cercle: 'Cercle R.O.I.' },
-    voie: { kbis: 'Extrait Kbis', sirene: 'Avis de situation SIRENE', cooptation: 'Cooptation employeur' },
+    voie: { kbis: 'Extrait Kbis', sirene: 'Avis de situation SIRENE', cooptation: 'Attestation employeur ou parrainage' },
     profil: { entrepreneur: 'Entrepreneur, fondateur, indépendant', intrapreneur: 'Intrapreneur', dirigeant: 'Cadre dirigeant', commercial: 'Commercial, business developer', investisseur: 'Investisseur, conseil', autre: 'Autre' },
     etat: { demande: 1, justificatif: 2, valide: 3, paye: 4 }
   };
@@ -161,7 +161,7 @@
     if (p) { p.textContent = prenom; p.style.fontSize = n <= 6 ? '42px' : n <= 9 ? '31px' : n <= 13 ? '24px' : '20px'; }
     pose('metier', metier, racineEl);
     pose('dist', (String(distance) === '21' ? '21,1' : (distance || '10')) + ' km', racineEl);
-    racineEl.setAttribute('aria-label', 'Dossard : ' + prenom + ', ' + metier + '. Édition 01, La Défense, Plénitude Arena.');
+    racineEl.setAttribute('aria-label', 'Dossard : ' + prenom + ', ' + metier + '. Édition 01, Paris La Défense.');
   }
 
   // Le message d'un champ : data-t="e.<nom>" à l'inscription, "errMdp" dans l'espace.
@@ -206,9 +206,17 @@
     form.addEventListener('change', surSaisie);
   }
 
+  /* Sans serveur, on le dit — mais la note n'existe dans la page que dans ce
+     cas : rien de technique ne traîne dans le HTML servi. */
   function noteModeLocal() {
-    if (!api.modeLocal) { return; }
-    $$('.note-local').forEach(function (n) { n.hidden = false; });
+    if (!api.modeLocal || $('.note-local')) { return; }
+    var cible = $('form') || $('main .wrap') || $('main');
+    if (!cible) { return; }
+    var p = document.createElement('p');
+    p.className = 'note-local';
+    p.style.cssText = 'margin:0 0 22px;border:1px solid var(--gris);padding:12px 14px;font-size:14px;line-height:1.45';
+    p.textContent = 'Aperçu hors ligne : ce que tu saisis ici n\'est enregistré que dans ce navigateur.';
+    cible.parentNode.insertBefore(p, cible);
   }
 
   function donnees(form) {
@@ -347,11 +355,11 @@
       pose('depart', 'Sas ' + sas + ', départ ' + DEPARTS[sas]);
       pose('objectif', OBJECTIFS[c.objectif] || 'À renseigner');
       pose('formule', nomFormule);
-      pose('cercleNote', c.formule === 'cercle' ? 'Le Cercle se confirme sur cooptation. Ta demande est enregistrée, réponse sous 48 heures ouvrées.' : '');
+      pose('cercleNote', c.formule === 'cercle' ? 'Le Cercle se rejoint sur cooptation. Ta demande est enregistrée, réponse sous 48 heures ouvrées.' : '');
       // Seul le tarif de la vague est affiché : les conditions d'une formule
       // Premium ou Cercle sont précisées à la validation, pas ici.
       pose('prix', c.vague ? c.vague.prix + ' € · vague ' + c.vague.nom : '');
-      pose('prixNote', (c.formule !== 'dossard' ? 'Tarif de la vague. Les conditions de la formule ' + nomFormule + ' te sont précisées à la validation. ' : '') + 'Prélevé après validation. En cas de refus, aucun montant n\'est prélevé.');
+      pose('prixNote', (c.formule !== 'dossard' ? 'Tarif de la vague. Les conditions de la formule ' + nomFormule + ' te sont précisées à la validation. ' : '') + 'Réglé après validation. Si ton dossier n\'est pas retenu, tu ne paies rien.');
       pose('profil', LIBELLES.profil[c.profil] || c.profil);
       pose('voie', nomVoie);
 
@@ -402,7 +410,7 @@
           if (rep._status >= 400) { b.disabled = false; return; }
           rend(rep.compte);
           var m = $('#es-formule-msg');
-          if (m) { m.textContent = f === 'cercle' ? 'Demande transmise. Le Cercle se confirme sur cooptation, réponse sous 48 heures ouvrées.' : 'Formule mise à jour.'; }
+          if (m) { m.textContent = f === 'cercle' ? 'Demande transmise. Le Cercle se rejoint sur cooptation, réponse sous 48 heures ouvrées.' : 'Formule mise à jour.'; }
         }).catch(function () { b.disabled = false; });
       });
     });

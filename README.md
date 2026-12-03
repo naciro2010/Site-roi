@@ -97,7 +97,7 @@ curl -H "Authorization: Bearer $ROI_ADMIN_TOKEN" "https://runoninvest.fr/api/adm
 
 Chaque ligne porte `lien_app`, le lien d'onboarding personnel : c'est lui qu'on envoie par e-mail pour faire entrer les préinscrits dans l'app (`ROI_APP_URL` change l'adresse de l'app, par défaut `https://roi-mvp.up.railway.app`). Le hachage du mot de passe ne sort jamais.
 
-> ⚠️ **À arbitrer.** Le site promet que la préinscription « garde le tarif de la vague en cours » : c'est la règle déjà annoncée pour la création du compte, avancée d'une étape. Si ce n'est pas l'engagement voulu, changer la phrase dans `index.html` (hero, tarifs, finale) et `CompteController.inscrit`.
+> ⚠️ **À arbitrer.** Le site promet que la préinscription « bloque le tarif de la vague en cours » : c'est la règle déjà annoncée pour la création du compte, avancée d'une étape. Si ce n'est pas l'engagement voulu, changer la phrase dans `index.html` (hero, tarifs, finale) et `CompteController.inscrit`.
 
 > ⚠️ **Le serveur n'envoie aucun e-mail.** La confirmation n'existe qu'à l'écran et dans le navigateur. Qui change d'appareil retrouve sa préinscription en créant son compte avec la même adresse (même ligne, même référence) ; pour l'app, il faut lui renvoyer son `lien_app` depuis l'export.
 
@@ -185,17 +185,26 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 - **JSON-LD** : `url`, `image`, `inLanguage` sur l'événement, `url` sur les offres.
 - **Robustesse** : contenu visible sans JavaScript (`.no-js`), `.sr-only` pour le `<h1>` d'accueil, ancres décalées sous le header sticky.
 
-## Le registre : tutoiement, phrases factuelles
+## Le registre : direct, concret, sans tics
 
-Depuis la charte V3, tout le contenu visible est au **tutoiement** : accueil, `/pour-qui`, les trois pages de compte, et les messages de validation de `assets/compte.js`, `assets/preinscription.js` et du backend, qui sont identiques de part et d'autre.
+Tout le contenu visible est au **tutoiement** : accueil, `/pour-qui`, les trois pages de compte, l'app, et les messages de validation (`assets/*.js` et backend), identiques de part et d'autre. Le texte a été repris en entier le 03/12/2026 après un audit de lecture. Les règles qui en sortent :
 
-Trois règles tenues sur l'ensemble des pages :
+1. **Une promesse faite en haut de page tient jusqu'en bas.** Ce que comprend le dossard, ce que débloque le Premium, ce qui se passe le soir : dit une fois, de la même façon partout (accueil, `/inscription/`, `/espace/`, `/pour-qui/`, app).
+   - Le dossard comprend la course, l'Arena, le déjeuner, les rendez-vous de l'après-midi, le **cocktail du soir** et l'app.
+   - Le **Premium** ajoute l'annuaire dès la validation du dossier, la prise de rendez-vous avant le jour J et le **dîner assis du soir**.
+   - **Zéro stand commercial** : on parle de bornes et de tables de rendez-vous, jamais de « stand ».
+   - Le dossard porte le prénom et le métier en grand ; **le numéro et la puce restent discrets** (on ne dit pas « pas de numéro »).
+   - Les trois justificatifs se nomment par le statut : **Dirigeant ou associé · Indépendant · Salarié** (attestation employeur ou parrainage ; « cooptation » ne désigne plus que l'entrée au Cercle).
+2. **Une antithèse par page, pas dix.** Les formules « Pas de X : Y » et « Trois X, un Y » sont à éviter en série : une phrase qui dit ce qui se passe les remplace.
+3. **Du français qui se dit.** Un rendez-vous se *confirme* (il ne « s'ouvre » pas), un tarif se *bloque* et un dossard se *réserve* (on ne les « garde » pas), on *franchit la ligne* (les arrivées ne « tombent » pas).
+4. **Pas de vocabulaire de formulaire.** « Le paiement est demandé une fois ton dossier validé », pas « n'intervient qu'après » ; « la personne qui te remplace », pas « son nouveau titulaire » ; « objectif : 10 000 participants », pas « jauge visée ».
+5. **Pas de superlatif invérifiable, pas de chiffre inventé.** Pour une première édition, on décrit ce qui est prévu.
+6. **Pas de points médians**, pas d'anglais dans le texte courant. « We run. We talk. We invest. » ne reste qu'en signature de pied de page.
+7. **Rien de technique dans le HTML servi.** Les notes « aperçu hors ligne » et « sur invitation » sont créées par le JavaScript quand elles ont quelque chose à dire ; elles ne sont plus dans la page.
 
-1. **Pas de superlatif invérifiable.** Pour une première édition, « le plus grand événement de networking de France » n'est pas démontrable : le site décrit ce qui se passe (une course, puis une après-midi de rencontres) et annonce la jauge attendue (10 000 décideurs).
-2. **Pas de formule d'accroche à la place d'une information.** Les antithèses (« tu ne changes pas de badge, tu changes de conversation »), les phrases nominales de relance (« Sans slide. », « Personne ne déjeune seul. ») et les tirets cadratins en incise ont été remplacés par des phrases qui disent ce qui est prévu.
-3. **Pas de points médians.** `salarié·e`, `fondateur·rice` : formulations neutres ou masculin générique à la place. La graphie était appliquée de façon inégale, et les lecteurs d'écran épellent le point. À rétablir si c'est un choix de marque.
+Le lieu d'arrivée s'écrit **« l'Arena »** (ou « l'Arena de La Défense »), sans nom de marque, tant que le nom officiel n'est pas confirmé. La troisième vague s'appelle **« Dernière vague »**.
 
-Reste volontairement en place : la signature « L'impact après la ligne d'arrivée » et le texte des deux affiches de campagne (« Au 3e km, plus personne ne joue un rôle », « Personne ne vend en montée · Zéro pitch »), qui sont dans l'image.
+Reste volontairement en place : le texte des deux affiches de campagne (« Au 3e km, plus personne ne joue un rôle », avec sa ligne « L'effort crée le lien »), qui est dans l'image.
 
 ## Accessibilité : contrastes mesurés
 
@@ -246,7 +255,7 @@ Pilotées par `assets/roi.js`. L'animation ne tourne que lorsqu'elle est à l'é
 
 > ⚠️ **Plan indicatif** : horaires et programme restent à valider avec l'organisateur et le lieu.
 
-> ⚠️ **Trois écarts entre le site et l'app, à trancher** (relevés en lisant le dépôt de l'app, non corrigés) : la date (le site dit « septembre 2027 », l'app « samedi 27 novembre 2027 ») ; le nom du lieu (« Plénitude Arena » ici, « Paris La Défense Arena » dans l'app) ; l'accès à l'app (ouverte dès la préinscription ici, « réservée à ceux qui ont déjà couru » et tenue par un abonnement là-bas).
+> ⚠️ **Reste à trancher** : le jour exact de la course (le site et l'app disent « septembre 2027 », l'app compte jusqu'au 1er septembre) et le nom officiel du lieu (le site et l'app disent « l'Arena », sans nom de marque).
 
 ## Structure
 

@@ -37,7 +37,7 @@ object Referentiel {
         return when {
             !t.isAfter(FIN_EARLY) -> Vague("early", "Early Bird", 350)
             !t.isAfter(FIN_REGULIER) -> Vague("regulier", "Régulier", 400)
-            else -> Vague("last", "Last Call", 500)
+            else -> Vague("last", "Dernière vague", 500)
         }
     }
 }

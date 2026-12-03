@@ -69,6 +69,6 @@ class PreinscriptionController(
     private fun dejaLa(compte: Boolean) = ErreurApi(
         HttpStatus.CONFLICT,
         if (compte) mapOf("erreur" to "Un dossier existe déjà avec cette adresse.", "champs" to mapOf("email" to "Adresse déjà inscrite. Connecte-toi."), "compte" to true)
-        else mapOf("erreur" to "Cette adresse est déjà préinscrite.", "champs" to mapOf("email" to "Adresse déjà préinscrite : ta place est gardée."), "compte" to false),
+        else mapOf("erreur" to "Cette adresse est déjà préinscrite.", "champs" to mapOf("email" to "Adresse déjà préinscrite : ton tarif est bloqué."), "compte" to false),
     )
 }

@@ -38,7 +38,7 @@
     form.hidden = oui; fait.hidden = !oui;
     if (rappel) { rappel.hidden = oui; }
     if (!oui) { return; }
-    pose('pre.prenom', pre.prenom || 'C\'est fait');
+    pose('pre.prenom', pre.prenom ? ', ' + pre.prenom : '');
     pose('pre.reference', pre.reference);
     pose('pre.distance', DISTANCES[pre.distance] || '');
     pose('pre.vague', pre.vague ? pre.vague.prix + ' € · vague ' + pre.vague.nom : '');
@@ -52,14 +52,27 @@
     var dossier = $('#pre-dossier');
     if (dossier) {
       dossier.href = racine + (pre.compte ? 'espace/' : 'inscription/' + (pre.jeton ? '?pre=' + encodeURIComponent(pre.jeton) : ''));
-      dossier.firstElementChild.textContent = pre.compte ? 'Mon espace' : 'Compléter mon dossier';
+      dossier.firstElementChild.textContent = pre.compte ? 'Mon espace' : 'Finaliser mon dossier';
     }
     if (focus) { fait.focus(); }
   }
 
   /* ---- Le serveur, ou le navigateur s'il n'y en a pas ---- */
   var modeLocal = false;
-  function noteLocal() { if (modeLocal) { $$('.note-local', bloc).forEach(function (n) { n.hidden = false; }); } }
+  /* Une note au-dessus du formulaire, créée seulement quand elle a quelque chose
+     à dire : rien de technique ne traîne dans la page servie. */
+  function note(classe, titre, texte) {
+    if ($('.' + classe, form)) { return; }
+    var p = d.createElement('p'), b = d.createElement('b');
+    p.className = classe + ' c-15';
+    p.style.cssText = 'margin:14px 0 0;border:2px solid var(--terre);padding:10px 12px';
+    b.className = 'cap-s'; b.style.color = 'var(--terre)'; b.textContent = titre + ' ';
+    p.appendChild(b); p.appendChild(d.createTextNode(texte));
+    form.insertBefore(p, $('.form-msg', form));
+  }
+  function noteLocal() {
+    if (modeLocal) { note('note-local', 'Aperçu hors ligne.', 'Cette préinscription n\'est enregistrée que dans ce navigateur.'); }
+  }
   function appel(methode, chemin, corps) {
     return fetch(racine + chemin, {
       method: methode,
@@ -89,7 +102,7 @@
     if (!c.consent) { erreurs.consent = 'Il faut accepter pour continuer.'; }
     if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Quelques champs à revoir.', champs: erreurs }); }
     var l = lit(CLE_LOCAL) || [];
-    if (l.indexOf(email) >= 0) { return rep(409, { erreur: 'Cette adresse est déjà préinscrite.', champs: { email: 'Adresse déjà préinscrite : ta place est gardée.' } }); }
+    if (l.indexOf(email) >= 0) { return rep(409, { erreur: 'Cette adresse est déjà préinscrite.', champs: { email: 'Adresse déjà préinscrite : ton tarif est bloqué.' } }); }
     l.push(email); ecrit(CLE_LOCAL, l);
     return rep(201, {
       jeton: '',
@@ -184,13 +197,13 @@
   if (invitation) {
     appel('GET', 'api/invitation?code=' + encodeURIComponent(invitation)).then(function (rep) {
       if (!rep.invitation) { return; }
-      pose('pre.parrain', rep.invitation.parrain.prenom + ' ' + rep.invitation.parrain.nom);
-      $$('.note-invite', bloc).forEach(function (n) { n.hidden = false; });
+      note('note-invite', 'Sur invitation.', rep.invitation.parrain.prenom + ' ' + rep.invitation.parrain.nom +
+        ' te parraine : tu n\'auras pas d\'autre justificatif à fournir.');
     }).catch(function () { /* le code sera vérifié à l'envoi */ });
   }
   // Le tarif gardé est celui de la vague du jour, tel que le serveur le calcule.
   appel('GET', 'api/sante').then(function (rep) {
     noteLocal();
-    if (rep.vague) { pose('pre.tarif', rep.vague.prix + ' €, ' + rep.vague.nom); }
+    if (rep.vague) { pose('pre.tarif', rep.vague.prix + ' €'); }
   }).catch(function () { /* le texte de la page reste */ });
 })();
