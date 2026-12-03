@@ -257,6 +257,8 @@ Pilotées par `assets/roi.js`. L'animation ne tourne que lorsqu'elle est à l'é
 | `backend/` | **Le backend** Kotlin + Spring Boot : l'API, le schéma PostgreSQL (Flyway), les tests. Voir « Le backend » |
 | `Dockerfile` · `.dockerignore` | L'image de production : Gradle construit le jar (site embarqué), un JRE 21 le lance |
 | `compose.yaml` | PostgreSQL pour le développement (`docker compose up -d`) |
+| `railway.json` | Le déploiement dans le code : construction par le `Dockerfile`, contrôle de santé sur `/api/sante`, redémarrage en cas d'échec |
+| `.github/workflows/backend.yml` | À chaque push : les tests du backend contre PostgreSQL, et la construction de l'image Docker |
 | `pour-qui/` | **Page « Pour qui, et comment »** — le réseau derrière la course, les six familles de profils, les trois justificatifs d'accès, le parcours du dossier et la FAQ d'éligibilité. Accessible sur `/pour-qui` |
 | `assets/roi.css` | **Feuille de style partagée** par les cinq pages : primitives et états (les URL de fontes y sont relatives au fichier CSS, donc en `../fonts/`) |
 | `assets/roi.js` | Comportements partagés : nav mobile, bascule « Connexion » → « Mon espace », filet de progression et section courante, adresse de l'app sur les liens `.lien-app` (`data-app`), la vague du jour (`roiVague`), et sur l'accueil la frise de la journée et le téléphone de démonstration. Chaque bloc ne s'active que si son élément est présent |
