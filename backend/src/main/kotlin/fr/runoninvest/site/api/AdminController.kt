@@ -46,6 +46,14 @@ class AdminController(
         return ResponseEntity.ok(mapOf("total" to lignes.size, "parEtat" to dossiers.parEtat(), "dossiers" to lignes))
     }
 
+    /** Les signalements envoyés depuis l'app, du plus récent au plus ancien : à lire et à traiter. */
+    @GetMapping("/api/admin/signalements")
+    fun signalements(requete: HttpServletRequest): Map<String, Any> {
+        if (!autorise(requete) || gardeFou.tropDEssais(requete, "admin", 30)) throw ErreurApi(HttpStatus.NOT_FOUND, "Route inconnue.")
+        val liste = dossiers.signalements()
+        return mapOf("total" to liste.size, "signalements" to liste)
+    }
+
     private fun autorise(requete: HttpServletRequest): Boolean {
         if (proprietes.adminToken.isEmpty()) return false
         val recu = (requete.getHeader(HttpHeaders.AUTHORIZATION) ?: "").replaceFirst(Regex("^Bearer\\s+", RegexOption.IGNORE_CASE), "")

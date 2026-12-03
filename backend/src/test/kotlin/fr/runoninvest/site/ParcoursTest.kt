@@ -553,6 +553,43 @@ class ParcoursTest {
         assertEquals(401, appel("POST", "/api/app/connexion", mapOf("email" to "idriss@runoninvest.fr", "mdp" to ""), ip = "10.0.1.5").statut, "une préinscription n'a pas de mot de passe")
     }
 
+    // ------------------------------------------------- ce que les stores exigent
+
+    @Test @Order(92)
+    fun `signaler un membre depuis l'app, puis le lire dans l'administration`() {
+        assertEquals(422, appel("POST", "/api/app/signalement", mapOf("jeton" to jetonIdriss, "name" to "", "motif" to ""), ip = "10.0.2.1").statut)
+        val r = appel("POST", "/api/app/signalement", mapOf("jeton" to jetonIdriss, "name" to "Karim Haddad", "motif" to "Démarchage", "detail" to "Trois messages en une heure."), ip = "10.0.2.1", entetes = mapOf("Origin" to APP))
+        assertEquals(200, r.statut)
+        assertEquals("*", r.entete("access-control-allow-origin"))
+        // Sans jeton (la démo) : accepté aussi.
+        assertEquals(200, appel("POST", "/api/app/signalement", mapOf("name" to "Karim Haddad", "motif" to "Autre"), ip = "10.0.2.1").statut)
+        assertEquals(404, appel("GET", "/api/admin/signalements").statut)
+        val liste = appel("GET", "/api/admin/signalements", entetes = ADMIN).corps
+        assertEquals(2, liste["total"].asInt())
+        val s = liste["signalements"].first { it["motif"].asString() == "Démarchage" }
+        assertEquals("Karim Haddad", s["cible"].asString())
+        assertTrue(s["reference"].asString().startsWith("E01-"))
+    }
+
+    @Test @Order(93)
+    fun `supprimer son compte depuis l'app - la ligne disparaît, les invités restent`() {
+        val idNora = dossiers.parEmail(EMAIL_PRE)!!.id
+        assertEquals(400, appel("POST", "/api/app/suppression", mapOf<String, String>(), ip = "10.0.2.2").statut)
+        assertEquals(404, appel("POST", "/api/app/suppression", mapOf("jeton" to "z".repeat(32)), ip = "10.0.2.2").statut)
+        val r = appel("POST", "/api/app/suppression", mapOf("jeton" to jeton), ip = "10.0.2.2", entetes = mapOf("Origin" to APP))
+        assertEquals(200, r.statut)
+        assertTrue(r.corps["ok"].asBoolean())
+        assertNull(dossiers.parId(idNora))
+        assertNull(dossiers.parEmail(EMAIL_PRE))
+        assertEquals(404, appel("GET", "/api/onboarding?jeton=$jeton", ip = "10.0.2.2").statut, "le jeton ne vaut plus rien")
+        assertEquals(401, appel("POST", "/api/connexion", mapOf("email" to EMAIL_PRE, "mdp" to "motdepasse2"), ip = "10.0.2.2").statut)
+        // Idriss, invité par Nora, garde son dossier ; il n'a simplement plus de parrain.
+        val idriss = assertNotNull(dossiers.parEmail("idriss@runoninvest.fr"))
+        assertNull(idriss.parrainId)
+        // Son signalement reste lisible, avec sa référence.
+        assertEquals(2, appel("GET", "/api/admin/signalements", entetes = ADMIN).corps["total"].asInt())
+    }
+
     // ---------------------------------------------------------------- garde-fous
 
     @Test @Order(90)

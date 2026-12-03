@@ -30,6 +30,10 @@ data class Saisie(
     /** Le code d'invitation d'un membre (préinscription sur invitation). */
     val invitation: String? = null,
     val bio: String? = null,
+    /** Signalement : le membre ou le contenu signalé, le motif, le détail. */
+    val name: String? = null,
+    val motif: String? = null,
+    val detail: String? = null,
 )
 
 /** Ce que le navigateur a le droit de voir d'un compte : jamais le hachage ni le jeton d'onboarding. */

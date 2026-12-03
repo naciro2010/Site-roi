@@ -92,6 +92,26 @@ class DossierRepository(private val jdbc: JdbcClient, private val horloge: Clock
         return parId(id)!!
     }
 
+    /** Supprime le dossier. Ses sessions tombent avec lui ; ses invités gardent leur dossier, sans parrain. */
+    @Transactional
+    fun supprime(id: UUID): Boolean = jdbc.sql("DELETE FROM dossiers WHERE id = ?").param(id).update() > 0
+
+    fun signale(dossier: Dossier?, cible: String, motif: String, detail: String) {
+        jdbc.sql("INSERT INTO signalements (dossier_id, reference, cible, motif, detail, cree) VALUES (?, ?, ?, ?, ?, ?)")
+            .param(dossier?.id).param(dossier?.reference ?: "").param(cible).param(motif).param(detail).param(sql(horloge.instant()))
+            .update()
+    }
+
+    fun signalements(): List<Map<String, Any?>> =
+        jdbc.sql("SELECT id, reference, cible, motif, detail, traite_le, cree FROM signalements ORDER BY cree DESC")
+            .query { rs, _ ->
+                mapOf(
+                    "id" to rs.getLong("id"), "reference" to rs.getString("reference"), "cible" to rs.getString("cible"),
+                    "motif" to rs.getString("motif"), "detail" to rs.getString("detail"),
+                    "traite_le" to (instant(rs, "traite_le")?.toString() ?: ""), "cree" to instant(rs, "cree").toString(),
+                )
+            }.list()
+
     /** Après une reprise : la séquence repart au-dessus de la plus haute référence présente. */
     fun recaleNumero() {
         jdbc.sql(

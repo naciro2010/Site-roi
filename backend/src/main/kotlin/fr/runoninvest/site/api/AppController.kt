@@ -94,6 +94,31 @@ class AppController(
         return mapOf("onboarding" to public(dossiers.maj(d.id, m)))
     }
 
+    /* ---- Ce que les stores exigent ----
+       Supprimer son compte depuis l'app (Apple 5.1.1(v), Google Play), et
+       signaler un membre ou un contenu (Apple 1.2, contenu généré par les
+       utilisateurs). Les deux passent par le jeton du membre. */
+
+    /** Supprime le dossier du membre, tout de suite et pour de bon. */
+    @PostMapping("/api/app/suppression")
+    fun suppression(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
+        val d = parJeton(corps?.jeton, requete)
+        dossiers.supprime(d.id)
+        return mapOf("ok" to true)
+    }
+
+    /** Enregistre un signalement. Le jeton est facultatif : la démo peut signaler aussi. */
+    @PostMapping("/api/app/signalement")
+    fun signalement(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
+        if (gardeFou.tropDEssais(requete, "ecriture", 20)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop d'envois. Réessaie dans une minute.")
+        val cible = texte(corps?.name, 120)
+        val motif = texte(corps?.motif, 120)
+        if (cible.isEmpty() || motif.isEmpty()) throw ErreurApi(HttpStatus.UNPROCESSABLE_ENTITY, "Qui signales-tu, et pourquoi ?")
+        val auteur = texte(corps?.jeton, 80).takeIf { it.isNotEmpty() }?.let(dossiers::parJeton)
+        dossiers.signale(auteur, cible, motif, texte(corps?.detail, 1000))
+        return mapOf("ok" to true)
+    }
+
     private fun public(d: Dossier) = OnboardingPublic(d, d.parrainId?.let(dossiers::parId))
 
     @GetMapping("/api/dossier")
