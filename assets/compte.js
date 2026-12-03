@@ -12,7 +12,7 @@
   var CLE_SESSION_LOCALE = 'roi.local.session';
   var CLE_NAV = 'roi.connecte'; // lu par roi.js pour basculer « Connexion » → « Mon espace »
   // L'app R.O.I vit sur une autre origine : data-app sur <body> pour la changer (voir README).
-  var APP = (document.body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
+  var APP = (document.body.getAttribute('data-app') || 'https://www.runoninvestment.com/app').replace(/\/+$/, '');
 
   /* Les listes partagées avec le backend (Referentiel.kt) : à garder alignées. */
   var OBJECTIFS = { recruter: 'Recruter', financer: 'Lever des fonds', vendre: 'Trouver des clients', associer: 'S\'associer', pairs: 'Échanger entre pairs' };
@@ -304,7 +304,7 @@
         }
         location.href = racine() + 'espace/' + (rep._local ? '?local=1' : '') + '#bienvenue';
       }).catch(function () {
-        afficheErreurs(fInscription, { erreur: 'Le service ne répond pas. Réessaie dans un instant, ou écris-nous à contact@runoninvest.fr.' });
+        afficheErreurs(fInscription, { erreur: 'Le service ne répond pas. Réessaie dans un instant, ou écris-nous à contact@runoninvestment.com.' });
         enCours(fInscription, false);
       });
     });
@@ -365,7 +365,7 @@
 
       var mailto = $('#es-justif');
       if (mailto) {
-        mailto.href = 'mailto:dossiers@runoninvest.fr?subject=' + encodeURIComponent('Justificatif, dossier ' + c.reference) +
+        mailto.href = 'mailto:dossiers@runoninvestment.com?subject=' + encodeURIComponent('Justificatif, dossier ' + c.reference) +
           '&body=' + encodeURIComponent('Bonjour,\n\nCi-joint mon justificatif (' + nomVoie + ') pour le dossier ' + c.reference + '.\n\n' + c.prenom + ' ' + (c.nom || '') + '\n' + c.fonction + ', ' + (c.entreprise || ''));
       }
       // Le pont vers l'app : le même dossard, sur une autre origine. Elle

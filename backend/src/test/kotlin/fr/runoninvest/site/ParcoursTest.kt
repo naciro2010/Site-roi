@@ -133,12 +133,12 @@ class ParcoursTest {
 
     @Test @Order(10)
     fun `le compte de l'ancien serveur Node est en base et se connecte avec son mot de passe`() {
-        val c = assertNotNull(dossiers.parEmail("ancien@runoninvest.fr"))
+        val c = assertNotNull(dossiers.parEmail("ancien@runoninvestment.com"))
         assertEquals("E01-001007", c.reference)
         assertEquals("valide", c.etat)
         assertEquals("early", c.vague.code)
         assertEquals(350, c.vague.prix)
-        val r = appel("POST", "/api/connexion", mapOf("email" to "ancien@runoninvest.fr", "mdp" to "ancienmotdepasse"), ip = "10.0.0.9")
+        val r = appel("POST", "/api/connexion", mapOf("email" to "ancien@runoninvestment.com", "mdp" to "ancienmotdepasse"), ip = "10.0.0.9")
         assertEquals(200, r.statut)
         assertEquals("Hugo", r.corps["compte"]["prenom"].asString())
     }
@@ -403,7 +403,7 @@ class ParcoursTest {
         assertEquals(200, tete.statut)
         assertEquals("", tete.texte)
         val message = "Aucun dossier avec cette référence et cet e-mail."
-        assertEquals(message, appel("GET", "/api/dossier?reference=E01-001009&email=autre%40runoninvest.fr").corps["erreur"].asString())
+        assertEquals(message, appel("GET", "/api/dossier?reference=E01-001009&email=autre%40runoninvestment.com").corps["erreur"].asString())
         val inconnu = appel("GET", "/api/dossier?reference=E01-999999&email=${url(EMAIL)}")
         assertEquals(404, inconnu.statut)
         assertEquals(message, inconnu.corps["erreur"].asString())
@@ -491,20 +491,20 @@ class ParcoursTest {
     @Test @Order(86)
     fun `préinscription sur invitation depuis l'app - même table, parrain gardé, cooptation`() {
         val saisie = mapOf(
-            "prenom" to "Idriss", "nom" to "Benali", "email" to "idriss@runoninvest.fr", "fonction" to "CTO", "entreprise" to "Orbe",
+            "prenom" to "Idriss", "nom" to "Benali", "email" to "idriss@runoninvestment.com", "fonction" to "CTO", "entreprise" to "Orbe",
             "objectif" to "recruter", "distance" to "10", "consent" to true,
         )
         val faux = appel("POST", "/api/preinscription", saisie + ("invitation" to "FAUXCODE"), ip = "10.0.1.2")
         assertEquals(422, faux.statut)
         assertTrue(faux.corps["champs"].has("invitation"))
-        assertNull(dossiers.parEmail("idriss@runoninvest.fr"), "un code inconnu ne crée rien")
+        assertNull(dossiers.parEmail("idriss@runoninvestment.com"), "un code inconnu ne crée rien")
 
         val r = appel("POST", "/api/preinscription", saisie + ("invitation" to " ${codeNora.lowercase()} "), ip = "10.0.1.2", entetes = mapOf("Origin" to APP))
         assertEquals(201, r.statut)
         assertEquals("*", r.entete("access-control-allow-origin"))
         jetonIdriss = r.corps["jeton"].asString()
         assertEquals("Nora", r.corps["preinscription"]["parrain"]["prenom"].asString())
-        val d = dossiers.parEmail("idriss@runoninvest.fr")!!
+        val d = dossiers.parEmail("idriss@runoninvestment.com")!!
         assertEquals(dossiers.parEmail(EMAIL_PRE)!!.id, d.parrainId)
         assertEquals("cooptation", d.voie)
         assertEquals("invitation", d.source)
@@ -536,9 +536,9 @@ class ParcoursTest {
         assertEquals("Je recrute deux ingénieurs.", o["bio"].asString())
         assertEquals("recruter", o["objectif"].asString(), "une valeur hors liste est ignorée")
         assertEquals("Benali", o["nom"].asString(), "un champ vidé garde sa valeur")
-        assertEquals("Directeur technique", dossiers.parEmail("idriss@runoninvest.fr")!!.fonction)
+        assertEquals("Directeur technique", dossiers.parEmail("idriss@runoninvestment.com")!!.fonction)
         // Le site lit la même ligne.
-        assertEquals("Directeur technique", appel("GET", "/api/dossier?reference=${o["reference"].asString()}&email=idriss%40runoninvest.fr", ip = "10.0.1.4").corps["dossier"]["fonction"].asString())
+        assertEquals("Directeur technique", appel("GET", "/api/dossier?reference=${o["reference"].asString()}&email=idriss%40runoninvestment.com", ip = "10.0.1.4").corps["dossier"]["fonction"].asString())
         assertEquals(400, appel("PATCH", "/api/app/profil", mapOf("fonction" to "x"), ip = "10.0.1.4").statut)
         assertEquals(404, appel("PATCH", "/api/app/profil", mapOf("jeton" to "y".repeat(32), "fonction" to "x"), ip = "10.0.1.4").statut)
     }
@@ -550,7 +550,7 @@ class ParcoursTest {
         assertEquals(jeton, r.corps["jeton"].asString())
         assertNull(r.entete("set-cookie"), "l'app n'a pas de session de site")
         assertEquals(401, appel("POST", "/api/app/connexion", mapOf("email" to EMAIL_PRE, "mdp" to "faux"), ip = "10.0.1.5").statut)
-        assertEquals(401, appel("POST", "/api/app/connexion", mapOf("email" to "idriss@runoninvest.fr", "mdp" to ""), ip = "10.0.1.5").statut, "une préinscription n'a pas de mot de passe")
+        assertEquals(401, appel("POST", "/api/app/connexion", mapOf("email" to "idriss@runoninvestment.com", "mdp" to ""), ip = "10.0.1.5").statut, "une préinscription n'a pas de mot de passe")
     }
 
     // ------------------------------------------------- ce que les stores exigent
@@ -584,7 +584,7 @@ class ParcoursTest {
         assertEquals(404, appel("GET", "/api/onboarding?jeton=$jeton", ip = "10.0.2.2").statut, "le jeton ne vaut plus rien")
         assertEquals(401, appel("POST", "/api/connexion", mapOf("email" to EMAIL_PRE, "mdp" to "motdepasse2"), ip = "10.0.2.2").statut)
         // Idriss, invité par Nora, garde son dossier ; il n'a simplement plus de parrain.
-        val idriss = assertNotNull(dossiers.parEmail("idriss@runoninvest.fr"))
+        val idriss = assertNotNull(dossiers.parEmail("idriss@runoninvestment.com"))
         assertNull(idriss.parrainId)
         // Son signalement reste lisible, avec sa référence.
         assertEquals(2, appel("GET", "/api/admin/signalements", entetes = ADMIN).corps["total"].asInt())
@@ -613,9 +613,9 @@ class ParcoursTest {
     }
 
     companion object {
-        private const val APP = "https://roi-mvp.up.railway.app"
-        private const val EMAIL_PRE = "pre@runoninvest.fr"
-        private const val EMAIL = "lea@runoninvest.fr"
+        private const val APP = "https://www.runoninvestment.com/app"
+        private const val EMAIL_PRE = "pre@runoninvestment.com"
+        private const val EMAIL = "lea@runoninvestment.com"
         private val ADMIN = mapOf("Authorization" to "Bearer jeton-admin-de-test")
         private var jeton = ""
         private var jetonIdriss = ""
@@ -637,7 +637,7 @@ class ParcoursTest {
             File("build/tmp/ancien-comptes.json").writeText(
                 """
                 {"suite": 1008, "sessions": {}, "comptes": [{
-                  "id": "3f0e4a52-6c1b-4f0e-9d53-2b7a1c8e9f10", "reference": "E01-001007", "email": "ancien@runoninvest.fr",
+                  "id": "3f0e4a52-6c1b-4f0e-9d53-2b7a1c8e9f10", "reference": "E01-001007", "email": "ancien@runoninvestment.com",
                   "mdp": "000102030405060708090a0b0c0d0e0f:23247571a98a71960089a8f20a74704b6479fc27411a52e3a87b5018c771de76d6a08304827458145323d2f299d5ecf6aa2486ca8272565013bf71118ecb448a",
                   "prenom": "Hugo", "nom": "Petit", "fonction": "DG", "entreprise": "Atelier Sud", "profil": "dirigeant", "voie": "kbis",
                   "siren": "", "distance": "21", "formule": "dossard", "vague": {"code": "early", "nom": "Early Bird", "prix": 350},

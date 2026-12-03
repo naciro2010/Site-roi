@@ -53,11 +53,14 @@ class Manifeste {
    - un corps d'API limité à 64 Ko. */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
-class SiteFiltre : OncePerRequestFilter() {
+class SiteFiltre(private val app: AppRelais) : OncePerRequestFilter() {
 
     override fun doFilterInternal(requete: HttpServletRequest, reponse: HttpServletResponse, chaine: FilterChain) {
         val chemin = requete.requestURI
         reponse.setHeader("X-Content-Type-Options", "nosniff")
+
+        // L'app web, sous /app : relayée vers son service (voir AppRelais).
+        if (app.concerne(chemin)) return app.relaie(requete, reponse)
 
         if (chemin.startsWith("/api/")) {
             reponse.setHeader(HttpHeaders.CACHE_CONTROL, "no-store")

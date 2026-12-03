@@ -98,12 +98,12 @@ La table `sessions` garde l'empreinte SHA-256 du cookie, jamais le cookie, et to
 `GET /api/admin/dossiers`, fermé (404) tant que la variable `ROI_ADMIN_TOKEN` n'est pas posée. Avec le jeton en `Authorization: Bearer …` :
 
 ```bash
-curl -H "Authorization: Bearer $ROI_ADMIN_TOKEN" "https://runoninvest.fr/api/admin/dossiers"                        # JSON, avec le décompte par état
-curl -H "Authorization: Bearer $ROI_ADMIN_TOKEN" "https://runoninvest.fr/api/admin/dossiers?format=csv" -o roi.csv   # pour un tableur
-curl -H "Authorization: Bearer $ROI_ADMIN_TOKEN" "https://runoninvest.fr/api/admin/dossiers?etat=preinscrit"        # les préinscriptions seules
+curl -H "Authorization: Bearer $ROI_ADMIN_TOKEN" "https://www.runoninvestment.com/api/admin/dossiers"                        # JSON, avec le décompte par état
+curl -H "Authorization: Bearer $ROI_ADMIN_TOKEN" "https://www.runoninvestment.com/api/admin/dossiers?format=csv" -o roi.csv   # pour un tableur
+curl -H "Authorization: Bearer $ROI_ADMIN_TOKEN" "https://www.runoninvestment.com/api/admin/dossiers?etat=preinscrit"        # les préinscriptions seules
 ```
 
-Chaque ligne porte `lien_app`, le lien d'onboarding personnel : c'est lui qu'on envoie par e-mail pour faire entrer les préinscrits dans l'app (`ROI_APP_URL` change l'adresse de l'app, par défaut `https://roi-mvp.up.railway.app`). Le hachage du mot de passe ne sort jamais.
+Chaque ligne porte `lien_app`, le lien d'onboarding personnel : c'est lui qu'on envoie par e-mail pour faire entrer les préinscrits dans l'app (`ROI_APP_URL` change l'adresse de l'app, par défaut `https://www.runoninvestment.com/app`). Le hachage du mot de passe ne sort jamais.
 
 > ⚠️ **À arbitrer.** Le site promet que la préinscription « bloque le tarif de la vague en cours » : c'est la règle déjà annoncée pour la création du compte, avancée d'une étape. Si ce n'est pas l'engagement voulu, changer la phrase dans `index.html` (hero, tarifs, finale) et `CompteController.inscrit`.
 
@@ -141,7 +141,7 @@ Après la préinscription, le parcours continue : **`/inscription/`** (pré-remp
 - **Deux champs liés à l'accueil** : `objectif` (`recruter`, `financer`, `vendre`, `associer`, `pairs` ; imprimé au verso du dossard et quartier de l'Arena) et `sas` (le temps visé, qui fixe le groupe et l'heure de départ). Les sas dépendent de la distance (`5` → C1–C2, `10` → D1–D3, `21` → S1–S3) : un sas qui n'appartient pas à la distance, ou un changement de distance sans sas, retombe sur le premier sas de la distance, le départ le plus tôt. Les listes vivent dans `backend/…/dossier/Referentiel.kt` et `assets/compte.js` (mode local), à garder alignées avec les horaires de `index.html`. Les comptes créés avant l'ajout n'ont ni l'un ni l'autre : l'espace l'affiche sans erreur et les propose à la modification.
 - **Données** : PostgreSQL, voir « La base » plus haut.
 - **`assets/compte.js`** — le client du compte ; `assets/preinscription.js` est celui du formulaire de l'accueil, avec le même repli. Si le site est servi sans serveur (aperçu statique, GitHub Pages), il bascule en **mode local** : les comptes vivent dans le `localStorage` du navigateur, et un bandeau « aperçu sans serveur » le dit. Ce mode ne sert qu'à l'aperçu.
-- **Ce que le serveur ne fait pas** (volontairement, pour l'instant) : la réception du justificatif (un `mailto:dossiers@runoninvest.fr` pré-rempli avec la référence du dossier), la validation (l'état `demande → justificatif → valide → paye` est dans les données mais ne change pas depuis le site), le paiement, la réinitialisation de mot de passe (par mail à contact@). Le SIREN est facultatif et n'est pas vérifié.
+- **Ce que le serveur ne fait pas** (volontairement, pour l'instant) : la réception du justificatif (un `mailto:dossiers@runoninvestment.com` pré-rempli avec la référence du dossier), la validation (l'état `demande → justificatif → valide → paye` est dans les données mais ne change pas depuis le site), le paiement, la réinitialisation de mot de passe (par mail à contact@). Le SIREN est facultatif et n'est pas vérifié.
 - **Tests** : `cd backend && ./gradlew test`, voir « Le backend ».
 
 > ⚠️ **RGPD** : la base stocke nom, e-mail, fonction, entreprise, SIREN facultatif et un hachage de mot de passe, dès la préinscription pour les quatre premiers. La case de consentement de la préinscription dit à quoi servent les données et comment les faire supprimer (contact@), et la date du consentement est gardée (`consenti_le`). Il manque encore une politique de confidentialité à lier depuis les deux formulaires, et la suppression se fait à la main.
@@ -158,7 +158,7 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 
 À côté du site vit **l'app R.O.I** — une application React séparée, sur sa propre origine, où le réseau continue toute l'année : l'annuaire de celles et ceux qui courent, les rendez-vous acceptés des deux côtés, la messagerie sans échange de coordonnées, les sorties entre deux éditions. Le site ne la contient pas ; il lui tend un pont dans les deux sens. **L'app lit et écrit la même base, sous le jeton du membre** : la fin de son introduction, son profil, la préinscription d'un invité. Ce qui engage le dossier (formule, distance, justificatif, mot de passe) passe toujours par `/espace/` et la session du site.
 
-**Adresse de l'app** : par défaut `https://roi-mvp.up.railway.app` (l'app déployée sur Railway), partout — `assets/roi.js`, `assets/compte.js`, et en dur dans les `href` de `index.html` pour le cas sans JS. Pour la changer sans toucher au code (domaine définitif, environnement de recette) : poser `data-app="https://…"` sur le `<body>` de la page — le JS le lit et retombe sur la valeur par défaut sinon.
+**Adresse de l'app** : par défaut `https://www.runoninvestment.com/app` (l'app déployée sur Railway), partout — `assets/roi.js`, `assets/compte.js`, et en dur dans les `href` de `index.html` pour le cas sans JS. Pour la changer sans toucher au code (domaine définitif, environnement de recette) : poser `data-app="https://…"` sur le `<body>` de la page — le JS le lit et retombe sur la valeur par défaut sinon.
 
 - **Depuis le site vers l'app.** Sur l'accueil, la section `05 / L'APP` et le lien « L'app » du footer (classe `lien-app`, cible réglée par `roi.js`, `target="_blank"`). Depuis l'espace, la section `T+ / L'APP — TOUTE L'ANNÉE` porte le bouton « Ouvrir mon dossard dans l'app » : `compte.js` y pose le **lien profond** `{app}/?dossier={reference}&email={email}` (les deux valeurs encodées) — c'est avec ce couple que l'app retrouve le dossard. Le formulaire d'inscription l'annonce d'une ligne sous le consentement.
 - **L'onboarding de l'app : `GET /api/onboarding?jeton=…`** (répond aussi en `HEAD`). C'est la lecture faite pour reprendre la préinscription dans l'app sans rien redemander. Le jeton arrive par le lien profond (`&jeton=…`, depuis la confirmation de préinscription ou depuis le `lien_app` de l'export).
@@ -191,7 +191,7 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 
 - **Image de partage** `og.png` (1200 × 630, générée depuis le design system) branchée en `og:image` / `twitter:image` sur `/` et `/pour-qui`, avec `canonical` et `og:url`.
 - **Icônes** : `favicon.svg` (le O en piste du logotype, encre sur terracotta), `favicon-32.png`, `apple-touch-icon.png`, `icon-512.png`, `site.webmanifest`.
-- `robots.txt` (exclut `/v2/`) et `sitemap.xml` (`/` et `/pour-qui/`). Les pages de compte sont en `noindex`. Domaine de référence : `https://runoninvest.fr/`.
+- `robots.txt` (exclut `/v2/`) et `sitemap.xml` (`/` et `/pour-qui/`). Les pages de compte sont en `noindex`. Domaine de référence : `https://www.runoninvestment.com/`.
 - **JSON-LD** : `url`, `image`, `inLanguage` sur l'événement, `url` sur les offres.
 - **Robustesse** : contenu visible sans JavaScript (`.no-js`), `.sr-only` pour le `<h1>` d'accueil, ancres décalées sous le header sticky.
 
@@ -316,7 +316,8 @@ Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les donn
 | `PGHOST` · `PGPORT` · `PGDATABASE` · `PGUSER` · `PGPASSWORD` | La base, variable par variable | `localhost` · `5432` · `roi` · `roi` · `roi` |
 | `PORT` | Le port d'écoute | `3000` |
 | `ROI_ADMIN_TOKEN` | Ouvre l'export d'administration | vide : fermé |
-| `ROI_APP_URL` | L'adresse de l'app, pour les `lien_app` de l'export | `https://roi-mvp.up.railway.app` |
+| `ROI_APP_URL` | L'adresse publique de l'app, pour les `lien_app` de l'export | `https://www.runoninvestment.com/app` |
+| `ROI_APP_ORIGINE` | Le service qui sert l'app web (dépôt `roi`) : le site le relaie sous `/app`. Sur Railway : son adresse privée, ex. `http://roi.railway.internal:8080`, ou son adresse publique `https://….up.railway.app`. Vide : `/app` répond 503 | vide |
 | `ROI_REPRISE_JSON` | Chemin d'un ancien `comptes.json` à reprendre | vide |
 
 > ⚠️ L'image Docker n'a pas pu être construite dans la session qui a écrit ce backend (pas de démon Docker) : le jar, lui, a été construit, lancé et testé. Vérifier le premier déploiement.

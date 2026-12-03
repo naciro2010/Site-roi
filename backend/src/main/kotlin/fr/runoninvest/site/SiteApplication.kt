@@ -26,7 +26,9 @@ data class Proprietes(
     /** Jeton de l'export d'administration. Vide : l'export répond 404. */
     val adminToken: String = "",
     /** Adresse de l'app R.O.I, pour écrire les liens d'onboarding. */
-    val appUrl: String = "https://roi-mvp.up.railway.app",
+    val appUrl: String = "https://www.runoninvestment.com/app",
+    /** Adresse du service qui sert l'app web, relayée sous /app. Vide : /app répond 503. */
+    val appOrigine: String = "",
     /** Chemin d'un ancien `comptes.json` (serveur Node) à reprendre au démarrage. */
     val repriseJson: String = "",
 )
