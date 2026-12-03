@@ -70,7 +70,7 @@ Une même adresse ne se préinscrit qu'une fois : la seconde tentative répond `
 
 ### La base : PostgreSQL
 
-Le schéma vit dans `backend/src/main/resources/db/migration/` et il est appliqué par **Flyway** au démarrage : `V1__dossiers_et_sessions.sql`, `V2__invitations_et_profil_app.sql`, puis un nouveau fichier pour chaque évolution, jamais de modification d'un fichier déjà joué.
+Le schéma vit dans `backend/src/main/resources/db/migration/` et il est appliqué par **Flyway** au démarrage : `V1__dossiers_et_sessions.sql`, `V2__invitations_et_profil_app.sql`, `V3__signalements.sql`, puis un nouveau fichier pour chaque évolution, jamais de modification d'un fichier déjà joué.
 
 **Une seule table, `dossiers`, porte toute la vie d'une personne** : la préinscription est un dossier à l'état `preinscrit`, sans mot de passe. Créer le compte met à jour la même ligne (`etat` passe à `demande`, puis `justificatif → valide → paye`).
 
@@ -121,8 +121,8 @@ Chaque ligne porte `lien_app`, le lien d'onboarding personnel : c'est lui qu'on 
 | `dossier/RepriseJson.kt` | La reprise de l'ancien `comptes.json` |
 | `api/PreinscriptionController.kt` | `POST /api/preinscription`, `GET /api/sante` |
 | `api/CompteController.kt` | `POST /api/inscription`, `/api/connexion`, `/api/deconnexion`, `GET`·`PATCH /api/moi` |
-| `api/AppController.kt` | L'app sur la même base : `GET`·`POST /api/onboarding`, `GET /api/dossier`, `GET /api/invitation`, `/api/app/connexion`, `/api/app/invitations`, `/api/app/profil` |
-| `api/AdminController.kt` | L'export `GET /api/admin/dossiers` |
+| `api/AppController.kt` | L'app sur la même base : `GET`·`POST /api/onboarding`, `GET /api/dossier`, `GET /api/invitation`, `/api/app/connexion`, `/api/app/invitations`, `/api/app/profil`, `/api/app/suppression`, `/api/app/signalement` |
+| `api/AdminController.kt` | L'export `GET /api/admin/dossiers`, les signalements `GET /api/admin/signalements` |
 | `api/Echanges.kt` · `Erreurs.kt` | Ce qui entre et sort de l'API ; toutes les erreurs en `{ "erreur": "…" }` |
 | `securite/` | Mots de passe en scrypt, sessions par cookie, garde-fous par IP |
 | `web/SiteConfig.kt` | Le CORS des deux routes de l'app, les redirections de dossier (`/pour-qui` → `/pour-qui/`), le cache |
@@ -173,6 +173,8 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
   - **`POST /api/app/connexion`** `{ email, mdp }` → `{ onboarding, jeton }` : entrer dans l'app avec le compte du site. Aucun cookie n'est posé.
   - **`GET /api/app/invitations?jeton=…`** → `{ code, invites: [{ prenom, nom, fonction, entreprise, etat, le }] }` : celles et ceux que le membre a invités. Jamais leur e-mail.
   - **`PATCH /api/app/profil`** `{ jeton, prenom?, nom?, fonction?, entreprise?, profil?, objectif?, bio? }` → `{ onboarding }` : le profil modifié dans l'app s'écrit dans la même ligne. Un champ vidé garde sa valeur, une valeur hors liste est ignorée.
+  - **`POST /api/app/suppression`** `{ jeton }` → `{ ok: true }` : le membre supprime son compte depuis l'app (exigé par l'App Store et Google Play). La ligne est effacée tout de suite, ses sessions avec.
+  - **`POST /api/app/signalement`** `{ jeton?, name, motif, detail? }` → `{ ok: true }` : un membre ou un contenu signalé depuis l'app. À lire avec `GET /api/admin/signalements` (jeton d'administration), et à traiter sous 24 h.
   - `onboarding` porte en plus `invitation` (le code du membre), `parrain` (qui l'a invité, ou `null`) et `bio`.
   - Le lien d'invitation est `{app}/?invitation=CODE` : l'app affiche qui invite, prend prénom, nom, e-mail, métier, entreprise, objectif et distance, et entre.
 - **Depuis l'app vers le site : `GET /api/dossier?reference=E01-000123&email=x@y.z`** (répond aussi en `HEAD`). Les deux paramètres sont **obligatoires** ; la référence est comparée sans tenir compte de la casse ni des espaces, l'e-mail en minuscules.
