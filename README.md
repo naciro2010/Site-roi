@@ -16,6 +16,14 @@ Le site applique la charte graphique V3, portée depuis le projet de design (éc
 - **Le dossard** : un prénom, un métier, une distance. Il se remplit pendant la saisie à l'inscription et se retrouve dans l'espace.
 - **Nom** : le site dit « Run On Invest » et signe « We run. We talk. We invest. ».
 
+**Le rythme (03/12/2026).** Le site était tassé : textes courants à 14–15 px dans un cadre de 1 320 px, blocs collés, moitié droite vide. Trois règles tiennent maintenant la page :
+
+- **Une échelle d'espacement unique**, en variables CSS fluides (`--e-1` à `--e-5`, `--gouttiere`, en tête de `assets/roi.css`) : `--e-1` entre un titre et son texte, `--e-2` entre deux éléments d'un bloc, `--e-3` entre deux blocs, `--e-4` entre deux parties, `--e-5` en haut et en bas d'une section. Toute nouvelle marge verticale prend un de ces pas, jamais une valeur en pixels.
+- **Un texte courant d'au moins 16 px**, en `rem` (il suit la taille choisie dans le navigateur) et fluide (`clamp`). Les mentions en capitales ne descendent pas sous 12 px.
+- **La largeur sert** : l'en-tête d'une section (`.entete`) pose le titre à gauche et le chapô à droite sur grand écran ; les listes (`.rangee`) alignent numéro, libellé et texte sur trois colonnes ; les quatre règles (`.regles`) vont par deux.
+
+Sur petit écran, les pastilles de la frise défilent sur une ligne (`.puces`) au lieu de s'empiler, et le rappel fixe ne recouvre plus le pied de page. Le bloc de préinscription est un conteneur (`container-type`) : son titre et sa grille suivent sa largeur, pas celle de l'écran. Les sections sous la ligne de flottaison sont différées (`content-visibility:auto`, classe `.differee`).
+
 **Où vit le style.** `assets/roi.css` porte les primitives (titres `t-*`, mentions `cap-*`, boutons `btn-*`, champs, nav) et tous les états (survol, focus, sélection, erreur). Le placement propre à chaque bloc (marges, grilles, tailles ponctuelles) est en ligne dans le HTML, tel qu'il sort du projet de design. Une propriété qui change au survol ou selon l'état ne doit jamais rester en ligne : elle passe dans une classe.
 
 ## Le positionnement : un événement de networking, pas une course avec afterwork

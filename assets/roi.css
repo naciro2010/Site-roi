@@ -19,11 +19,22 @@
   --terre-clair:#D9573C;  /* le même accent, lisible sur l'encre */
   --gris:#8C877E;
   --nav-h:66px;
+
+  /* L'échelle d'espacement : un seul rythme vertical pour tout le site. Chaque
+     pas est fluide (il grandit avec l'écran) et borné. */
+  --e-1:clamp(.75rem,.7rem + .25vw,1rem);      /* dans un bloc : titre → texte */
+  --e-2:clamp(1.25rem,1.1rem + .8vw,2rem);     /* entre deux éléments d'un bloc */
+  --e-3:clamp(2rem,1.5rem + 2.4vw,4rem);       /* entre deux blocs d'une section */
+  --e-4:clamp(3rem,2rem + 4.5vw,6.5rem);       /* entre deux parties d'une section */
+  --e-5:clamp(4.5rem,3rem + 7vw,10rem);        /* haut et bas d'une section */
+  --gouttiere:clamp(1.25rem,.9rem + 1.6vw,2.25rem);
 }
 
 /* ------------------------------------------------------------------ Base -- */
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--craie);color:var(--encre);font:400 17px/1.55 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* Le texte courant est en rem : il suit la taille choisie dans le navigateur, et grandit un peu avec l'écran. */
+body{margin:0;background:var(--craie);color:var(--encre);font:400 clamp(1rem,.95rem + .28vw,1.1875rem)/1.6 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+p{text-wrap:pretty}
 a{color:var(--terre)}
 a:hover{color:var(--encre)}
 img{max-width:100%}
@@ -73,7 +84,7 @@ span.logo,div.logo{color:inherit}
 
 /* ------------------------------------------------------------ Primitives -- */
 .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
-.sec{padding:clamp(56px,8vw,112px) 0}
+.sec{padding:var(--e-5) 0}
 .fond-encre{background:var(--encre);color:var(--craie)}
 .fond-craie{background:var(--craie);color:var(--encre)}
 .fond-terre{background:var(--terre);color:var(--craie)}
@@ -104,18 +115,18 @@ span.logo,div.logo{color:inherit}
 .carte-lien:hover{background:var(--encre);color:var(--craie)}
 .carte-lien-craie{border:2px solid var(--craie);color:var(--craie);text-decoration:none}
 .carte-lien-craie:hover{background:var(--craie);color:var(--encre)}
-.champ{width:100%;box-sizing:border-box;min-height:50px;border-radius:0;background:var(--craie);color:var(--encre);font:400 16px/1.3 Archivo,sans-serif;padding:0 14px;border:2px solid var(--encre)}
+.champ{width:100%;box-sizing:border-box;min-height:3.25rem;border-radius:0;background:var(--craie);color:var(--encre);font:400 max(1rem,1em)/1.3 Archivo,sans-serif;padding:0 1rem;border:2px solid var(--encre)}
 .champ:focus{outline:3px solid var(--terre);outline-offset:2px}
-.etq-champ{display:block;margin-bottom:6px;font:600 12px/1.4 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.etq-champ{display:block;margin-bottom:.5rem;font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .coche{width:20px;height:20px;margin:0;accent-color:var(--terre)}
-.champ-err{display:block;margin-top:6px;font-size:14px;font-weight:600;color:var(--terre)}
+.champ-err{display:block;margin-top:.375rem;font-size:.9375rem;font-weight:600;color:var(--terre)}
 .oeillet{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--terre);border:2px solid var(--encre)}
 .borne{aspect-ratio:1;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font:600 9px/1 Archivo,sans-serif;border:1px solid var(--gris);background:transparent;color:var(--gris)}
-.fiche-ligne{display:flex;flex-wrap:wrap;gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--gris)}
+.fiche-ligne{display:flex;flex-wrap:wrap;gap:4px 24px;padding:1rem 0;border-bottom:1px solid var(--gris)}
 .fiche-dt{flex:0 0 150px;font:600 12px/1.6 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--terre)}
 .fiche-dd{flex:1 1 240px;margin:0;font-weight:500}
 .faq-item{border-top:2px solid var(--encre)}
-.faq-q{cursor:pointer;padding:18px 0;font-size:clamp(17px,1.6vw,20px);font-weight:600;line-height:1.35}
+.faq-q{cursor:pointer;padding:1.5rem 0;font-size:clamp(1.125rem,1rem + .5vw,1.375rem);font-weight:600;line-height:1.35}
 .t-h1{font:900 expanded clamp(28px,5.4vw,80px)/.94 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
 .t-h2{font:900 expanded clamp(26px,4.4vw,60px)/.98 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
 .t-h3{font:900 expanded clamp(23px,3.4vw,46px)/1 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
@@ -127,22 +138,22 @@ span.logo,div.logo{color:inherit}
 .t-h7{font:900 expanded 20px/1.15 Archivo,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
 .t-h7b{font:900 expanded 20px/1.2 Archivo,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
 .t-devise{font:900 expanded clamp(22px,2.4vw,30px)/1 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
-.cap{font:600 12px/1.4 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.cap{font:600 .8125rem/1.4 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase}
 .cap-lien{font:600 12px/1.4 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .cap-16{font:600 12px/1.4 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase}
-.cap-s{font:600 11px/1.4 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase}
-.cap-s18{font:600 11px/1.4 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.cap-s{font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.cap-s18{font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase}
 .cap-s12{font:600 11px/1.4 Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .cap-xs{font:600 10px/1.4 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase}
 .cap-bas{font:600 12px/1.4 Archivo,sans-serif;letter-spacing:.18em}
-.chapo{font-size:clamp(17px,1.45vw,20px);line-height:1.5}
-.c-155{font-size:15.5px;line-height:1.5}
-.c-15{font-size:15px;line-height:1.5}
-.c-16{font-size:16px;line-height:1.55}
+.chapo{font-size:clamp(1.125rem,1rem + .6vw,1.4375rem);line-height:1.5}
+.c-155{font-size:clamp(1rem,.96rem + .2vw,1.125rem);line-height:1.55}
+.c-15{font-size:clamp(1rem,.96rem + .2vw,1.125rem);line-height:1.55}
+.c-16{font-size:clamp(1rem,.96rem + .25vw,1.1875rem);line-height:1.6}
 .liste-nue{list-style:none;padding:0}
 .filet-haut{border-top:6px solid var(--encre);padding-top:14px}
 .filet-haut-craie{border-top:6px solid var(--craie);padding-top:14px}
-.cadre{border:2px solid var(--encre);padding:clamp(20px,2.6vw,30px)}
+.cadre{border:2px solid var(--encre);padding:clamp(1.5rem,1.1rem + 1.6vw,2.5rem)}
 .ligne-gris{padding:10px 0;border-top:1px solid var(--gris)}
 .ligne-gris-s{padding:8px 0;border-top:1px solid var(--gris)}
 
@@ -186,11 +197,14 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 .pre{grid-area:pre}
 @media (max-width:1019px){.hero-grille{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"texte" "pre" "faits"}}
 .pre{color:var(--encre);border:2px solid var(--encre);box-shadow:10px 10px 0 var(--encre);scroll-margin-top:calc(var(--nav-h) + 16px)}
-.pre .champ{min-height:46px}
-.pre .etq-champ{font-size:11px}
+.pre{container-type:inline-size}
+.pre-titre{font-size:clamp(1.5rem,1.1rem + 2.4vw,2.25rem)}
+@supports (font-size:1cqi){.pre-titre{font-size:clamp(1.5rem,7.2cqi,2.25rem)}}
+.pre-champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem 1rem}
+@container (max-width:17rem){.pre-champs{grid-template-columns:minmax(0,1fr)}}
 .pre :focus-visible{outline-color:var(--terre)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--encre)}
-.seg label{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;cursor:pointer;font:900 expanded 15px/1 Archivo,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;min-height:3.25rem;cursor:pointer;font:900 expanded .9375rem/1 Archivo,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
 .seg label+label{border-left:2px solid var(--encre)}
 .seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .seg label:has(input:checked){background:var(--encre);color:var(--craie)}
@@ -204,9 +218,45 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 @media (max-width:1119px){
   .cta-fixe{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 clamp(20px,4vw,48px) env(safe-area-inset-bottom);background:var(--encre);color:var(--craie);font:600 13px/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transform:translateY(105%);transition:transform .2s ease-out}
   .cta-fixe.visible{transform:none}
+  body:has(.cta-fixe.visible) footer{padding-bottom:5.5rem}
   .cta-fixe:hover{background:var(--terre);color:var(--craie)}
 }
 @media (prefers-reduced-motion:reduce){.cta-fixe{transition:none}.pre.eclat{animation:none}}
+
+/* ---------------------------------------------------------------- Rythme --
+   L'en-tête d'une section : le titre à gauche, le chapô à droite sur grand
+   écran, l'un sous l'autre sinon. Le texte n'est plus tassé dans la moitié
+   gauche de la page. */
+.entete{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-2)}
+.entete>.chapo{margin:0;max-width:60ch}
+/* Dans l'en-tête, le titre occupe sa colonne : pas d'équilibrage, qui le casserait en lignes de deux mots. */
+.entete .t-h2{text-wrap:wrap!important;font-size:clamp(1.625rem,1rem + 2.7vw,3.25rem)}
+@media (min-width:1000px){
+  .entete{grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:var(--e-3);align-items:end}
+}
+.bloc{margin-top:var(--e-3)}
+.partie{margin-top:var(--e-4)}
+.grille{display:grid;gap:var(--gouttiere)}
+.note{margin:var(--e-2) 0 0;max-width:70ch;font-size:clamp(.9375rem,.9rem + .15vw,1.0625rem);line-height:1.55}
+/* Les quatre règles : deux par ligne dès qu'il y a la place, pour un texte lisible. */
+.regles{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-2) var(--e-3)}
+@media (min-width:720px){.regles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.regles h3{margin:.5rem 0 .625rem;font:900 expanded clamp(1.0625rem,1rem + .5vw,1.375rem)/1.15 Archivo,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+.regles p{margin:0;max-width:44ch}
+/* Une ligne de liste (publics, formules) : un libellé, un texte, de l'air. */
+.rangee{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem var(--e-2);padding:clamp(1.25rem,1rem + 1vw,2rem) 0;border-top:1px solid var(--gris)}
+@media (min-width:800px){.rangee{grid-template-columns:3rem minmax(0,.8fr) minmax(0,1.2fr);align-items:baseline}.rangee.sans-numero{grid-template-columns:minmax(0,.5fr) minmax(0,1.5fr)}}
+/* La frise : sur petit écran, les pastilles défilent sur une ligne au lieu de s'empiler. */
+.puces{display:flex;flex-wrap:wrap;gap:.5rem}
+@media (max-width:719px){
+  .puces{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(-1 * clamp(18px,2.6vw,32px));padding-inline:clamp(18px,2.6vw,32px);scrollbar-width:none}
+  .puces::-webkit-scrollbar{display:none}
+  .puces>*{flex:none;scroll-snap-align:start;white-space:nowrap}
+}
+/* Les sections sous la ligne de flottaison ne sont calculées qu'à l'approche. */
+@supports (content-visibility:auto){
+  .sec.differee{content-visibility:auto;contain-intrinsic-size:auto 900px}
+}
 
 /* FAQ */
 .faq-q::marker{color:var(--terre)}
