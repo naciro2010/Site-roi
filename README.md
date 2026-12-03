@@ -22,7 +22,7 @@ Le site applique la charte graphique V3, portée depuis le projet de design (éc
 - **Un texte courant d'au moins 16 px**, en `rem` (il suit la taille choisie dans le navigateur) et fluide (`clamp`). Les mentions en capitales ne descendent pas sous 12 px.
 - **La largeur sert** : l'en-tête d'une section (`.entete`) pose le titre à gauche et le chapô à droite sur grand écran ; les listes (`.rangee`) alignent numéro, libellé et texte sur trois colonnes ; les quatre règles (`.regles`) vont par deux.
 
-Sur petit écran, les pastilles de la frise défilent sur une ligne (`.puces`) au lieu de s'empiler, et le rappel fixe ne recouvre plus le pied de page. Le bloc de préinscription est un conteneur (`container-type`) : son titre et sa grille suivent sa largeur, pas celle de l'écran. Les sections sous la ligne de flottaison sont différées (`content-visibility:auto`, classe `.differee`).
+Sur petit écran, les pastilles de la frise défilent sur une ligne (`.puces`) au lieu de s'empiler : la barre de défilement reste visible (fine), et un fondu aux bords indique qu'il y a une suite là où le navigateur sait l'animer au défilement. Le rappel fixe ne recouvre plus le pied de page. Le bloc de préinscription est un conteneur (`container-type`) : son titre et sa grille suivent sa largeur, pas celle de l'écran. Les sections sous la ligne de flottaison sont différées (`content-visibility:auto`, classe `.differee`).
 
 **Où vit le style.** `assets/roi.css` porte les primitives (titres `t-*`, mentions `cap-*`, boutons `btn-*`, champs, nav) et tous les états (survol, focus, sélection, erreur). Le placement propre à chaque bloc (marges, grilles, tailles ponctuelles) est en ligne dans le HTML, tel qu'il sort du projet de design. Une propriété qui change au survol ou selon l'état ne doit jamais rester en ligne : elle passe dans une classe.
 
@@ -213,6 +213,15 @@ Tout le contenu visible est au **tutoiement** : accueil, `/pour-qui`, les trois 
 Le lieu d'arrivée s'écrit **« l'Arena »** (ou « l'Arena de La Défense »), sans nom de marque, tant que le nom officiel n'est pas confirmé. La troisième vague s'appelle **« Dernière vague »**.
 
 Reste volontairement en place : le texte des deux affiches de campagne (« Au 3e km, plus personne ne joue un rôle », avec sa ligne « L'effort crée le lien »), qui est dans l'image.
+
+## Accessibilité : taille du texte et formulaires
+
+- **Toutes les tailles de texte sont en `rem`** (feuille de style, styles en ligne, et les 358 tailles de l'app) : le texte suit la taille de police choisie dans le navigateur. Les pages déclarent aussi `<meta name="text-scale" content="scale">`, pour suivre le réglage de taille de texte d'iOS et d'Android. Vérifié à 200 % sur 390 px de large : rien ne déborde. **Ne jamais remettre une taille de texte en `px`.**
+- **Les seuils des media queries sont en `em`** : la mise en page bascule aussi quand c'est le texte qui grandit.
+- **Dans l'app, le zoom n'est plus bloqué** (`maximum-scale` et `user-scalable=no` retirés) ; les champs font au moins 16 px pour qu'iOS ne zoome pas sur eux au focus.
+- **Formulaire de préinscription** : champs obligatoires marqués `required`, chaque champ relié à son message d'erreur (`aria-describedby`), une seule zone d'annonce pour le formulaire, et le focus va au premier champ en erreur.
+- **Fonte** : `font-size-adjust: 0.526` (la hauteur d'x d'Archivo) donne à la fonte de repli la même taille apparente, pour limiter le saut au chargement.
+- **Navigation** : les pages internes sont préchargées au survol d'un lien (`speculationrules`, Chrome et Edge ; sans effet ailleurs). L'API, l'espace et la déconnexion en sont exclus.
 
 ## Accessibilité : contrastes mesurés
 

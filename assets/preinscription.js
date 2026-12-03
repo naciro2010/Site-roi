@@ -128,6 +128,7 @@
     });
     // Un code d'invitation refusé n'a pas de champ à lui : il se lit en tête du formulaire.
     $('.form-msg', form).textContent = (rep.champs && rep.champs.invitation) || rep.erreur || '';
+    // Le lecteur d'écran annonce l'erreur du champ qui reçoit le focus (aria-describedby).
     if (premier && premier.focus) { premier.focus(); }
   }
   function corrige(e) {
