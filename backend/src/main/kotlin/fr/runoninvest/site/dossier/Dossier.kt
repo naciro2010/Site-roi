@@ -35,6 +35,12 @@ data class Dossier(
     val appLe: Instant?,
     val cree: Instant,
     val maj: Instant,
+    /** Le code que ce membre donne pour inviter. */
+    val codeInvitation: String,
+    /** Le membre qui l'a invité, s'il y en a un. */
+    val parrainId: UUID?,
+    /** Quelques lignes de présentation, écrites dans l'app. */
+    val bio: String,
 ) {
     val aUnCompte: Boolean get() = mdp != null
 }
@@ -59,6 +65,7 @@ data class NouveauDossier(
     val formule: String = "dossard",
     val preinscritLe: Instant? = null,
     val inscritLe: Instant? = null,
+    val parrainId: UUID? = null,
     /** Reprise de l'ancien stockage : la référence et les dates d'origine sont gardées. */
     val reference: String? = null,
     val id: UUID? = null,

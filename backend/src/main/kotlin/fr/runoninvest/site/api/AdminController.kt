@@ -64,7 +64,8 @@ class AdminController(
         "distance" to d.distance, "sas" to (d.sas ?: ""), "formule" to d.formule, "vague" to d.vague.nom, "prix" to d.vague.prix,
         "voie" to (d.voie ?: ""), "siren" to d.siren, "source" to d.source,
         "preinscrit_le" to (d.preinscritLe?.toString() ?: ""), "inscrit_le" to (d.inscritLe?.toString() ?: ""),
-        "app_le" to (d.appLe?.toString() ?: ""), "lien_app" to lienApp(d),
+        "app_le" to (d.appLe?.toString() ?: ""), "code_invitation" to d.codeInvitation,
+        "invite" to if (d.parrainId != null) "oui" else "", "lien_app" to lienApp(d),
     )
 
     private fun cellule(valeur: Any?): String {
@@ -77,7 +78,7 @@ class AdminController(
     private companion object {
         val COLONNES = listOf(
             "reference", "etat", "prenom", "nom", "email", "fonction", "entreprise", "profil", "objectif", "distance", "sas",
-            "formule", "vague", "prix", "voie", "siren", "source", "preinscrit_le", "inscrit_le", "app_le", "lien_app",
+            "formule", "vague", "prix", "voie", "siren", "source", "preinscrit_le", "inscrit_le", "app_le", "code_invitation", "invite", "lien_app",
         )
     }
 }

@@ -2,10 +2,13 @@ package fr.runoninvest.site.api
 
 import fr.runoninvest.site.dossier.Dossier
 import fr.runoninvest.site.dossier.DossierRepository
+import fr.runoninvest.site.dossier.Referentiel
 import fr.runoninvest.site.securite.GardeFou
+import fr.runoninvest.site.securite.MotsDePasse
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
@@ -17,27 +20,81 @@ import java.time.Clock
 
      GET /api/onboarding?jeton=…            le profil à reprendre à l'onboarding
      GET /api/dossier?reference=…&email=…   l'état du dossard, sans coordonnées
+     GET /api/invitation?code=…             qui invite
 
-   et une seule écriture : POST /api/onboarding { jeton } note que l'onboarding
-   est terminé dans l'app. Rien d'autre ne change depuis l'app.
-   Le CORS de ces deux routes est réglé dans web/SiteConfig.kt. */
+   et ce que l'app écrit, toujours sous le jeton du membre : la fin de son
+   onboarding (POST /api/onboarding), son profil (PATCH /api/app/profil).
+   Le CORS de ces routes est réglé dans web/SiteConfig.kt. */
 @RestController
 class AppController(
     private val dossiers: DossierRepository,
     private val gardeFou: GardeFou,
+    private val motsDePasse: MotsDePasse,
     private val horloge: Clock,
 ) {
     @GetMapping("/api/onboarding")
     fun onboarding(@RequestParam(required = false) jeton: String?, requete: HttpServletRequest): Map<String, Any> =
-        mapOf("onboarding" to OnboardingPublic(parJeton(jeton, requete)))
+        mapOf("onboarding" to public(parJeton(jeton, requete)))
 
     @PostMapping("/api/onboarding")
     fun onboardingTermine(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
         var d = parJeton(corps?.jeton, requete)
         // Seule la première fois compte : la date ne bouge plus ensuite.
         if (d.appLe == null) d = dossiers.maj(d.id, mapOf("app_le" to horloge.instant()))
-        return mapOf("onboarding" to OnboardingPublic(d))
+        return mapOf("onboarding" to public(d))
     }
+
+    /* ---- L'app partage la base du site ----
+       Le jeton d'onboarding est la clé de l'app : il identifie le membre pour
+       tout ce qu'elle lit et écrit ici. Il s'obtient par la préinscription (sur
+       le site ou sur invitation), ou par l'e-mail et le mot de passe du compte. */
+
+    @PostMapping("/api/app/connexion")
+    fun connexion(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
+        limite(requete)
+        val d = dossiers.parEmail(texte(corps?.email, 160).lowercase())
+        if (d == null || !motsDePasse.verifie(corps?.mdp ?: "", d.mdp)) throw ErreurApi(HttpStatus.UNAUTHORIZED, "Adresse ou mot de passe inconnu.")
+        return mapOf("onboarding" to public(d), "jeton" to d.jeton)
+    }
+
+    /** Qui invite ? Ce que l'app affiche avant le formulaire d'invitation. */
+    @GetMapping("/api/invitation")
+    fun invitation(@RequestParam(required = false) code: String?, requete: HttpServletRequest): Map<String, Any> {
+        limite(requete)
+        val c = codeInvitation(code)
+        if (c.isEmpty()) throw ErreurApi(HttpStatus.BAD_REQUEST, "Code requis.")
+        val parrain = dossiers.parCodeInvitation(c) ?: throw ErreurApi(HttpStatus.NOT_FOUND, "Ce code d'invitation n'existe pas.")
+        return mapOf("invitation" to mapOf("code" to parrain.codeInvitation, "parrain" to Parrain(parrain)))
+    }
+
+    /** Le code du membre et celles et ceux qu'il a invités. */
+    @GetMapping("/api/app/invitations")
+    fun invitations(@RequestParam(required = false) jeton: String?, requete: HttpServletRequest): Map<String, Any> {
+        val d = parJeton(jeton, requete)
+        val invites = dossiers.invitesPar(d.id).map {
+            mapOf("prenom" to it.prenom, "nom" to it.nom, "fonction" to it.fonction, "entreprise" to it.entreprise, "etat" to it.etat, "le" to it.cree.toString())
+        }
+        return mapOf("code" to d.codeInvitation, "invites" to invites)
+    }
+
+    /** Le profil modifié dans l'app s'écrit dans la même ligne que celle du site. */
+    @PatchMapping("/api/app/profil")
+    fun profil(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
+        val d = parJeton(corps?.jeton, requete)
+        val s = corps ?: Saisie()
+        val m = linkedMapOf<String, Any?>()
+        // Un champ vidé garde sa valeur ; une valeur hors liste est ignorée.
+        s.prenom?.let { m["prenom"] = texte(it, 60).ifEmpty { d.prenom } }
+        s.nom?.let { m["nom"] = texte(it, 60).ifEmpty { d.nom } }
+        s.fonction?.let { m["fonction"] = texte(it, 80).ifEmpty { d.fonction } }
+        s.entreprise?.let { m["entreprise"] = texte(it, 80).ifEmpty { d.entreprise } }
+        s.profil?.let { m["profil"] = Referentiel.dansListe(it, Referentiel.PROFILS, d.profil) }
+        s.objectif?.let { m["objectif"] = Referentiel.dansListe(it, Referentiel.OBJECTIFS, d.objectif) }
+        s.bio?.let { m["bio"] = texte(it, 600) }
+        return mapOf("onboarding" to public(dossiers.maj(d.id, m)))
+    }
+
+    private fun public(d: Dossier) = OnboardingPublic(d, d.parrainId?.let(dossiers::parId))
 
     @GetMapping("/api/dossier")
     fun dossier(

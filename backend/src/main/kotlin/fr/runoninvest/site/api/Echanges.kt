@@ -27,6 +27,9 @@ data class Saisie(
     val consent: Any? = null,
     val source: String? = null,
     val jeton: String? = null,
+    /** Le code d'invitation d'un membre (préinscription sur invitation). */
+    val invitation: String? = null,
+    val bio: String? = null,
 )
 
 /** Ce que le navigateur a le droit de voir d'un compte : jamais le hachage ni le jeton d'onboarding. */
@@ -63,11 +66,22 @@ data class OnboardingPublic(
     val compte: Boolean,
     /** L'onboarding de l'app a déjà été terminé. */
     val onboarde: Boolean,
+    /** Le code que ce membre donne pour inviter. */
+    val invitation: String,
+    /** Qui l'a invité, s'il est venu par invitation. */
+    val parrain: Parrain?,
+    val bio: String,
 ) {
-    constructor(d: Dossier) : this(
+    constructor(d: Dossier, parrain: Dossier? = null) : this(
         d.reference, d.prenom, d.nom, d.fonction, d.entreprise, d.profil, d.objectif, d.distance, d.sas, d.formule, d.vague, d.etat,
         email = d.email, compte = d.aUnCompte, onboarde = d.appLe != null,
+        invitation = d.codeInvitation, parrain = parrain?.let(::Parrain), bio = d.bio,
     )
+}
+
+/** Ce qu'on montre de la personne qui invite, ou d'une personne invitée : ce que l'app affiche déjà de chacun. */
+data class Parrain(val prenom: String, val nom: String, val fonction: String, val entreprise: String) {
+    constructor(d: Dossier) : this(d.prenom, d.nom, d.fonction, d.entreprise)
 }
 
 /** Une réponse d'erreur de l'API : `{ erreur, champs?, … }` avec son statut. */
@@ -77,6 +91,9 @@ class ErreurApi(val statut: HttpStatus, val corps: Map<String, Any?>) : RuntimeE
 
 /* ---- Lecture tolérante de la saisie ---- */
 fun texte(valeur: Any?, max: Int = 120): String = (valeur?.toString() ?: "").trim().take(max)
+
+/** Un code d'invitation tel qu'on le tape ou le colle : sans espaces, en capitales. */
+fun codeInvitation(valeur: Any?): String = texte(valeur, 20).uppercase().replace(Regex("[^A-Z0-9]"), "")
 
 fun vrai(valeur: Any?): Boolean = valeur == true || valeur == "true" || valeur == "on" || valeur == 1
 

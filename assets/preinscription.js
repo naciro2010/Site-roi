@@ -29,6 +29,9 @@
   var bloc = $('#preinscription'), form = $('#f-preinscription'), fait = $('#pre-ok'), rappel = $('.cta-fixe');
   if (!bloc || !form || !fait) { return; }
 
+  // Le code d'invitation d'un membre, s'il est dans l'adresse.
+  var invitation = (new URLSearchParams(location.search).get('invitation') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+
   /* ---- L'état « déjà préinscrit » ---- */
   function affiche(pre, focus) {
     var oui = !!(pre && pre.reference);
@@ -76,6 +79,7 @@
     var rep = function (status, corps) { corps._status = status; return Promise.resolve(corps); };
     var vague = window.roiVague ? window.roiVague() : { code: 'regulier', nom: 'Régulier', prix: 400 };
     if (chemin === 'api/sante') { return rep(200, { ok: true, vague: vague }); }
+    if (chemin.indexOf('api/invitation') === 0) { return rep(404, { erreur: 'Aperçu sans serveur.' }); }
     var email = String(c.email || '').trim().toLowerCase(), erreurs = {};
     if (!String(c.prenom || '').trim()) { erreurs.prenom = 'Ton prénom.'; }
     if (!String(c.nom || '').trim()) { erreurs.nom = 'Ton nom.'; }
@@ -109,7 +113,8 @@
       if (k === 'consent') { consent.classList.add('err'); premier = premier || champ; return; }
       if (champ && champ.setAttribute) { champ.setAttribute('aria-invalid', 'true'); premier = premier || champ; }
     });
-    $('.form-msg', form).textContent = rep.erreur || '';
+    // Un code d'invitation refusé n'a pas de champ à lui : il se lit en tête du formulaire.
+    $('.form-msg', form).textContent = (rep.champs && rep.champs.invitation) || rep.erreur || '';
     if (premier && premier.focus) { premier.focus(); }
   }
   function corrige(e) {
@@ -131,6 +136,7 @@
     corps.consent = form.elements.consent.checked;
     // D'où vient la préinscription, quand le lien le dit (?utm_source=linkedin).
     corps.source = (new URLSearchParams(location.search).get('utm_source') || '').slice(0, 80);
+    if (invitation) { corps.invitation = invitation; }
     bouton.disabled = true; bouton.setAttribute('aria-busy', 'true');
     appel('POST', 'api/preinscription', corps).then(function (rep) {
       bouton.disabled = false; bouton.setAttribute('aria-busy', 'false');
@@ -174,6 +180,14 @@
   }
 
   affiche(lit(CLE));
+  // Venu par le lien d'un membre (?invitation=CODE) : on dit qui invite, et le code part avec le formulaire.
+  if (invitation) {
+    appel('GET', 'api/invitation?code=' + encodeURIComponent(invitation)).then(function (rep) {
+      if (!rep.invitation) { return; }
+      pose('pre.parrain', rep.invitation.parrain.prenom + ' ' + rep.invitation.parrain.nom);
+      $$('.note-invite', bloc).forEach(function (n) { n.hidden = false; });
+    }).catch(function () { /* le code sera vérifié à l'envoi */ });
+  }
   // Le tarif gardé est celui de la vague du jour, tel que le serveur le calcule.
   appel('GET', 'api/sante').then(function (rep) {
     noteLocal();

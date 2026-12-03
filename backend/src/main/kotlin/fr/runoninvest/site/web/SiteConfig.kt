@@ -16,8 +16,9 @@ import org.springframework.web.filter.OncePerRequestFilter
 import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 
-/* Le CORS : seules les deux routes du pont vers l'app s'ouvrent à une autre
-   origine. Aucun cookie n'y entre en jeu (la session du site reste SameSite=Lax). */
+/* Le CORS : seules les routes que l'app utilise s'ouvrent à une autre origine.
+   Aucun cookie n'y entre en jeu (la session du site reste SameSite=Lax) : l'app
+   s'identifie par le jeton du membre, jamais par la session du site. */
 @Configuration
 class SiteConfig : WebMvcConfigurer {
     override fun addCorsMappings(registre: CorsRegistry) {
@@ -25,6 +26,14 @@ class SiteConfig : WebMvcConfigurer {
             .allowedMethods("GET", "HEAD", "POST", "OPTIONS").allowedHeaders("Content-Type").maxAge(86400)
         registre.addMapping("/api/dossier").allowedOrigins("*")
             .allowedMethods("GET", "HEAD", "OPTIONS").allowedHeaders("Content-Type").maxAge(86400)
+        registre.addMapping("/api/invitation").allowedOrigins("*")
+            .allowedMethods("GET", "HEAD", "OPTIONS").allowedHeaders("Content-Type").maxAge(86400)
+        // L'app préinscrit sur invitation, et lit et écrit sous le jeton du membre.
+        registre.addMapping("/api/preinscription").allowedOrigins("*")
+            .allowedMethods("POST", "OPTIONS").allowedHeaders("Content-Type").maxAge(86400)
+        registre.addMapping("/api/app/**").allowedOrigins("*")
+            .allowedMethods("GET", "HEAD", "POST", "PATCH", "OPTIONS").allowedHeaders("Content-Type").maxAge(86400)
+        registre.addMapping("/api/sante").allowedOrigins("*").allowedMethods("GET", "HEAD", "OPTIONS").maxAge(86400)
     }
 }
 

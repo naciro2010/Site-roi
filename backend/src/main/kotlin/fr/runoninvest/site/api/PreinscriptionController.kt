@@ -36,6 +36,11 @@ class PreinscriptionController(
         val erreurs = p.erreurs(s, "Il faut accepter pour continuer.")
         if (erreurs.isNotEmpty()) throw champsARevoir(erreurs)
 
+        // Sur invitation : le code doit être celui d'un membre. L'invitation vaut cooptation.
+        val code = codeInvitation(s.invitation)
+        val parrain = if (code.isEmpty()) null else dossiers.parCodeInvitation(code)
+            ?: throw champsARevoir(mapOf("invitation" to "Ce code d'invitation n'existe pas."))
+
         dossiers.parEmail(p.email)?.let { throw dejaLa(it.aUnCompte) }
         val maintenant = horloge.instant()
         val d = try {
@@ -47,15 +52,17 @@ class PreinscriptionController(
                     distance = dansListe(texte(s.distance), Referentiel.DISTANCES, "10"),
                     vague = Referentiel.vagueCourante(horloge),
                     etat = "preinscrit",
-                    source = texte(s.source, 80),
+                    source = texte(s.source, 80).ifEmpty { if (parrain != null) "invitation" else "" },
                     preinscritLe = maintenant,
+                    parrainId = parrain?.id,
+                    voie = if (parrain != null) "cooptation" else null,
                 ),
             )
         } catch (e: DuplicateKeyException) {
             // Deux envois au même instant : la contrainte UNIQUE a tranché.
             throw dejaLa(false)
         }
-        return mapOf("preinscription" to OnboardingPublic(d), "jeton" to d.jeton)
+        return mapOf("preinscription" to OnboardingPublic(d, parrain), "jeton" to d.jeton)
     }
 
     // Rien n'est modifié ni renvoyé : seule la personne qui a le jeton relit sa préinscription.

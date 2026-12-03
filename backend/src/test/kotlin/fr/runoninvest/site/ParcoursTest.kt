@@ -243,7 +243,7 @@ class ParcoursTest {
         assertEquals(200, appel("OPTIONS", "/api/dossier", entetes = mapOf("Origin" to APP, "Access-Control-Request-Method" to "GET")).statut)
         // Aucune autre route ne s'ouvre à une autre origine.
         assertNull(appel("OPTIONS", "/api/moi", entetes = mapOf("Origin" to APP, "Access-Control-Request-Method" to "GET")).entete("access-control-allow-origin"))
-        assertNull(appel("GET", "/api/sante", entetes = mapOf("Origin" to APP)).entete("access-control-allow-origin"))
+        assertNull(appel("GET", "/api/moi", entetes = mapOf("Origin" to APP)).entete("access-control-allow-origin"))
     }
 
     @Test @Order(33)
@@ -471,6 +471,88 @@ class ParcoursTest {
         assertFalse(cookie.substringAfter('=') in jetons, "le cookie de session n'est pas en clair dans la base")
     }
 
+    // ------------------------------------------- l'app sur la même base : invitations
+
+    @Test @Order(85)
+    fun `chaque membre a un code d'invitation, lisible par l'app`() {
+        val o = appel("GET", "/api/onboarding?jeton=$jeton", ip = "10.0.1.1").corps["onboarding"]
+        codeNora = o["invitation"].asString()
+        assertTrue(Regex("^[A-Z0-9]{8}$").matches(codeNora), codeNora)
+        assertTrue(o["parrain"].isNull)
+        val r = appel("GET", "/api/invitation?code=${codeNora.lowercase()}", ip = "10.0.1.1", entetes = mapOf("Origin" to APP))
+        assertEquals(200, r.statut)
+        assertEquals("*", r.entete("access-control-allow-origin"))
+        assertEquals("Nora", r.corps["invitation"]["parrain"]["prenom"].asString())
+        assertFalse(r.corps["invitation"]["parrain"].has("email"))
+        assertEquals(404, appel("GET", "/api/invitation?code=INCONNU9", ip = "10.0.1.1").statut)
+        assertEquals(400, appel("GET", "/api/invitation", ip = "10.0.1.1").statut)
+    }
+
+    @Test @Order(86)
+    fun `préinscription sur invitation depuis l'app - même table, parrain gardé, cooptation`() {
+        val saisie = mapOf(
+            "prenom" to "Idriss", "nom" to "Benali", "email" to "idriss@runoninvest.fr", "fonction" to "CTO", "entreprise" to "Orbe",
+            "objectif" to "recruter", "distance" to "10", "consent" to true,
+        )
+        val faux = appel("POST", "/api/preinscription", saisie + ("invitation" to "FAUXCODE"), ip = "10.0.1.2")
+        assertEquals(422, faux.statut)
+        assertTrue(faux.corps["champs"].has("invitation"))
+        assertNull(dossiers.parEmail("idriss@runoninvest.fr"), "un code inconnu ne crée rien")
+
+        val r = appel("POST", "/api/preinscription", saisie + ("invitation" to " ${codeNora.lowercase()} "), ip = "10.0.1.2", entetes = mapOf("Origin" to APP))
+        assertEquals(201, r.statut)
+        assertEquals("*", r.entete("access-control-allow-origin"))
+        jetonIdriss = r.corps["jeton"].asString()
+        assertEquals("Nora", r.corps["preinscription"]["parrain"]["prenom"].asString())
+        val d = dossiers.parEmail("idriss@runoninvest.fr")!!
+        assertEquals(dossiers.parEmail(EMAIL_PRE)!!.id, d.parrainId)
+        assertEquals("cooptation", d.voie)
+        assertEquals("invitation", d.source)
+        assertEquals("preinscrit", d.etat)
+    }
+
+    @Test @Order(87)
+    fun `le membre voit qui il a invité, et seulement lui`() {
+        val r = appel("GET", "/api/app/invitations?jeton=$jeton", ip = "10.0.1.3")
+        assertEquals(200, r.statut)
+        assertEquals(codeNora, r.corps["code"].asString())
+        assertEquals(1, r.corps["invites"].size())
+        assertEquals("Idriss", r.corps["invites"][0]["prenom"].asString())
+        assertFalse(r.corps["invites"][0].has("email"))
+        assertEquals(0, appel("GET", "/api/app/invitations?jeton=$jetonIdriss", ip = "10.0.1.3").corps["invites"].size())
+        assertEquals(404, appel("GET", "/api/app/invitations?jeton=" + "x".repeat(32), ip = "10.0.1.3").statut)
+    }
+
+    @Test @Order(88)
+    fun `le profil modifié dans l'app s'écrit dans la base du site`() {
+        val r = appel(
+            "PATCH", "/api/app/profil",
+            mapOf("jeton" to jetonIdriss, "fonction" to "Directeur technique", "bio" to "Je recrute deux ingénieurs.", "objectif" to "n'importe quoi", "nom" to ""),
+            ip = "10.0.1.4", entetes = mapOf("Origin" to APP),
+        )
+        assertEquals(200, r.statut)
+        val o = r.corps["onboarding"]
+        assertEquals("Directeur technique", o["fonction"].asString())
+        assertEquals("Je recrute deux ingénieurs.", o["bio"].asString())
+        assertEquals("recruter", o["objectif"].asString(), "une valeur hors liste est ignorée")
+        assertEquals("Benali", o["nom"].asString(), "un champ vidé garde sa valeur")
+        assertEquals("Directeur technique", dossiers.parEmail("idriss@runoninvest.fr")!!.fonction)
+        // Le site lit la même ligne.
+        assertEquals("Directeur technique", appel("GET", "/api/dossier?reference=${o["reference"].asString()}&email=idriss%40runoninvest.fr", ip = "10.0.1.4").corps["dossier"]["fonction"].asString())
+        assertEquals(400, appel("PATCH", "/api/app/profil", mapOf("fonction" to "x"), ip = "10.0.1.4").statut)
+        assertEquals(404, appel("PATCH", "/api/app/profil", mapOf("jeton" to "y".repeat(32), "fonction" to "x"), ip = "10.0.1.4").statut)
+    }
+
+    @Test @Order(89)
+    fun `entrer dans l'app avec l'e-mail et le mot de passe du compte`() {
+        val r = appel("POST", "/api/app/connexion", mapOf("email" to EMAIL_PRE.uppercase(), "mdp" to "motdepasse2"), ip = "10.0.1.5", entetes = mapOf("Origin" to APP))
+        assertEquals(200, r.statut)
+        assertEquals(jeton, r.corps["jeton"].asString())
+        assertNull(r.entete("set-cookie"), "l'app n'a pas de session de site")
+        assertEquals(401, appel("POST", "/api/app/connexion", mapOf("email" to EMAIL_PRE, "mdp" to "faux"), ip = "10.0.1.5").statut)
+        assertEquals(401, appel("POST", "/api/app/connexion", mapOf("email" to "idriss@runoninvest.fr", "mdp" to ""), ip = "10.0.1.5").statut, "une préinscription n'a pas de mot de passe")
+    }
+
     // ---------------------------------------------------------------- garde-fous
 
     @Test @Order(90)
@@ -499,6 +581,8 @@ class ParcoursTest {
         private const val EMAIL = "lea@runoninvest.fr"
         private val ADMIN = mapOf("Authorization" to "Bearer jeton-admin-de-test")
         private var jeton = ""
+        private var jetonIdriss = ""
+        private var codeNora = ""
         private var cookie = ""
 
         /* Avant le démarrage du serveur : une base vide (Flyway la reconstruit) et un

@@ -27,6 +27,13 @@ class DossierRepository(private val jdbc: JdbcClient, private val horloge: Clock
     fun parJeton(jeton: String): Dossier? =
         jdbc.sql("SELECT * FROM dossiers WHERE jeton = ?").param(jeton).query(::ligne).optional().orElse(null)
 
+    fun parCodeInvitation(code: String): Dossier? =
+        jdbc.sql("SELECT * FROM dossiers WHERE code_invitation = ?").param(code).query(::ligne).optional().orElse(null)
+
+    /** Celles et ceux que ce membre a invités, du plus récent au plus ancien. */
+    fun invitesPar(parrainId: UUID): List<Dossier> =
+        jdbc.sql("SELECT * FROM dossiers WHERE parrain_id = ? ORDER BY cree DESC").param(parrainId).query(::ligne).list()
+
     fun parReference(reference: String, email: String): Dossier? =
         jdbc.sql("SELECT * FROM dossiers WHERE reference = ? AND email = ?")
             .param(reference).param(email).query(::ligne).optional().orElse(null)
@@ -51,10 +58,10 @@ class DossierRepository(private val jdbc: JdbcClient, private val horloge: Clock
             """
             INSERT INTO dossiers (id, reference, email, mdp, prenom, nom, fonction, entreprise, profil, voie, siren, objectif,
               distance, sas, formule, vague_code, vague_nom, vague_prix, etat, jeton, source, consenti_le, preinscrit_le,
-              inscrit_le, cree, maj)
+              inscrit_le, cree, maj, code_invitation, parrain_id)
             VALUES (:id, :reference, :email, :mdp, :prenom, :nom, :fonction, :entreprise, :profil, :voie, :siren, :objectif,
               :distance, :sas, :formule, :vagueCode, :vagueNom, :vaguePrix, :etat, :jeton, :source, :consentiLe, :preinscritLe,
-              :inscritLe, :cree, :maj)
+              :inscritLe, :cree, :maj, :codeInvitation, :parrainId)
             """,
         )
             .param("id", id).param("reference", reference).param("email", n.email).param("mdp", n.mdp)
@@ -65,6 +72,7 @@ class DossierRepository(private val jdbc: JdbcClient, private val horloge: Clock
             .param("etat", n.etat).param("jeton", nouveauJeton()).param("source", n.source)
             .param("consentiLe", sql(n.cree ?: maintenant)).param("preinscritLe", sql(n.preinscritLe))
             .param("inscritLe", sql(n.inscritLe)).param("cree", sql(n.cree ?: maintenant)).param("maj", sql(n.maj ?: maintenant))
+            .param("codeInvitation", nouveauCode()).param("parrainId", n.parrainId)
             .update()
         return parId(id)!!
     }
@@ -98,6 +106,9 @@ class DossierRepository(private val jdbc: JdbcClient, private val horloge: Clock
     private fun nouveauJeton(): String =
         Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(24).also(hasard::nextBytes))
 
+    /** Huit caractères faciles à dicter : ni 0/O, ni 1/I/L. */
+    private fun nouveauCode(): String = (1..8).map { ALPHABET[hasard.nextInt(ALPHABET.length)] }.joinToString("")
+
     private fun sql(t: Instant?): OffsetDateTime? = t?.atOffset(ZoneOffset.UTC)
 
     private fun instant(rs: ResultSet, colonne: String): Instant? =
@@ -130,12 +141,16 @@ class DossierRepository(private val jdbc: JdbcClient, private val horloge: Clock
         appLe = instant(rs, "app_le"),
         cree = instant(rs, "cree")!!,
         maj = instant(rs, "maj")!!,
+        codeInvitation = rs.getString("code_invitation"),
+        parrainId = rs.getObject("parrain_id", UUID::class.java),
+        bio = rs.getString("bio"),
     )
 
     private companion object {
         val MODIFIABLES = setOf(
             "mdp", "prenom", "nom", "fonction", "entreprise", "profil", "voie", "siren", "objectif",
-            "distance", "sas", "formule", "etat", "inscrit_le", "app_le",
+            "distance", "sas", "formule", "etat", "inscrit_le", "app_le", "bio",
         )
+        const val ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
     }
 }
