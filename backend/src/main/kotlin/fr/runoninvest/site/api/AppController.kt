@@ -112,8 +112,10 @@ class AppController(
         return mapOf("dossier" to DossierPublic(d))
     }
 
+    /* Le jeton fait 192 bits : il ne se devine pas. Les appels qu'il signe ont donc leur
+       propre compteur, plus large que celui des lectures qui se tentent (connexion, référence). */
     private fun parJeton(jeton: String?, requete: HttpServletRequest): Dossier {
-        limite(requete)
+        if (gardeFou.tropDEssais(requete, "app", 120)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop d'essais. Réessaie dans une minute.")
         val j = texte(jeton, 80)
         if (j.isEmpty()) throw ErreurApi(HttpStatus.BAD_REQUEST, "Jeton requis.")
         return dossiers.parJeton(j) ?: throw ErreurApi(HttpStatus.NOT_FOUND, "Aucune préinscription avec ce jeton.")

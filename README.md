@@ -62,7 +62,7 @@ Une même adresse ne se préinscrit qu'une fois : la seconde tentative répond `
 
 ### La base : PostgreSQL
 
-Le schéma vit dans `backend/src/main/resources/db/migration/` et il est appliqué par **Flyway** au démarrage : `V1__dossiers_et_sessions.sql` aujourd'hui, un fichier `V2__…` pour chaque évolution, jamais de modification d'un fichier déjà joué.
+Le schéma vit dans `backend/src/main/resources/db/migration/` et il est appliqué par **Flyway** au démarrage : `V1__dossiers_et_sessions.sql`, `V2__invitations_et_profil_app.sql`, puis un nouveau fichier pour chaque évolution, jamais de modification d'un fichier déjà joué.
 
 **Une seule table, `dossiers`, porte toute la vie d'une personne** : la préinscription est un dossier à l'état `preinscrit`, sans mot de passe. Créer le compte met à jour la même ligne (`etat` passe à `demande`, puis `justificatif → valide → paye`).
 
@@ -73,13 +73,15 @@ Le schéma vit dans `backend/src/main/resources/db/migration/` et il est appliqu
 | `mdp`, `voie`, `siren`, `sas`, `formule` | Arrivent à la création du compte. `mdp` est `NULL` tant que ce n'est qu'une préinscription |
 | `vague_code`, `vague_nom`, `vague_prix` | La vague gardée le jour de la préinscription |
 | `etat` | `preinscrit → demande → justificatif → valide → paye` (contrainte `CHECK`) |
-| `jeton` | Jeton d'onboarding : le lien personnel vers l'app |
+| `jeton` | Jeton d'onboarding : le lien personnel vers l'app, et la clé de l'app |
+| `code_invitation`, `parrain_id` | Le code que ce membre donne pour inviter ; qui l'a invité (migration `V2`) |
+| `bio` | Quelques lignes de présentation, écrites dans l'app |
 | `source` | `utm_source` du lien d'arrivée, s'il y en avait un |
 | `consenti_le`, `preinscrit_le`, `inscrit_le`, `app_le`, `cree`, `maj` | Dates (`TIMESTAMPTZ`). `app_le` : première fois que l'app a signalé la fin de son onboarding |
 
 La table `sessions` garde l'empreinte SHA-256 du cookie, jamais le cookie, et tombe avec le dossier (`ON DELETE CASCADE`).
 
-**L'app peut lire la même base** si elle se dote un jour d'un backend : c'est un PostgreSQL ordinaire, joignable par le réseau privé de Railway. Tant qu'elle reste une application de navigateur, elle passe par l'API (voir « Le pont vers l'app »).
+**L'app partage cette base**, par l'API (voir « Le pont vers l'app ») : c'est une application de navigateur, elle ne se connecte pas à PostgreSQL directement.
 
 **Reprise de l'ancien stockage.** Si des comptes existent encore dans le `comptes.json` de l'ancien serveur Node, poser `ROI_REPRISE_JSON=/chemin/vers/comptes.json` : au démarrage, ils sont insérés avec leur référence, leur vague, leurs dates et leur mot de passe (le hachage scrypt est au même format : chacun se connecte comme avant). Une adresse déjà en base est laissée telle quelle ; les sessions ne sont pas reprises.
 
@@ -111,7 +113,7 @@ Chaque ligne porte `lien_app`, le lien d'onboarding personnel : c'est lui qu'on 
 | `dossier/RepriseJson.kt` | La reprise de l'ancien `comptes.json` |
 | `api/PreinscriptionController.kt` | `POST /api/preinscription`, `GET /api/sante` |
 | `api/CompteController.kt` | `POST /api/inscription`, `/api/connexion`, `/api/deconnexion`, `GET`·`PATCH /api/moi` |
-| `api/AppController.kt` | Le pont vers l'app : `GET`·`POST /api/onboarding`, `GET /api/dossier` |
+| `api/AppController.kt` | L'app sur la même base : `GET`·`POST /api/onboarding`, `GET /api/dossier`, `GET /api/invitation`, `/api/app/connexion`, `/api/app/invitations`, `/api/app/profil` |
 | `api/AdminController.kt` | L'export `GET /api/admin/dossiers` |
 | `api/Echanges.kt` · `Erreurs.kt` | Ce qui entre et sort de l'API ; toutes les erreurs en `{ "erreur": "…" }` |
 | `securite/` | Mots de passe en scrypt, sessions par cookie, garde-fous par IP |
@@ -119,9 +121,9 @@ Chaque ligne porte `lien_app`, le lien d'onboarding personnel : c'est lui qu'on 
 
 **Le site statique reste à la racine du dépôt.** Gradle l'embarque dans le jar par liste blanche (`build.gradle.kts`, `val site`) : seuls ces fichiers sont servis. Une nouvelle page ou un nouveau dossier doit y être ajouté. Après une modification du HTML, du CSS ou du JS, relancer `./gradlew bootRun`.
 
-**Sécurité.** Mots de passe en **scrypt** (sel par compte), session en cookie **HttpOnly / SameSite=Lax** (Secure derrière HTTPS), 10 essais de connexion ou de lecture par minute et par IP, 20 préinscriptions ou inscriptions par minute et par IP, corps d'API limité à 64 Ko. Le CORS n'est ouvert que sur `/api/onboarding` et `/api/dossier`.
+**Sécurité.** Mots de passe en **scrypt** (sel par compte), session en cookie **HttpOnly / SameSite=Lax** (Secure derrière HTTPS), 10 essais de connexion ou de lecture par minute et par IP, 20 préinscriptions ou inscriptions par minute et par IP, corps d'API limité à 64 Ko. Le CORS n'est ouvert que sur les routes que l'app utilise : `/api/onboarding`, `/api/dossier`, `/api/invitation`, `/api/preinscription`, `/api/app/**`, `/api/sante`.
 
-**Tests.** `./gradlew test` démarre le vrai serveur sur un vrai PostgreSQL (base `roi_test`, vidée à chaque lancement) et déroule 30 cas : statique, reprise de l'ancien JSON, préinscription, doublon, onboarding de l'app, CORS, passage de la préinscription au dossier, export, compte, session, garde-fous.
+**Tests.** `./gradlew test` démarre le vrai serveur sur un vrai PostgreSQL (base `roi_test`, vidée à chaque lancement) et déroule 35 cas : statique, reprise de l'ancien JSON, préinscription, doublon, onboarding de l'app, CORS, passage de la préinscription au dossier, export, compte, session, invitations, profil écrit depuis l'app, garde-fous.
 
 ## Le compte : compléter son dossier, se connecter, le suivre
 
@@ -146,7 +148,7 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 
 ## Le pont vers l'app
 
-À côté du site vit **l'app R.O.I** — une application React séparée, sur sa propre origine, où le réseau continue toute l'année : l'annuaire de celles et ceux qui courent, les rendez-vous acceptés des deux côtés, la messagerie sans échange de coordonnées, les sorties entre deux éditions. Le site ne la contient pas ; il lui tend un pont dans les deux sens. **L'app lit ; elle n'écrit qu'une chose, « onboarding terminé »** : tout ce qui change un dossier (formule, profil, mot de passe) passe par `/espace/` et la session du site.
+À côté du site vit **l'app R.O.I** — une application React séparée, sur sa propre origine, où le réseau continue toute l'année : l'annuaire de celles et ceux qui courent, les rendez-vous acceptés des deux côtés, la messagerie sans échange de coordonnées, les sorties entre deux éditions. Le site ne la contient pas ; il lui tend un pont dans les deux sens. **L'app lit et écrit la même base, sous le jeton du membre** : la fin de son introduction, son profil, la préinscription d'un invité. Ce qui engage le dossier (formule, distance, justificatif, mot de passe) passe toujours par `/espace/` et la session du site.
 
 **Adresse de l'app** : par défaut `https://roi-mvp.up.railway.app` (l'app déployée sur Railway), partout — `assets/roi.js`, `assets/compte.js`, et en dur dans les `href` de `index.html` pour le cas sans JS. Pour la changer sans toucher au code (domaine définitif, environnement de recette) : poser `data-app="https://…"` sur le `<body>` de la page — le JS le lit et retombe sur la valeur par défaut sinon.
 
@@ -156,7 +158,15 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
   - `400` sans jeton, `404` si le jeton est inconnu, `429` au-delà de 10 lectures par minute et par IP.
   - **`POST /api/onboarding` `{ jeton }`** : à appeler quand l'onboarding est terminé dans l'app. Note la date une seule fois (`app_le`), ne change rien d'autre, rend le même objet. C'est ce qui permet de savoir, dans l'export, qui est entré dans l'app.
   - Jamais le SIREN, la voie de justificatif ni le hachage. L'e-mail est rendu, parce que le jeton est personnel : qui le présente est la personne elle-même.
-  - Côté app, le branchement tient en quelques lignes : lire `jeton` dans l'adresse à côté de `dossier` et `email` (`src/lib/dossier.js`), appeler `GET /api/onboarding`, pré-remplir le profil (`prenom nom` → nom, `fonction` → rôle, `entreprise`, `objectif` → ce que tu cherches), puis `POST /api/onboarding` à la fin de l'écran d'introduction. **Ce branchement reste à faire dans le dépôt de l'app.**
+  - Côté app, tout passe par `src/lib/membre.js` (dépôt `roi`) : le jeton lu dans l'adresse, le profil repris, `POST /api/onboarding` à la fin de l'introduction.
+- **L'app partage la base du site.** Elle n'a pas la sienne : le jeton du membre signe ce qu'elle lit et écrit ici (120 appels par minute et par IP).
+  - **`GET /api/invitation?code=…`** → `{ invitation: { code, parrain: { prenom, nom, fonction, entreprise } } }` : qui invite, avant le formulaire. `404` si le code n'existe pas.
+  - **`POST /api/preinscription`** accepte `invitation` (le code d'un membre), depuis le site (`/?invitation=CODE`) comme depuis l'app. Le dossier créé garde son parrain (`parrain_id`), sa voie passe à `cooptation`, sa source à `invitation`. Un code inconnu répond `422` et ne crée rien.
+  - **`POST /api/app/connexion`** `{ email, mdp }` → `{ onboarding, jeton }` : entrer dans l'app avec le compte du site. Aucun cookie n'est posé.
+  - **`GET /api/app/invitations?jeton=…`** → `{ code, invites: [{ prenom, nom, fonction, entreprise, etat, le }] }` : celles et ceux que le membre a invités. Jamais leur e-mail.
+  - **`PATCH /api/app/profil`** `{ jeton, prenom?, nom?, fonction?, entreprise?, profil?, objectif?, bio? }` → `{ onboarding }` : le profil modifié dans l'app s'écrit dans la même ligne. Un champ vidé garde sa valeur, une valeur hors liste est ignorée.
+  - `onboarding` porte en plus `invitation` (le code du membre), `parrain` (qui l'a invité, ou `null`) et `bio`.
+  - Le lien d'invitation est `{app}/?invitation=CODE` : l'app affiche qui invite, prend prénom, nom, e-mail, métier, entreprise, objectif et distance, et entre.
 - **Depuis l'app vers le site : `GET /api/dossier?reference=E01-000123&email=x@y.z`** (répond aussi en `HEAD`). Les deux paramètres sont **obligatoires** ; la référence est comparée sans tenir compte de la casse ni des espaces, l'e-mail en minuscules.
   - `200` → `{ dossier: { reference, prenom, nom, fonction, entreprise, profil, objectif, distance, sas, formule, vague, etat, edition: '01' } }`.
   - `400` → `{ erreur: 'Référence et e-mail requis.' }` s'il manque l'un des deux.
@@ -289,6 +299,6 @@ Il faut un JDK 21 et un PostgreSQL avec un rôle `roi` (mot de passe `roi`) et d
 docker compose up -d          # PostgreSQL : bases roi et roi_test
 cd backend
 ./gradlew bootRun             # → http://localhost:3000 (site + API)
-./gradlew test                # 30 cas contre le vrai serveur et la base roi_test
+./gradlew test                # 35 cas contre le vrai serveur et la base roi_test
 ./gradlew bootJar             # → build/libs/roi-site.jar
 ```
