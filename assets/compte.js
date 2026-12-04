@@ -12,7 +12,7 @@
   var CLE_SESSION_LOCALE = 'roi.local.session';
   var CLE_NAV = 'roi.connecte'; // lu par roi.js pour basculer « Connexion » → « Mon espace »
   // L'app R.O.I vit sur une autre origine : data-app sur <body> pour la changer (voir README).
-  var APP = (document.body.getAttribute('data-app') || 'https://www.runoninvestment.com/app').replace(/\/+$/, '');
+  var APP = (document.body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
 
   /* Les listes partagées avec le backend (Referentiel.kt) : à garder alignées. */
   var OBJECTIFS = { recruter: 'Recruter', financer: 'Lever des fonds', vendre: 'Trouver des clients', associer: 'S\'associer', pairs: 'Échanger entre pairs' };

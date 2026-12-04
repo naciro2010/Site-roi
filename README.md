@@ -103,7 +103,7 @@ curl -H "Authorization: Bearer $ROI_ADMIN_TOKEN" "https://www.runoninvestment.co
 curl -H "Authorization: Bearer $ROI_ADMIN_TOKEN" "https://www.runoninvestment.com/api/admin/dossiers?etat=preinscrit"        # les préinscriptions seules
 ```
 
-Chaque ligne porte `lien_app`, le lien d'onboarding personnel : c'est lui qu'on envoie par e-mail pour faire entrer les préinscrits dans l'app (`ROI_APP_URL` change l'adresse de l'app, par défaut `https://www.runoninvestment.com/app`). Le hachage du mot de passe ne sort jamais.
+Chaque ligne porte `lien_app`, le lien d'onboarding personnel : c'est lui qu'on envoie par e-mail pour faire entrer les préinscrits dans l'app (`ROI_APP_URL` change l'adresse de l'app, par défaut `https://roi-mvp.up.railway.app`). Le hachage du mot de passe ne sort jamais.
 
 > ⚠️ **À arbitrer.** Le site promet que la préinscription « bloque le tarif de la vague en cours » : c'est la règle déjà annoncée pour la création du compte, avancée d'une étape. Si ce n'est pas l'engagement voulu, changer la phrase dans `index.html` (hero, tarifs, finale) et `CompteController.inscrit`.
 
@@ -158,7 +158,7 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 
 À côté du site vit **l'app R.O.I** — une application React séparée, sur sa propre origine, où le réseau continue toute l'année : l'annuaire de celles et ceux qui courent, les rendez-vous acceptés des deux côtés, la messagerie sans échange de coordonnées, les sorties entre deux éditions. Le site ne la contient pas ; il lui tend un pont dans les deux sens. **L'app lit et écrit la même base, sous le jeton du membre** : la fin de son introduction, son profil, la préinscription d'un invité. Ce qui engage le dossier (formule, distance, justificatif, mot de passe) passe toujours par `/espace/` et la session du site.
 
-**Adresse de l'app** : par défaut `https://www.runoninvestment.com/app` (l'app déployée sur Railway), partout — `assets/roi.js`, `assets/compte.js`, et en dur dans les `href` de `index.html` pour le cas sans JS. Pour la changer sans toucher au code (domaine définitif, environnement de recette) : poser `data-app="https://…"` sur le `<body>` de la page — le JS le lit et retombe sur la valeur par défaut sinon.
+**Adresse de l'app** : par défaut `https://roi-mvp.up.railway.app` (l'app déployée sur Railway), partout — `assets/roi.js`, `assets/compte.js`, et en dur dans les `href` de `index.html` pour le cas sans JS. Pour la changer sans toucher au code (domaine définitif, environnement de recette) : poser `data-app="https://…"` sur le `<body>` de la page — le JS le lit et retombe sur la valeur par défaut sinon.
 
 - **Depuis le site vers l'app.** Sur l'accueil, la section `05 / L'APP` et le lien « L'app » du footer (classe `lien-app`, cible réglée par `roi.js`, `target="_blank"`). Depuis l'espace, la section `T+ / L'APP — TOUTE L'ANNÉE` porte le bouton « Ouvrir mon dossard dans l'app » : `compte.js` y pose le **lien profond** `{app}/?dossier={reference}&email={email}` (les deux valeurs encodées) — c'est avec ce couple que l'app retrouve le dossard. Le formulaire d'inscription l'annonce d'une ligne sous le consentement.
 - **L'onboarding de l'app : `GET /api/onboarding?jeton=…`** (répond aussi en `HEAD`). C'est la lecture faite pour reprendre la préinscription dans l'app sans rien redemander. Le jeton arrive par le lien profond (`&jeton=…`, depuis la confirmation de préinscription ou depuis le `lien_app` de l'export).
@@ -316,7 +316,7 @@ Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les donn
 | `PGHOST` · `PGPORT` · `PGDATABASE` · `PGUSER` · `PGPASSWORD` | La base, variable par variable | `localhost` · `5432` · `roi` · `roi` · `roi` |
 | `PORT` | Le port d'écoute | `3000` |
 | `ROI_ADMIN_TOKEN` | Ouvre l'export d'administration | vide : fermé |
-| `ROI_APP_URL` | L'adresse publique de l'app, pour les `lien_app` de l'export | `https://www.runoninvestment.com/app` |
+| `ROI_APP_URL` | L'adresse publique de l'app, pour les `lien_app` de l'export | `https://roi-mvp.up.railway.app` |
 | `ROI_APP_ORIGINE` | Le service qui sert l'app web (dépôt `roi`) : le site le relaie sous `/app`. Sur Railway : son adresse privée, ex. `http://roi.railway.internal:8080`, ou son adresse publique `https://….up.railway.app`. Vide : `/app` répond 503 | vide |
 | `ROI_REPRISE_JSON` | Chemin d'un ancien `comptes.json` à reprendre | vide |
 

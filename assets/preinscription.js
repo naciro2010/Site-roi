@@ -17,7 +17,7 @@
   var d = document, body = d.body;
   var CLE = 'roi.pre', CLE_LOCAL = 'roi.local.pre';
   var racine = body.getAttribute('data-racine') || './';
-  var APP = (body.getAttribute('data-app') || 'https://www.runoninvestment.com/app').replace(/\/+$/, '');
+  var APP = (body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
   var DISTANCES = { '5': '5 km', '10': '10 km', '21': 'Semi-marathon, 21,1 km' };
 
   function $(s, r) { return (r || d).querySelector(s); }

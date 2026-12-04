@@ -613,7 +613,7 @@ class ParcoursTest {
     }
 
     companion object {
-        private const val APP = "https://www.runoninvestment.com/app"
+        private const val APP = "https://roi-mvp.up.railway.app"
         private const val EMAIL_PRE = "pre@runoninvestment.com"
         private const val EMAIL = "lea@runoninvestment.com"
         private val ADMIN = mapOf("Authorization" to "Bearer jeton-admin-de-test")

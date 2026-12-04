@@ -29,7 +29,7 @@ server:
 
 roi:
   admin-token: ${ROI_ADMIN_TOKEN:}                               # vide : l'export d'administration reste fermé
-  app-url: ${ROI_APP_URL:https://www.runoninvestment.com/app}    # l'adresse publique de l'app, pour les liens d'onboarding
+  app-url: ${ROI_APP_URL:https://roi-mvp.up.railway.app}    # l'adresse publique de l'app, pour les liens d'onboarding
   app-origine: ${ROI_APP_ORIGINE:}                               # le service qui sert l'app web, relayé sous /app
   reprise-json: ${ROI_REPRISE_JSON:}                             # chemin d'un ancien comptes.json à reprendre au démarrage
 

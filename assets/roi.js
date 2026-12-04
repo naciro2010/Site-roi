@@ -12,7 +12,7 @@
   var racine = body.getAttribute('data-racine') || './';
   var page = body.getAttribute('data-page') || 'accueil';
   // L'app R.O.I. vit sur une autre origine : data-app sur <body> pour la changer (voir README).
-  var APP = (body.getAttribute('data-app') || 'https://www.runoninvestment.com/app').replace(/\/+$/, '');
+  var APP = (body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
   var reduit = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function $(s, r) { return (r || d).querySelector(s); }
