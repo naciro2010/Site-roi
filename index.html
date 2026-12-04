@@ -45,7 +45,7 @@
   }]
 }
 </script>
-<link rel="stylesheet" href="./assets/roi.css">
+<link rel="stylesheet" href="./assets/roi.css?v=5">
 
 <script type="application/ld+json">
 {
@@ -209,16 +209,23 @@
 <div id="pre-ok" hidden tabindex="-1" style="outline:0">
 <p class="cap" style="margin:0;color:var(--terre)">✓ Préinscription enregistrée</p>
 <h2 class="t-h3 pre-titre" style="margin:.75rem 0 0;overflow-wrap:anywhere">Votre place est réservée<span data-t="pre.prenom"></span>.</h2>
-<dl style="margin:18px 0 0;border-top:2px solid var(--encre)">
+<ol class="pre-etapes pre-statut liste-nue" aria-label="L'avancement de votre admission">
+<li><b>01</b>Préinscription</li>
+<li><b>02</b>Dossier</li>
+<li><b>03</b>Validation</li>
+<li><b>04</b>Règlement</li>
+</ol>
+<p class="c-15" role="status" style="margin:1rem 0 0"><b data-t="pre.statut">Préinscription enregistrée.</b> <span data-t="pre.suite">Prochaine étape&nbsp;: constituer votre dossier.</span></p>
+<dl style="margin:1rem 0 0;border-top:2px solid var(--encre)">
 <div class="fiche-ligne"><dt class="fiche-dt">Référence</dt><dd class="fiche-dd" data-t="pre.reference"></dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Distance</dt><dd class="fiche-dd" data-t="pre.distance"></dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Tarif garanti</dt><dd class="fiche-dd" data-t="pre.vague"></dd></div>
 </dl>
-<p class="c-15" style="margin:16px 0 0"><b>Aucun règlement n'est attendu aujourd'hui.</b> Conservez votre référence&nbsp;: associée à votre adresse e-mail, elle vous permet de retrouver votre dossier. Le règlement vous sera proposé une fois votre profil validé.</p>
-<div style="margin-top:18px;display:grid;gap:10px">
+<div style="margin-top:1.25rem;display:grid;gap:.625rem">
 <a id="pre-dossier" href="./inscription/" class="btn btn-terre" style="justify-content:space-between"><span>Constituer mon dossier</span><span aria-hidden="true">→</span></a>
 <a id="pre-app" href="https://roi-mvp.up.railway.app/" target="_blank" rel="noopener" class="btn btn-contour" style="justify-content:space-between"><span>Ouvrir l'application</span><span aria-hidden="true">→</span></a>
 </div>
+<p class="champ-aide" style="margin:.75rem 0 0">Le lien vers l'application vous identifie&nbsp;: aucun mot de passe n'est requis. <button type="button" data-action="preCopier" class="lien-bouton">Copier mon lien d'accès</button><span data-t="pre.copie" role="status" style="margin-left:.5rem;font-weight:600;color:var(--terre)"></span></p>
 <p style="margin:14px 0 0;font-size:.9375rem"><button type="button" data-action="preOublier" class="lien-bouton">Ce n'est pas moi</button></p>
 </div>
 </div>
@@ -587,7 +594,7 @@
 
 <a class="cta-fixe" href="#preinscription"><span>Se préinscrire</span><span aria-hidden="true">→</span></a>
 
-<script src="./assets/roi.js"></script>
-<script src="./assets/preinscription.js"></script>
+<script src="./assets/roi.js?v=5"></script>
+<script src="./assets/preinscription.js?v=5"></script>
 </body>
 </html>

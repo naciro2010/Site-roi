@@ -48,8 +48,9 @@ class Manifeste {
    Ce filtre ajoute ce que Spring ne fait pas seul :
    - /pour-qui  → 301 /pour-qui/ (les liens relatifs des pages en dépendent) ;
    - /pour-qui/ → pour-qui/index.html ;
-   - le cache : jamais pour l'API, à revalider pour le HTML, un an pour les
-     fontes et les affiches, une heure pour le reste ;
+   - le cache : jamais pour l'API, à revalider pour le HTML, les feuilles de
+     style et les scripts, un an pour les fontes et les affiches, une heure
+     pour le reste ;
    - un corps d'API limité à 64 Ko. */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
@@ -92,7 +93,9 @@ class SiteFiltre(private val app: AppRelais) : OncePerRequestFilter() {
                 reponse.setHeader(
                     HttpHeaders.CACHE_CONTROL,
                     when (dernier.substringAfterLast('.').lowercase()) {
-                        "html" -> "no-cache"
+                        // Feuilles et scripts changent avec les pages : toujours revalidés,
+                        // sinon une page neuve tourne une heure avec un script périmé.
+                        "html", "css", "js" -> "no-cache"
                         "woff2", "jpg" -> "public, max-age=31536000, immutable"
                         else -> "public, max-age=3600"
                     },

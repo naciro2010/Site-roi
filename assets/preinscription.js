@@ -19,6 +19,14 @@
   var racine = body.getAttribute('data-racine') || './';
   var APP = (body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
   var DISTANCES = { '5': '5 km', '10': '10 km' };
+  // L'état du dossier → l'étape en cours (1 à 5), ce qui est acquis, ce qui suit.
+  var STATUTS = {
+    preinscrit: [2, 'Préinscription enregistrée.', 'Prochaine étape : constituer votre dossier.'],
+    demande: [2, 'Dossier reçu.', 'Prochaine étape : transmettre votre justificatif depuis votre espace.'],
+    justificatif: [3, 'Justificatif reçu.', 'Votre dossier est en cours de validation ; la réponse vous parvient sous 48 heures ouvrées.'],
+    valide: [4, 'Dossier validé.', 'Le lien de règlement vous est adressé par e-mail.'],
+    paye: [5, 'Dossard confirmé.', 'Rendez-vous sur la ligne de départ.']
+  };
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || d).querySelectorAll(s)); }
@@ -42,6 +50,13 @@
     pose('pre.reference', pre.reference);
     pose('pre.distance', DISTANCES[pre.distance] || '');
     pose('pre.vague', pre.vague ? pre.vague.prix + ' € · vague ' + pre.vague.nom : '');
+    // Où en est l'admission : l'étape en cours, et ce qui est attendu ensuite.
+    var s = STATUTS[pre.etat] || STATUTS.preinscrit;
+    $$('.pre-statut li', fait).forEach(function (li, i) {
+      li.classList.toggle('fait', i < s[0] - 1);
+      if (i === s[0] - 1) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
+    });
+    pose('pre.statut', s[1]); pose('pre.suite', s[2]); pose('pre.copie', '');
     // L'app relit le dossard avec la référence et l'e-mail (GET /api/dossier) ;
     // le jeton lui ouvre le profil complet pour son onboarding (GET /api/onboarding).
     var app = $('#pre-app');
@@ -54,7 +69,7 @@
       dossier.href = racine + (pre.compte ? 'espace/' : 'inscription/' + (pre.jeton ? '?pre=' + encodeURIComponent(pre.jeton) : ''));
       dossier.firstElementChild.textContent = pre.compte ? 'Accéder à mon espace' : 'Constituer mon dossier';
     }
-    if (focus) { fait.focus(); }
+    if (focus) { fait.focus({ preventScroll: true }); bloc.scrollIntoView({ block: 'nearest' }); }
   }
 
   /* ---- Le serveur, ou le navigateur s'il n'y en a pas ---- */
@@ -141,7 +156,7 @@
     var rep = function (status, corps) { corps._status = status; return Promise.resolve(corps); };
     var vague = window.roiVague ? window.roiVague() : { code: 'regulier', nom: 'Régulier', prix: 400 };
     if (chemin === 'api/sante') { return rep(200, { ok: true, vague: vague }); }
-    if (chemin.indexOf('api/invitation') === 0) { return rep(404, { erreur: 'Aperçu sans serveur.' }); }
+    if (chemin.indexOf('api/invitation') === 0 || chemin.indexOf('api/onboarding') === 0) { return rep(404, { erreur: 'Aperçu sans serveur.' }); }
     var email = String(c.email || '').trim().toLowerCase(), erreurs = verifie(c);
     if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Certains champs appellent une correction.', champs: erreurs }); }
     var l = lit(CLE_LOCAL) || [];
@@ -170,7 +185,16 @@
       if (champ && champ.setAttribute) { champ.setAttribute('aria-invalid', 'true'); premier = premier || champ; }
     });
     // Un code d'invitation refusé n'a pas de champ à lui : il se lit en tête du formulaire.
-    $('.form-msg', form).textContent = (rep.champs && rep.champs.invitation) || rep.erreur || '';
+    var msg = $('.form-msg', form);
+    msg.textContent = (rep.champs && rep.champs.invitation) || rep.erreur || '';
+    // Adresse déjà connue : la suite est proposée, plutôt qu'une impasse.
+    if (rep._status === 409) {
+      var suite = d.createElement('a');
+      suite.href = racine + (rep.compte ? 'connexion/' : 'inscription/');
+      suite.textContent = rep.compte ? 'Accéder à mon espace' : 'Constituer mon dossier';
+      suite.style.cssText = 'margin-left:.5rem;color:var(--terre);text-decoration:underline';
+      msg.appendChild(suite);
+    }
     // Le lecteur d'écran annonce l'erreur du champ qui reçoit le focus (aria-describedby).
     if (premier && groupeDe(premier) && groupeDe(premier) !== pas) { va(groupeDe(premier)); }
     if (premier && premier.focus) { premier.focus(); }
@@ -211,6 +235,16 @@
     });
   });
 
+  /* Le lien d'accès à l'application, à garder : il identifie la personne sans mot de passe. */
+  $$('[data-action="preCopier"]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var lien = ($('#pre-app') || {}).href || '';
+      var dit = function (m) { pose('pre.copie', m); };
+      if (navigator.clipboard && lien) { navigator.clipboard.writeText(lien).then(function () { dit('Lien copié.'); }, function () { dit(lien); }); }
+      else { dit(lien); }
+    });
+  });
+
   /* « Ce n'est pas moi » : ce navigateur oublie la préinscription (elle reste enregistrée). */
   $$('[data-action="preOublier"]').forEach(function (b) {
     b.addEventListener('click', function () { ecrit(CLE, null); form.reset(); erreurs({}); va(1); affiche(null); form.elements.prenom.focus(); });
@@ -239,7 +273,16 @@
   }
 
   va(1);
-  affiche(lit(CLE));
+  var connu = lit(CLE);
+  affiche(connu);
+  if (connu && connu.jeton) {
+    appel('GET', 'api/onboarding?jeton=' + encodeURIComponent(connu.jeton)).then(function (rep) {
+      if (!rep.onboarding) { return; }
+      rep.onboarding.jeton = connu.jeton;
+      ecrit(CLE, rep.onboarding);
+      affiche(rep.onboarding);
+    }).catch(function () { /* le dernier statut connu reste affiché */ });
+  }
   // Venu par le lien d'un membre (?invitation=CODE) : on dit qui invite, et le code part avec le formulaire.
   if (invitation) {
     appel('GET', 'api/invitation?code=' + encodeURIComponent(invitation)).then(function (rep) {
