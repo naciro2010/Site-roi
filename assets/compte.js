@@ -1,6 +1,6 @@
 /* ==========================================================================
    R.O.I. · RUN ON INVESTMENT · le compte
-   Inscription, connexion, espace personnel. Parle à /api/… (le backend, dossier backend/).
+   Inscription, connexion, espace. Parle à /api/… (le backend, dossier backend/).
    Si le site est servi sans serveur (aperçu statique), on bascule sur un
    mode local : les comptes vivent dans le navigateur, et on le dit.
    Messages au vouvoiement, identiques à ceux du backend.
@@ -70,7 +70,7 @@
         if (String(d.mdp || '').length < 8) { erreurs.mdp = 'Huit caractères au minimum.'; }
         if (!String(d.fonction || '').trim()) { erreurs.fonction = 'Veuillez indiquer votre fonction, telle qu\'elle figurera sur le dossard.'; }
         if (!String(d.entreprise || '').trim()) { erreurs.entreprise = 'Veuillez indiquer votre entreprise, ou votre nom si vous exercez en nom propre.'; }
-        if (!d.consent) { erreurs.consent = 'Veuillez accepter les conditions de participation.'; }
+        if (!d.consent) { erreurs.consent = 'Votre accord est nécessaire pour poursuivre.'; }
         if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Certains champs appellent une correction.', champs: erreurs }); }
         if (l.some(function (c) { return c.email === email; })) { return rep(409, { erreur: 'Un compte existe déjà avec cette adresse.', champs: { email: 'Adresse déjà utilisée. Veuillez vous connecter.' } }); }
         var now = new Date().toISOString();

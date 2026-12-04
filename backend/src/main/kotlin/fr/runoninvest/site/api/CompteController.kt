@@ -35,7 +35,7 @@ class CompteController(
         val s = corps ?: Saisie()
         val p = Profil(s)
         val mdp = s.mdp ?: ""
-        val erreurs = p.erreurs(s, "Veuillez accepter les conditions de participation.")
+        val erreurs = p.erreurs(s, "Votre accord est nécessaire pour poursuivre.")
         if (mdp.length < 8) erreurs["mdp"] = MDP_COURT
         if (erreurs.isNotEmpty()) throw champsARevoir(erreurs)
 

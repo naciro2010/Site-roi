@@ -52,7 +52,7 @@
     var dossier = $('#pre-dossier');
     if (dossier) {
       dossier.href = racine + (pre.compte ? 'espace/' : 'inscription/' + (pre.jeton ? '?pre=' + encodeURIComponent(pre.jeton) : ''));
-      dossier.firstElementChild.textContent = pre.compte ? 'Accéder à mon espace' : 'Compléter mon dossier';
+      dossier.firstElementChild.textContent = pre.compte ? 'Accéder à mon espace' : 'Constituer mon dossier';
     }
     if (focus) { fait.focus(); }
   }
