@@ -281,7 +281,7 @@ class ParcoursTest {
         val c = r.corps["compte"]
         assertEquals("E01-001008", c["reference"].asString())
         assertEquals("demande", c["etat"].asString())
-        assertEquals("C2", c["sas"].asString())
+        assertTrue(c["sas"].isNull, "départ commun : plus de sas")
         assertEquals(avant.vague.code, c["vague"]["code"].asString())
         val apres = dossiers.parEmail(EMAIL_PRE)!!
         assertEquals(avant.id, apres.id)
@@ -354,7 +354,7 @@ class ParcoursTest {
         val c = r.corps["compte"]
         assertEquals(EMAIL, c["email"].asString())
         assertEquals("financer", c["objectif"].asString())
-        assertEquals("D2", c["sas"].asString())
+        assertTrue(c["sas"].isNull, "départ commun : plus de sas")
         assertEquals("premium", c["formule"].asString())
         assertEquals("E01-001009", c["reference"].asString())
         assertEquals("demande", c["etat"].asString())
@@ -390,7 +390,7 @@ class ParcoursTest {
         assertEquals("E01-001009", d["reference"].asString())
         assertEquals("Léa", d["prenom"].asString())
         assertEquals("Nordwind", d["entreprise"].asString())
-        assertEquals("D2", d["sas"].asString())
+        assertTrue(d["sas"].isNull)
         assertEquals("premium", d["formule"].asString())
         assertEquals("01", d["edition"].asString())
         assertTrue(d["vague"].has("code"))
@@ -434,20 +434,19 @@ class ParcoursTest {
         assertEquals("cercle", c["formule"].asString())
         assertEquals("10", c["distance"].asString())
         assertEquals("CEO", c["fonction"].asString())
-        assertEquals("D2", c["sas"].asString(), "une distance refusée ne touche pas au sas")
     }
 
     @Test @Order(82)
-    fun `PATCH moi - le sas suit la distance, un objectif hors liste est ignoré`() {
+    fun `PATCH moi - le semi-marathon et les sas sont retirés, un objectif hors liste est ignoré`() {
         var c = appel("PATCH", "/api/moi", mapOf("distance" to "21", "objectif" to "spéculer"), cookie).corps["compte"]
-        assertEquals("21", c["distance"].asString())
-        assertEquals("S1", c["sas"].asString(), "nouvelle distance sans sas → premier sas, le départ le plus tôt")
+        assertEquals("10", c["distance"].asString(), "le 21 km n'existe plus : la distance ne change pas")
         assertEquals("financer", c["objectif"].asString())
-        c = appel("PATCH", "/api/moi", mapOf("sas" to "C2"), cookie).corps["compte"]
-        assertEquals("S1", c["sas"].asString(), "un sas d'une autre distance est refusé")
-        c = appel("PATCH", "/api/moi", mapOf("distance" to "10", "sas" to "D3", "objectif" to "recruter"), cookie).corps["compte"]
-        assertEquals("D3", c["sas"].asString())
+        c = appel("PATCH", "/api/moi", mapOf("distance" to "5", "sas" to "C2", "objectif" to "recruter"), cookie).corps["compte"]
+        assertEquals("5", c["distance"].asString())
+        assertTrue(c["sas"].isNull, "départ commun : un sas envoyé est ignoré")
         assertEquals("recruter", c["objectif"].asString())
+        c = appel("PATCH", "/api/moi", mapOf("distance" to "10"), cookie).corps["compte"]
+        assertEquals("10", c["distance"].asString())
         assertEquals(422, appel("PATCH", "/api/moi", mapOf("mdp" to "court"), cookie).statut)
         assertEquals(401, appel("PATCH", "/api/moi", mapOf("formule" to "dossard")).statut)
     }

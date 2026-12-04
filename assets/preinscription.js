@@ -1,5 +1,5 @@
 /* ==========================================================================
-   R.O.I. · RUN ON INVEST · la préinscription
+   R.O.I. · RUN ON INVESTMENT · la préinscription
    Le formulaire du haut de l'accueil. Il parle à POST /api/preinscription
    (le backend, dossier backend/), garde la réponse dans ce navigateur pour ne pas redemander
    deux fois la même chose, et tend le lien vers l'app.
@@ -18,7 +18,7 @@
   var CLE = 'roi.pre', CLE_LOCAL = 'roi.local.pre';
   var racine = body.getAttribute('data-racine') || './';
   var APP = (body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
-  var DISTANCES = { '5': '5 km', '10': '10 km', '21': 'Semi-marathon, 21,1 km' };
+  var DISTANCES = { '5': '5 km', '10': '10 km' };
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || d).querySelectorAll(s)); }
@@ -52,7 +52,7 @@
     var dossier = $('#pre-dossier');
     if (dossier) {
       dossier.href = racine + (pre.compte ? 'espace/' : 'inscription/' + (pre.jeton ? '?pre=' + encodeURIComponent(pre.jeton) : ''));
-      dossier.firstElementChild.textContent = pre.compte ? 'Mon espace' : 'Finaliser mon dossier';
+      dossier.firstElementChild.textContent = pre.compte ? 'Accéder à mon espace' : 'Compléter mon dossier';
     }
     if (focus) { fait.focus(); }
   }
@@ -71,7 +71,7 @@
     form.insertBefore(p, $('.form-msg', form));
   }
   function noteLocal() {
-    if (modeLocal) { note('note-local', 'Aperçu hors ligne.', 'Cette préinscription n\'est enregistrée que dans ce navigateur.'); }
+    if (modeLocal) { note('note-local', 'Aperçu hors ligne.', 'Cette préinscription n\'est conservée que dans ce navigateur.'); }
   }
   function appel(methode, chemin, corps) {
     return fetch(racine + chemin, {
@@ -94,15 +94,15 @@
     if (chemin === 'api/sante') { return rep(200, { ok: true, vague: vague }); }
     if (chemin.indexOf('api/invitation') === 0) { return rep(404, { erreur: 'Aperçu sans serveur.' }); }
     var email = String(c.email || '').trim().toLowerCase(), erreurs = {};
-    if (!String(c.prenom || '').trim()) { erreurs.prenom = 'Ton prénom.'; }
-    if (!String(c.nom || '').trim()) { erreurs.nom = 'Ton nom.'; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erreurs.email = 'Une adresse e-mail valide.'; }
-    if (!String(c.fonction || '').trim()) { erreurs.fonction = 'Ton métier, tel qu\'il figurera sur le dossard.'; }
-    if (!String(c.entreprise || '').trim()) { erreurs.entreprise = 'Ton entreprise, ou ton nom si tu exerces en propre.'; }
-    if (!c.consent) { erreurs.consent = 'Il faut accepter pour continuer.'; }
-    if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Quelques champs à revoir.', champs: erreurs }); }
+    if (!String(c.prenom || '').trim()) { erreurs.prenom = 'Veuillez indiquer votre prénom.'; }
+    if (!String(c.nom || '').trim()) { erreurs.nom = 'Veuillez indiquer votre nom.'; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erreurs.email = 'Veuillez saisir une adresse e-mail valide.'; }
+    if (!String(c.fonction || '').trim()) { erreurs.fonction = 'Veuillez indiquer votre fonction, telle qu\'elle figurera sur le dossard.'; }
+    if (!String(c.entreprise || '').trim()) { erreurs.entreprise = 'Veuillez indiquer votre entreprise, ou votre nom si vous exercez en nom propre.'; }
+    if (!c.consent) { erreurs.consent = 'Votre accord est nécessaire pour poursuivre.'; }
+    if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Certains champs appellent une correction.', champs: erreurs }); }
     var l = lit(CLE_LOCAL) || [];
-    if (l.indexOf(email) >= 0) { return rep(409, { erreur: 'Cette adresse est déjà préinscrite.', champs: { email: 'Adresse déjà préinscrite : ton tarif est bloqué.' } }); }
+    if (l.indexOf(email) >= 0) { return rep(409, { erreur: 'Cette adresse est déjà préinscrite.', champs: { email: 'Adresse déjà préinscrite : votre tarif est garanti.' } }); }
     l.push(email); ecrit(CLE_LOCAL, l);
     return rep(201, {
       jeton: '',
@@ -162,7 +162,7 @@
       affiche(pre, true);
     }).catch(function () {
       bouton.disabled = false; bouton.setAttribute('aria-busy', 'false');
-      erreurs({ erreur: 'Le service ne répond pas. Réessaie dans un instant, ou écris-nous à contact@runoninvestment.com.' });
+      erreurs({ erreur: 'Le service est momentanément indisponible. Veuillez réessayer dans un instant, ou nous écrire à contact@runoninvestment.com.' });
     });
   });
 
@@ -199,10 +199,10 @@
     appel('GET', 'api/invitation?code=' + encodeURIComponent(invitation)).then(function (rep) {
       if (!rep.invitation) { return; }
       note('note-invite', 'Sur invitation.', rep.invitation.parrain.prenom + ' ' + rep.invitation.parrain.nom +
-        ' te parraine : tu n\'auras pas d\'autre justificatif à fournir.');
+        ' vous parraine : aucun autre justificatif ne vous sera demandé.');
     }).catch(function () { /* le code sera vérifié à l'envoi */ });
   }
-  // Le tarif gardé est celui de la vague du jour, tel que le serveur le calcule.
+  // Le tarif garanti est celui de la vague du jour, tel que le serveur le calcule.
   appel('GET', 'api/sante').then(function (rep) {
     noteLocal();
     if (rep.vague) { pose('pre.tarif', rep.vague.prix + ' €'); }

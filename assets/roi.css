@@ -1,5 +1,5 @@
 /* ==========================================================================
-   R.O.I. · RUN ON INVEST · feuille de style
+   R.O.I. · RUN ON INVESTMENT · feuille de style
    Charte graphique V3 (19/11/2026) : craie, encre, terracotta. Une seule
    famille, Archivo : 900 étendu pour les titres, 600 en capitales espacées
    pour les mentions, 400 pour le texte.
@@ -116,8 +116,15 @@ span.logo,div.logo{color:inherit}
 .carte-lien:hover{background:var(--encre);color:var(--craie)}
 .carte-lien-craie{border:2px solid var(--craie);color:var(--craie);text-decoration:none}
 .carte-lien-craie:hover{background:var(--craie);color:var(--encre)}
-.champ{width:100%;box-sizing:border-box;min-height:3.25rem;border-radius:0;background:var(--craie);color:var(--encre);font:400 max(1rem,1em)/1.3 Archivo,sans-serif;padding:0 1rem;border:2px solid var(--encre)}
+.champ{width:100%;box-sizing:border-box;min-height:3.25rem;border-radius:0;background:var(--craie);color:var(--encre);font:400 max(1rem,1em)/1.3 Archivo,sans-serif;padding:0 1rem;border:2px solid var(--encre);transition:border-color .15s ease-out,box-shadow .15s ease-out}
+.champ:hover{box-shadow:inset 0 -2px 0 var(--terre)}
 .champ:focus{outline:3px solid var(--terre);outline-offset:2px}
+.champ::placeholder{color:var(--encre);opacity:.58}
+/* Les listes déroulantes : le chevron de la charte à la place de celui du système. */
+select.champ{appearance:none;-webkit-appearance:none;padding-right:2.75rem;text-overflow:ellipsis;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23111111' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;background-size:.75rem auto}
+/* L'aide d'un champ : une ligne discrète sous la saisie, reliée par aria-describedby. */
+.champ-aide{display:block;margin:.5rem 0 0;font-size:.9375rem;line-height:1.45}
+@media (prefers-reduced-motion:reduce){.champ{transition:none}}
 .etq-champ{display:block;margin-bottom:.5rem;font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .coche{width:20px;height:20px;margin:0;accent-color:var(--terre)}
 .champ-err{display:block;margin-top:.375rem;font-size:.9375rem;font-weight:600;color:var(--terre)}
@@ -173,7 +180,8 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 .choix{background:transparent;color:var(--encre)}
 .choix:has(input:checked){background:var(--encre);color:var(--craie)}
 .choix:has(input:focus-visible){outline:3px solid var(--terre);outline-offset:2px}
-.consent{border:2px solid var(--encre)}
+.consent{border:2px solid var(--gris)}
+.consent:hover,.consent:has(input:checked){border-color:var(--encre)}
 .consent.err{border-color:var(--terre)}
 .champ[aria-invalid=true],.champ:user-invalid{border-color:var(--terre)}
 .champ-err:empty{display:none}
@@ -204,7 +212,21 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 .pre-champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem 1rem}
 @container (max-width:17rem){.pre-champs{grid-template-columns:minmax(0,1fr)}}
 .pre :focus-visible{outline-color:var(--terre)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--encre)}
+.pre-large{grid-column:1/-1}
+/* Les étapes de l'admission, en tête du formulaire : où l'on en est, et ce qui suit. */
+.pre-etapes{margin:1.5rem 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--encre)}
+.pre-etapes li{padding:.625rem .5rem 0 0;font:600 .6875rem/1.4 Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;overflow-wrap:anywhere}
+.pre-etapes b{display:block;font-weight:600;letter-spacing:.18em}
+.pre-etapes li[aria-current]{color:var(--terre);box-shadow:0 -4px 0 var(--terre)}
+@container (max-width:26rem){.pre-etapes{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.625rem}}
+/* Un groupe de champs : son intitulé posé sur un filet. */
+.pre-groupe{border:0;border-top:1px solid var(--gris);margin:1.75rem 0 0;padding:1.125rem 0 0;min-width:0}
+.pre-legende{padding:0 .875rem 0 0;font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.pre-legende b{margin-right:.625rem;font-weight:600;color:var(--terre)}
+/* Les garanties, sous le bouton. */
+.pre-gages{margin:1rem 0 0;display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;font:600 .6875rem/1.5 Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.pre-gages li::before{content:"✓";margin-right:.4rem;color:var(--terre)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--encre)}
 .seg label{position:relative;display:flex;align-items:center;justify-content:center;min-height:3.25rem;cursor:pointer;font:900 expanded .9375rem/1 Archivo,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
 .seg label+label{border-left:2px solid var(--encre)}
 .seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
