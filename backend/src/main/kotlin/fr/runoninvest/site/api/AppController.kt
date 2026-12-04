@@ -5,6 +5,9 @@ import fr.runoninvest.site.dossier.DossierRepository
 import fr.runoninvest.site.dossier.Referentiel
 import fr.runoninvest.site.securite.GardeFou
 import fr.runoninvest.site.securite.MotsDePasse
+import fr.runoninvest.site.securite.Sso
+import org.slf4j.LoggerFactory
+import org.springframework.http.HttpHeaders
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
@@ -22,8 +25,15 @@ import java.time.Clock
      GET /api/dossier?reference=…&email=…   l'état du dossard, sans coordonnées
      GET /api/invitation?code=…             qui invite
 
-   et ce que l'app écrit, toujours sous le jeton du membre : la fin de son
-   onboarding (POST /api/onboarding), son profil (PATCH /api/app/profil).
+   et ce que l'app écrit, toujours au nom du membre : la fin de son onboarding
+   (POST /api/onboarding), son profil (PATCH /api/app/profil).
+
+   Qui est le membre ? Avec la connexion unique (SSO_ISSUER), l'app présente un
+   jeton d'accès OAuth 2.1 émis par Keycloak (`Authorization: Bearer`) : il est
+   vérifié, et son adresse e-mail vérifiée désigne le dossier. Le jeton
+   d'onboarding ne donne alors plus accès à rien d'autre qu'à la lecture de sa
+   propre préinscription. Sans connexion unique, le jeton d'onboarding reste la
+   clé, comme avant.
    Le CORS de ces routes est réglé dans web/SiteConfig.kt. */
 @RestController
 class AppController(
@@ -31,6 +41,7 @@ class AppController(
     private val gardeFou: GardeFou,
     private val motsDePasse: MotsDePasse,
     private val horloge: Clock,
+    private val sso: Sso,
 ) {
     @GetMapping("/api/onboarding")
     fun onboarding(@RequestParam(required = false) jeton: String?, requete: HttpServletRequest): Map<String, Any> =
@@ -38,7 +49,7 @@ class AppController(
 
     @PostMapping("/api/onboarding")
     fun onboardingTermine(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
-        var d = parJeton(corps?.jeton, requete)
+        var d = membre(corps?.jeton, requete)
         // Seule la première fois compte : la date ne bouge plus ensuite.
         if (d.appLe == null) d = dossiers.maj(d.id, mapOf("app_le" to horloge.instant()))
         return mapOf("onboarding" to public(d))
@@ -49,9 +60,15 @@ class AppController(
        tout ce qu'elle lit et écrit ici. Il s'obtient par la préinscription (sur
        le site ou sur invitation), ou par l'e-mail et le mot de passe du compte. */
 
+    /** Le membre connecté : ce que l'app lit en entrant, puis à chaque ouverture. */
+    @GetMapping("/api/app/moi")
+    fun moi(requete: HttpServletRequest): Map<String, Any> = mapOf("onboarding" to public(membre(null, requete)))
+
     @PostMapping("/api/app/connexion")
     fun connexion(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
         limite(requete)
+        // Avec la connexion unique, il n'y a qu'une porte : Keycloak.
+        if (sso.actif) throw ErreurApi(HttpStatus.GONE, "La connexion passe désormais par ton accès R.O.I.")
         val d = dossiers.parEmail(texte(corps?.email, 160).lowercase())
         if (d == null || !motsDePasse.verifie(corps?.mdp ?: "", d.mdp)) throw ErreurApi(HttpStatus.UNAUTHORIZED, "Adresse ou mot de passe inconnu.")
         return mapOf("onboarding" to public(d), "jeton" to d.jeton)
@@ -70,7 +87,7 @@ class AppController(
     /** Le code du membre et celles et ceux qu'il a invités. */
     @GetMapping("/api/app/invitations")
     fun invitations(@RequestParam(required = false) jeton: String?, requete: HttpServletRequest): Map<String, Any> {
-        val d = parJeton(jeton, requete)
+        val d = membre(jeton, requete)
         val invites = dossiers.invitesPar(d.id).map {
             mapOf("prenom" to it.prenom, "nom" to it.nom, "fonction" to it.fonction, "entreprise" to it.entreprise, "etat" to it.etat, "le" to it.cree.toString())
         }
@@ -80,7 +97,7 @@ class AppController(
     /** Le profil modifié dans l'app s'écrit dans la même ligne que celle du site. */
     @PatchMapping("/api/app/profil")
     fun profil(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
-        val d = parJeton(corps?.jeton, requete)
+        val d = membre(corps?.jeton, requete)
         val s = corps ?: Saisie()
         val m = linkedMapOf<String, Any?>()
         // Un champ vidé garde sa valeur ; une valeur hors liste est ignorée.
@@ -102,7 +119,15 @@ class AppController(
     /** Supprime le dossier du membre, tout de suite et pour de bon. */
     @PostMapping("/api/app/suppression")
     fun suppression(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
-        val d = parJeton(corps?.jeton, requete)
+        val porteur = porteur(requete)
+        val d = membre(corps?.jeton, requete)
+        // L'accès chez Keycloak d'abord : si sa suppression échoue, rien n'est supprimé et l'app le dit.
+        if (porteur != null) {
+            try { sso.supprimeAcces(porteur.sujet) } catch (e: Exception) {
+                journal.warn("Suppression de compte : Keycloak n'a pas supprimé l'accès ({}).", e.message)
+                throw ErreurApi(HttpStatus.BAD_GATEWAY, "La suppression n'a pas pu être confirmée. Réessaie dans un instant.")
+            }
+        }
         dossiers.supprime(d.id)
         return mapOf("ok" to true)
     }
@@ -114,7 +139,8 @@ class AppController(
         val cible = texte(corps?.name, 120)
         val motif = texte(corps?.motif, 120)
         if (cible.isEmpty() || motif.isEmpty()) throw ErreurApi(HttpStatus.UNPROCESSABLE_ENTITY, "Qui signales-tu, et pourquoi ?")
-        val auteur = texte(corps?.jeton, 80).takeIf { it.isNotEmpty() }?.let(dossiers::parJeton)
+        val auteur = if (sso.actif) porteur(requete)?.let { dossiers.parEmail(it.email) }
+        else texte(corps?.jeton, 80).takeIf { it.isNotEmpty() }?.let(dossiers::parJeton)
         dossiers.signale(auteur, cible, motif, texte(corps?.detail, 1000))
         return mapOf("ok" to true)
     }
@@ -136,6 +162,32 @@ class AppController(
             ?: throw ErreurApi(HttpStatus.NOT_FOUND, "Aucun dossier avec cette référence et cet e-mail.")
         return mapOf("dossier" to DossierPublic(d))
     }
+
+    private val journal = LoggerFactory.getLogger(javaClass)
+
+    /** Le jeton d'accès présenté, vérifié ; null s'il n'y en a pas. Un jeton présenté mais faux est refusé. */
+    private fun porteur(requete: HttpServletRequest): Sso.Porteur? {
+        val entete = requete.getHeader(HttpHeaders.AUTHORIZATION) ?: return null
+        if (!entete.startsWith("Bearer ", ignoreCase = true)) return null
+        return sso.porteur(entete.substring(7).trim()) ?: throw nonAutorise("invalid_token", "Ta session a expiré. Reconnecte-toi.")
+    }
+
+    /* Le membre qui appelle. Avec la connexion unique : le porteur d'un jeton
+       d'accès valide, dont l'adresse vérifiée désigne le dossier. Sans elle :
+       le jeton d'onboarding. */
+    private fun membre(jeton: String?, requete: HttpServletRequest): Dossier {
+        if (!sso.actif) return parJeton(jeton, requete)
+        if (gardeFou.tropDEssais(requete, "app", 120)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop d'essais. Réessaie dans une minute.")
+        val p = porteur(requete) ?: throw nonAutorise(null, "Connexion requise.")
+        if (sso.exigeEmailVerifie && !p.emailVerifie) throw ErreurApi(HttpStatus.FORBIDDEN, "Confirme d'abord ton adresse e-mail : le lien est dans ta boîte.")
+        return dossiers.parEmail(p.email) ?: throw ErreurApi(HttpStatus.NOT_FOUND, "Aucune préinscription à cette adresse.")
+    }
+
+    /** 401, avec l'en-tête que le standard attend d'un serveur de ressources (RFC 6750). */
+    private fun nonAutorise(erreur: String?, message: String) = ErreurApi(
+        HttpStatus.UNAUTHORIZED, mapOf("erreur" to message),
+        mapOf(HttpHeaders.WWW_AUTHENTICATE to ("Bearer realm=\"roi\"" + (erreur?.let { ", error=\"$it\"" } ?: ""))),
+    )
 
     /* Le jeton fait 192 bits : il ne se devine pas. Les appels qu'il signe ont donc leur
        propre compteur, plus large que celui des lectures qui se tentent (connexion, référence). */

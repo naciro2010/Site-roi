@@ -88,6 +88,8 @@ class CompteController(
     @PostMapping("/api/connexion")
     fun connecte(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest, reponse: HttpServletResponse): Map<String, Any> {
         if (gardeFou.tropDEssais(requete)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop de tentatives. Veuillez réessayer dans une minute.")
+        // Avec la connexion unique, il n'y a qu'une porte : Keycloak.
+        if (sso.actif) throw ErreurApi(HttpStatus.GONE, "La connexion s'effectue désormais sur la page de connexion sécurisée.")
         val d = dossiers.parEmail(texte(corps?.email, 160).lowercase())
         // Une préinscription n'a pas de mot de passe : elle ne se connecte pas.
         if (d == null || !motsDePasse.verifie(corps?.mdp ?: "", d.mdp)) throw ErreurApi(HttpStatus.UNAUTHORIZED, "Adresse ou mot de passe inconnu.")

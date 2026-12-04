@@ -24,7 +24,12 @@ class PreinscriptionController(
     private val sso: Sso,
 ) {
     @GetMapping("/api/sante")
-    fun sante() = mapOf("ok" to true, "vague" to Referentiel.vagueCourante(horloge), "sso" to sso.actif)
+    fun sante(): Map<String, Any> {
+        val sante = mutableMapOf<String, Any>("ok" to true, "vague" to Referentiel.vagueCourante(horloge), "sso" to sso.actif)
+        // Rien de secret : où l'application doit envoyer se connecter, et sous quel client public.
+        if (sso.actif) sante["oidc"] = mapOf("issuer" to sso.issuer, "client" to sso.clientApp)
+        return sante
+    }
 
     /* La préinscription : une minute, sans mot de passe ni paiement. Elle crée la
        ligne en base, attribue la référence et garde la vague du jour. La réponse

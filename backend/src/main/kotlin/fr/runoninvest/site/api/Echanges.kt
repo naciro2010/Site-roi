@@ -89,7 +89,7 @@ data class Parrain(val prenom: String, val nom: String, val fonction: String, va
 }
 
 /** Une réponse d'erreur de l'API : `{ erreur, champs?, … }` avec son statut. */
-class ErreurApi(val statut: HttpStatus, val corps: Map<String, Any?>) : RuntimeException(corps["erreur"]?.toString()) {
+class ErreurApi(val statut: HttpStatus, val corps: Map<String, Any?>, val entetes: Map<String, String> = emptyMap()) : RuntimeException(corps["erreur"]?.toString()) {
     constructor(statut: HttpStatus, message: String) : this(statut, mapOf("erreur" to message))
 }
 

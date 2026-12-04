@@ -39,6 +39,8 @@ roi:
     client-id: ${SSO_CLIENT_ID:roi-site}
     client-secret: ${SSO_CLIENT_SECRET:}
     email-verifie: ${SSO_EMAIL_VERIFIE:true}                     # n'accepter qu'une adresse vérifiée par Keycloak
+    app-client-id: ${SSO_APP_CLIENT_ID:roi-app}                  # le client public de l'application
+    audience: ${SSO_AUDIENCE:roi-api}                            # l'audience que portent les jetons d'accès de l'application
 
 logging:
   level:

@@ -58,13 +58,15 @@ class SsoController(
     fun retour(
         @RequestParam(required = false) code: String?,
         @RequestParam(required = false) state: String?,
+        @RequestParam(required = false) iss: String?,
         requete: HttpServletRequest, reponse: HttpServletResponse,
     ) {
         if (!sso.actif) throw ErreurApi(HttpStatus.NOT_FOUND, "La connexion unique n'est pas activée.")
         val aller = (lu(requete, ALLER) ?: "").split('.')
         cookie(requete, reponse, ALLER, "", Duration.ZERO)
         // Abandon chez Keycloak, lien rejoué ou état étranger : retour à la page de connexion.
-        if (code.isNullOrEmpty() || state.isNullOrEmpty() || aller.size != 3 || !memes(aller[0], state)) {
+        // Si la réponse nomme son émetteur (RFC 9207), ce doit être le nôtre.
+        if (code.isNullOrEmpty() || state.isNullOrEmpty() || aller.size != 3 || !memes(aller[0], state) || (iss != null && iss != sso.issuer)) {
             return redirige(reponse, base(requete) + "/connexion/?sso=interrompu")
         }
         val identite = try {

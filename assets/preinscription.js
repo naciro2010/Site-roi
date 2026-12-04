@@ -17,6 +17,7 @@
   var d = document, body = d.body;
   var CLE = 'roi.pre', CLE_LOCAL = 'roi.local.pre';
   var racine = body.getAttribute('data-racine') || './';
+  try { if (localStorage.getItem('roi.sso') === '1') { d.documentElement.classList.add('sso'); } } catch (e) { /* privé */ }
   var APP = (body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
   var DISTANCES = { '5': '5 km', '10': '10 km' };
   // L'état du dossier → l'étape en cours (1 à 5), ce qui est acquis, ce qui suit.
@@ -299,6 +300,8 @@
   appel('GET', 'api/sante').then(function (rep) {
     noteLocal();
     if (rep.vague) { pose('pre.tarif', rep.vague.prix + ' €'); }
+    // Connexion unique : les éléments data-sso="avec" / "hors" suivent (voir compte.js).
+    d.documentElement.classList.toggle('sso', !!rep.sso);
     try { if (rep.sso) { localStorage.setItem('roi.sso', '1'); } else { localStorage.removeItem('roi.sso'); } } catch (e) { /* privé */ }
   }).catch(function () { /* le texte de la page reste */ });
 })();

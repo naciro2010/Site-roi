@@ -158,6 +158,8 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 
 Le dossier `keycloak/` contient un Keycloak prêt à déployer sur Railway, avec sa propre base : image, royaume `roi`, pages et e-mails à la charte. Le guide complet est dans [`keycloak/README.md`](keycloak/README.md).
 
+Le site et l'application partagent ce système : un seul accès pour les deux. Le backend vérifie les jetons d'accès de l'application selon OAuth 2.1 (signature, émetteur, audience, échéance).
+
 Le site s'y branche par trois variables (`SSO_ISSUER`, `SSO_CLIENT_SECRET`, `ROI_SITE_URL`). Dès qu'elles sont posées, l'accès se crée et s'ouvre chez Keycloak, et le dossier ne peut être constitué que par la personne dont l'adresse e-mail a été vérifiée ; le site ne demande ni ne garde plus de mot de passe. Sans elles, le site fonctionne comme avant, avec ses propres mots de passe.
 
 ## Le pont vers l'app
@@ -350,6 +352,6 @@ Il faut un JDK 21 et un PostgreSQL avec un rôle `roi` (mot de passe `roi`) et d
 docker compose up -d          # PostgreSQL : bases roi et roi_test
 cd backend
 ./gradlew bootRun             # → http://localhost:3000 (site + API)
-./gradlew test                # 38 cas contre le vrai serveur et la base roi_test
+./gradlew test                # 43 cas contre le vrai serveur et la base roi_test
 ./gradlew bootJar             # → build/libs/roi-site.jar
 ```

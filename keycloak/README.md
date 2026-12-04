@@ -2,7 +2,9 @@
 
 Keycloak tient les identités (adresse e-mail, mot de passe, vérification de l'adresse, mot de passe oublié). Le site garde les dossiers. Le lien entre les deux est l'adresse e-mail, vérifiée par Keycloak.
 
-Tout est standard : l'image officielle, un royaume décrit dans un fichier, un thème qui hérite du thème de Keycloak, OpenID Connect (code d'autorisation + PKCE).
+Le site et l'application utilisent ce même système : un seul accès, une seule page de connexion, une seule session.
+
+Tout est standard : l'image officielle, un royaume décrit dans un fichier, un thème qui hérite du thème de Keycloak, OAuth 2.1 et OpenID Connect (code d'autorisation + PKCE).
 
 ```
 keycloak/
@@ -25,8 +27,9 @@ keycloak/
 | Protection | blocage temporaire après 8 échecs (1 min, jusqu'à 15 min) |
 | Session | 30 min d'inactivité, 10 h au plus ; 30 jours avec « Rester connecté » |
 | Langues | français par défaut, anglais |
+| Jetons | accès : 5 min. Rafraîchissement : à usage unique, un jeton rejoué révoque la session |
 | Client `roi-site` | confidentiel, pour le site : retour sur `ROI_SITE_URL/api/sso/retour` |
-| Client `roi-app` | public (PKCE, sans secret), pour l'application : retours sur `ROI_APP_URL/*` |
+| Client `roi-app` | public (PKCE, sans secret), pour l'application : retours sur `ROI_APP_URL/` (web) et `roi://entrer` (application installée) |
 
 Le fichier ne contient aucun secret : les adresses, le secret du client et le SMTP sont lus dans les variables d'environnement au moment de l'import.
 
@@ -63,12 +66,33 @@ Le fichier ne contient aucun secret : les adresses, le secret du client et le SM
 | `ROI_SITE_URL` | l'adresse publique du site, la même que côté Keycloak |
 | `SSO_CLIENT_ID` | `roi-site` (par défaut) |
 | `SSO_EMAIL_VERIFIE` | `true` (par défaut) : seule une adresse vérifiée ouvre un dossier |
+| `SSO_APP_CLIENT_ID`, `SSO_AUDIENCE` | `roi-app` et `roi-api` (par défaut) : le client et l'audience attendus dans les jetons de l'application |
 
 Tant que `SSO_ISSUER` est vide, rien ne change : le site garde ses mots de passe. Le retirer suffit à revenir en arrière.
 
 **Sans SMTP, la vérification de l'adresse et le mot de passe oublié ne peuvent pas fonctionner** : personne ne reçoit le lien. À régler avant d'ouvrir au public.
 
 Une fois le premier démarrage passé : se connecter à `/admin`, créer un compte d'administration nominatif, puis supprimer le compte de démarrage.
+
+## La sécurité : OAuth 2.1
+
+| Règle d'OAuth 2.1 | Ici |
+|---|---|
+| Code d'autorisation + PKCE pour tous les clients | exigé (S256) pour `roi-site` et `roi-app` ; une demande sans PKCE est refusée |
+| Plus de flux implicite, plus de mot de passe transmis à l'application | les deux sont désactivés dans le royaume ; `/api/connexion` et `/api/app/connexion` répondent 410 |
+| Adresses de retour comparées à l'identique | aucune adresse à joker : chaque retour est enregistré tel quel |
+| Jetons de rafraîchissement à usage unique pour les clients publics | rotation activée, réutilisation refusée |
+| Jamais de jeton dans une adresse | le jeton d'accès voyage dans l'en-tête `Authorization: Bearer` |
+
+**Le site** ouvre une session par cookie (`HttpOnly`, `SameSite=Lax`) : aucun jeton n'arrive dans le navigateur. L'état, le vérificateur PKCE et l'émetteur de la réponse (RFC 9207) sont contrôlés au retour.
+
+**L'application** est un client public : le jeton d'accès (5 min) ne vit qu'en mémoire, et elle le présente au backend à chaque appel.
+
+**Le backend** est le serveur de ressources. Pour chaque appel de l'application il vérifie : la signature (clés publiques de Keycloak, algorithmes asymétriques seulement), l'émetteur, l'audience `roi-api`, le client `roi-app`, le type et l'échéance du jeton, puis l'adresse e-mail vérifiée, qui désigne le dossier. Un jeton absent ou invalide reçoit 401 et l'en-tête `WWW-Authenticate: Bearer`. L'ancien jeton d'onboarding ne permet plus que de relire sa propre préinscription.
+
+**La suppression de compte** (exigée par les stores) supprime le dossier et l'accès Keycloak. Le site appelle pour cela l'API d'administration sous son compte de service, limité au seul rôle `manage-users`.
+
+Ces contrôles sont couverts par `backend/src/test/…/ConnexionUniqueTest.kt` (jeton périmé, autre émetteur, autre audience, autre client, signature altérée, `alg: none`, confusion RSA/HMAC…).
 
 ## Le parcours, côté visiteur
 
@@ -83,7 +107,11 @@ Côté serveur : `backend/…/securite/Sso.kt` (le protocole) et `backend/…/ap
 
 ## L'application
 
-Le client `roi-app` est prêt pour l'application (dépôt à part) : client public, code d'autorisation + PKCE, émetteur `https://<domaine Keycloak>/realms/roi`. Une personne connectée sur le site l'est alors aussi dans l'application, sans ressaisie. L'intégration reste à faire dans le dépôt de l'application.
+L'application (dépôt `roi`) utilise le client `roi-app`. Elle n'a rien à régler : le site lui indique l'émetteur et le client (`GET /api/sante` → `oidc`). Dès que `SSO_ISSUER` est posé sur le site, elle passe d'elle-même à la connexion unique.
+
+- `ROI_APP_URL` doit être l'adresse exacte où l'application est servie, sans barre finale : `https://www.runoninvestment.com/app` si elle est sous le site, ou son propre domaine. Le retour enregistré est cette adresse suivie de `/`.
+- L'application installée (iOS, Android) revient par `roi://entrer`, déjà déclaré dans les projets natifs.
+- Le lien de préinscription et l'invitation d'un membre mènent à la page de connexion, l'adresse déjà renseignée.
 
 ## Le thème
 
