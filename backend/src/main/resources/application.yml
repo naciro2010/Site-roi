@@ -32,6 +32,13 @@ roi:
   app-url: ${ROI_APP_URL:https://roi-mvp.up.railway.app}    # l'adresse publique de l'app, pour les liens d'onboarding
   app-origine: ${ROI_APP_ORIGINE:}                               # le service qui sert l'app web, relayé sous /app
   reprise-json: ${ROI_REPRISE_JSON:}                             # chemin d'un ancien comptes.json à reprendre au démarrage
+  site-url: ${ROI_SITE_URL:}                                     # l'adresse publique du site (retours de la connexion unique)
+  # La connexion unique (Keycloak, dossier keycloak/). Vide : le site garde ses mots de passe.
+  sso:
+    issuer: ${SSO_ISSUER:}                                       # https://auth.…/realms/roi
+    client-id: ${SSO_CLIENT_ID:roi-site}
+    client-secret: ${SSO_CLIENT_SECRET:}
+    email-verifie: ${SSO_EMAIL_VERIFIE:true}                     # n'accepter qu'une adresse vérifiée par Keycloak
 
 logging:
   level:

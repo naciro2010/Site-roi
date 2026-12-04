@@ -20,6 +20,23 @@
   var DISTANCES = ['5', '10'];
   var distanceOk = function (v) { return DISTANCES.indexOf(String(v)) >= 0 ? String(v) : '10'; };
 
+  /* La connexion unique (Keycloak) : le serveur dit si elle est active
+     (/api/sante). La réponse est gardée, pour que la page suivante s'affiche
+     d'emblée dans le bon mode. Les éléments data-sso="avec" / "hors" suivent. */
+  var CLE_SSO = 'roi.sso';
+  var sso = false;
+  function modeSso(oui) {
+    sso = !!oui;
+    document.documentElement.classList.toggle('sso', sso);
+    try { if (sso) { localStorage.setItem(CLE_SSO, '1'); } else { localStorage.removeItem(CLE_SSO); } } catch (e) { /* privé */ }
+  }
+  try { if (localStorage.getItem(CLE_SSO) === '1') { sso = true; document.documentElement.classList.add('sso'); } } catch (e) { /* privé */ }
+  var SSO_MESSAGES = {
+    interrompu: 'La connexion n\'a pas abouti. Veuillez réessayer.',
+    indisponible: 'Le service de connexion est momentanément indisponible. Veuillez réessayer dans un instant.',
+    email: 'Votre adresse e-mail doit être confirmée : ouvrez le lien reçu par e-mail, puis reconnectez-vous.'
+  };
+
   /* ---------------------------------------------------------------- API ---- */
   var api = {
     modeLocal: false,
@@ -116,7 +133,8 @@
     if (!String(d.prenom || '').trim()) { e.prenom = 'Veuillez indiquer votre prénom.'; }
     if (!String(d.nom || '').trim()) { e.nom = 'Veuillez indiquer votre nom.'; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '').trim())) { e.email = 'Veuillez saisir une adresse e-mail valide.'; }
-    if (String(d.mdp || '').length < 8) { e.mdp = 'Huit caractères au minimum.'; }
+    // Avec la connexion unique, le mot de passe vit chez Keycloak.
+    if (!sso && String(d.mdp || '').length < 8) { e.mdp = 'Huit caractères au minimum.'; }
     if (!String(d.fonction || '').trim()) { e.fonction = 'Veuillez indiquer votre fonction, telle qu\'elle figurera sur le dossard.'; }
     if (!String(d.entreprise || '').trim()) { e.entreprise = 'Veuillez indiquer votre entreprise, ou votre nom si vous exercez en nom propre.'; }
     if (!d.consent) { e.consent = 'Votre accord est nécessaire pour poursuivre.'; }
@@ -292,7 +310,27 @@
       pose('pre.reference', pre.reference);
       $$('.note-pre').forEach(function (n) { n.hidden = false; });
       apercu();
-      el.mdp.focus({ preventScroll: true });
+      if (!sso) { el.mdp.focus({ preventScroll: true }); }
+    };
+    /* Connexion unique : sans session, l'accès se crée d'abord chez Keycloak ;
+       avec, le dossier s'ouvre sur l'adresse que Keycloak a vérifiée. */
+    var avecSso = function () {
+      var acces = $('#sso-acces');
+      api.appel('GET', '/api/moi').then(function (rep) {
+        if (rep._status >= 400) {
+          fInscription.hidden = true;
+          if (acces) { acces.hidden = false; }
+          var adresse = (preLocale && preLocale.email) || '';
+          if (adresse) { $$('#sso-creer,#sso-entrer').forEach(function (a) { a.href += '&email=' + encodeURIComponent(adresse); }); }
+          return;
+        }
+        var c = rep.compte;
+        // Dossier déjà constitué : sa place est dans l'espace.
+        if (c.etat !== 'preinscrit') { marqueNav(c); location.replace(racine() + 'espace/'); return; }
+        el.prenom.value = ''; el.email.value = '';
+        reprend(c);
+        el.email.value = c.email; el.email.readOnly = true;
+      });
     };
     var preLocale = null;
     try { preLocale = JSON.parse(localStorage.getItem('roi.pre')); } catch (e) { /* stockage indisponible */ }
@@ -310,7 +348,11 @@
     ecouteCorrections(fInscription);
     var etapes = pasAPas(fInscription, function () { return verifieInscription(donnees(fInscription)); });
     apercu();
-    api.appel('GET', '/api/sante').then(noteModeLocal).catch(function () { /* la note attendra l'envoi */ });
+    api.appel('GET', '/api/sante').then(function (rep) {
+      noteModeLocal();
+      modeSso(rep.sso);
+      if (sso) { avecSso(); }
+    }).catch(function () { /* la note attendra l'envoi */ });
     if (preLocale && preLocale.reference) { reprend(preLocale); }
     else if (q.get('pre')) {
       fetch('/api/onboarding?jeton=' + encodeURIComponent(q.get('pre')), { headers: { Accept: 'application/json' } })
@@ -346,10 +388,15 @@
   var fConnexion = $('#f-connexion');
   if (fConnexion) {
     ecouteCorrections(fConnexion);
-    api.appel('GET', '/api/sante').then(noteModeLocal).catch(function () { /* la note attendra l'envoi */ });
+    api.appel('GET', '/api/sante').then(function (rep) { noteModeLocal(); modeSso(rep.sso); }).catch(function () { /* la note attendra l'envoi */ });
+    // Au retour d'une connexion unique qui n'a pas abouti, la raison est dite.
+    var retourSso = SSO_MESSAGES[new URLSearchParams(location.search).get('sso')];
+    if (retourSso) { $('.form-msg', fConnexion).textContent = retourSso; }
     fConnexion.addEventListener('submit', function (e) {
       e.preventDefault();
       enCours(fConnexion, true);
+      // Connexion unique : le bouton mène à la page de connexion de Keycloak.
+      if (sso) { location.href = '/api/sso/connexion?suite=espace'; return; }
       api.appel('POST', '/api/connexion', donnees(fConnexion)).then(function (rep) {
         noteModeLocal();
         if (rep._status >= 400) { afficheErreurs(fConnexion, rep); enCours(fConnexion, false); return; }
@@ -421,9 +468,12 @@
     };
 
     var versConnexion = function () { location.replace(racine() + 'connexion/?suite=espace/'); };
+    api.appel('GET', '/api/sante').then(function (rep) { modeSso(rep.sso); }).catch(function () { /* le dernier mode connu reste */ });
     api.appel('GET', '/api/moi').then(function (rep) {
       noteModeLocal();
       if (rep._status >= 400) { marqueNav(null); versConnexion(); return; }
+      // Une préinscription connectée n'a pas encore de dossier : elle le constitue d'abord.
+      if (rep.compte.etat === 'preinscrit') { location.replace(racine() + 'inscription/'); return; }
       rend(rep.compte);
       if (location.hash === '#bienvenue') { $$('[data-if="bienvenue"]').forEach(function (b) { b.hidden = false; }); }
     }).catch(versConnexion);
@@ -472,9 +522,10 @@
   $$('.deconnexion').forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.preventDefault();
-      api.appel('POST', '/api/deconnexion').then(function () {
+      api.appel('POST', '/api/deconnexion').then(function (rep) {
         marqueNav(null);
-        location.href = racine();
+        // Connexion unique : la session Keycloak se ferme aussi, puis retour à l'accueil.
+        location.href = rep && rep.sso ? '/api/sso/deconnexion' : racine();
       });
     });
   });

@@ -154,6 +154,12 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 
 > **Reste à renseigner** : le lien LinkedIn du footer pointe encore sur `#` (marqué en commentaire dans les deux pages). Instagram est branché sur [@runoninvest](https://www.instagram.com/runoninvest/).
 
+## La connexion unique : Keycloak
+
+Le dossier `keycloak/` contient un Keycloak prêt à déployer sur Railway, avec sa propre base : image, royaume `roi`, pages et e-mails à la charte. Le guide complet est dans [`keycloak/README.md`](keycloak/README.md).
+
+Le site s'y branche par trois variables (`SSO_ISSUER`, `SSO_CLIENT_SECRET`, `ROI_SITE_URL`). Dès qu'elles sont posées, l'accès se crée et s'ouvre chez Keycloak, et le dossier ne peut être constitué que par la personne dont l'adresse e-mail a été vérifiée ; le site ne demande ni ne garde plus de mot de passe. Sans elles, le site fonctionne comme avant, avec ses propres mots de passe.
+
 ## Le pont vers l'app
 
 À côté du site vit **l'app R.O.I** — une application React séparée, sur sa propre origine, où le réseau continue toute l'année : l'annuaire de celles et ceux qui courent, les rendez-vous acceptés des deux côtés, la messagerie sans échange de coordonnées, les sorties entre deux éditions. Le site ne la contient pas ; il lui tend un pont dans les deux sens. **L'app lit et écrit la même base, sous le jeton du membre** : la fin de son introduction, son profil, la préinscription d'un invité. Ce qui engage le dossier (formule, distance, justificatif, mot de passe) passe toujours par `/espace/` et la session du site.
@@ -330,6 +336,9 @@ Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les donn
 | `ROI_APP_URL` | L'adresse publique de l'app, pour les `lien_app` de l'export | `https://roi-mvp.up.railway.app` |
 | `ROI_APP_ORIGINE` | Le service qui sert l'app web (dépôt `roi`) : le site le relaie sous `/app`. Sur Railway : son adresse privée, ex. `http://roi.railway.internal:8080`, ou son adresse publique `https://….up.railway.app`. Vide : `/app` répond 503 | vide |
 | `ROI_REPRISE_JSON` | Chemin d'un ancien `comptes.json` à reprendre | vide |
+| `SSO_ISSUER` | L'émetteur Keycloak, ex. `https://auth.…/realms/roi`. Vide : pas de connexion unique, le site garde ses mots de passe | vide |
+| `SSO_CLIENT_SECRET` | Le secret du client `roi-site` (le `ROI_SITE_CLIENT_SECRET` de Keycloak) | vide |
+| `ROI_SITE_URL` | L'adresse publique du site, pour les retours de la connexion unique | celle de la requête |
 
 > ⚠️ L'image Docker n'a pas pu être construite dans la session qui a écrit ce backend (pas de démon Docker) : le jar, lui, a été construit, lancé et testé. Vérifier le premier déploiement.
 
@@ -341,6 +350,6 @@ Il faut un JDK 21 et un PostgreSQL avec un rôle `roi` (mot de passe `roi`) et d
 docker compose up -d          # PostgreSQL : bases roi et roi_test
 cd backend
 ./gradlew bootRun             # → http://localhost:3000 (site + API)
-./gradlew test                # 35 cas contre le vrai serveur et la base roi_test
+./gradlew test                # 38 cas contre le vrai serveur et la base roi_test
 ./gradlew bootJar             # → build/libs/roi-site.jar
 ```

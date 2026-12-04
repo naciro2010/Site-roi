@@ -7,6 +7,7 @@ import fr.runoninvest.site.dossier.Referentiel.dansListe
 import fr.runoninvest.site.securite.GardeFou
 import fr.runoninvest.site.securite.MotsDePasse
 import fr.runoninvest.site.securite.Sessions
+import fr.runoninvest.site.securite.Sso
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.dao.DuplicateKeyException
@@ -27,19 +28,24 @@ class CompteController(
     private val motsDePasse: MotsDePasse,
     private val gardeFou: GardeFou,
     private val horloge: Clock,
+    private val sso: Sso,
 ) {
     @PostMapping("/api/inscription")
     @ResponseStatus(HttpStatus.CREATED)
     fun inscrit(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest, reponse: HttpServletResponse): Map<String, Any> {
         if (gardeFou.tropDEssais(requete, "ecriture", 20)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop de tentatives. Veuillez réessayer dans une minute.")
-        val s = corps ?: Saisie()
+        /* Connexion unique : l'accès est créé chez Keycloak, la session est déjà
+           ouverte, et l'adresse est celle que Keycloak a vérifiée. Aucun mot de
+           passe n'est demandé ni gardé ici. */
+        val identifie = if (sso.actif) sessions.courant(requete) ?: throw ErreurApi(HttpStatus.UNAUTHORIZED, "Créez d'abord votre accès.") else null
+        val s = (corps ?: Saisie()).let { if (identifie != null) it.copy(email = identifie.email) else it }
         val p = Profil(s)
         val mdp = s.mdp ?: ""
         val erreurs = p.erreurs(s, "Votre accord est nécessaire pour poursuivre.")
-        if (mdp.length < 8) erreurs["mdp"] = MDP_COURT
+        if (identifie == null && mdp.length < 8) erreurs["mdp"] = MDP_COURT
         if (erreurs.isNotEmpty()) throw champsARevoir(erreurs)
 
-        val deja = dossiers.parEmail(p.email)
+        val deja = identifie ?: dossiers.parEmail(p.email)
         if (deja != null && deja.aUnCompte) throw dejaInscrit()
 
         val distance = dansListe(texte(s.distance), Referentiel.DISTANCES, "10")
@@ -55,8 +61,8 @@ class CompteController(
         val d = if (deja != null) {
             dossiers.maj(
                 deja.id,
-                mapOf(
-                    "mdp" to motsDePasse.hache(mdp), "prenom" to p.prenom, "nom" to p.nom, "fonction" to p.fonction,
+                (if (identifie == null) mapOf<String, Any?>("mdp" to motsDePasse.hache(mdp)) else emptyMap()) + mapOf(
+                    "prenom" to p.prenom, "nom" to p.nom, "fonction" to p.fonction,
                     "entreprise" to p.entreprise, "profil" to profil, "voie" to voie, "siren" to siren, "objectif" to objectif,
                     "distance" to distance, "formule" to formule, "etat" to "demande", "inscrit_le" to maintenant,
                 ),
@@ -92,7 +98,8 @@ class CompteController(
     @PostMapping("/api/deconnexion")
     fun deconnecte(requete: HttpServletRequest, reponse: HttpServletResponse): Map<String, Any> {
         sessions.ferme(requete, reponse)
-        return mapOf("ok" to true)
+        // Avec la connexion unique, le navigateur passe ensuite par /api/sso/deconnexion.
+        return mapOf("ok" to true, "sso" to sso.actif)
     }
 
     @GetMapping("/api/moi")

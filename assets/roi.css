@@ -44,6 +44,8 @@ h1,h2,h3{text-wrap:balance}
 b,strong{font-weight:600}
 button,input,select{font-family:inherit}
 [hidden]{display:none!important}
+/* Connexion unique (Keycloak) : ce qui ne vaut qu'avec elle, ce qui ne vaut que sans. */
+html:not(.sso) [data-sso="avec"],html.sso [data-sso="hors"]{display:none!important}
 :focus-visible{outline:3px solid var(--terre);outline-offset:2px}
 .fond-encre :focus-visible,.fond-terre :focus-visible{outline-color:var(--craie)}
 .skip{position:absolute;left:-9999px;top:0;z-index:100;padding:12px 18px;background:var(--encre);color:var(--craie);font:600 .75rem/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}

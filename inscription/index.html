@@ -16,7 +16,7 @@
 <script>document.documentElement.classList.remove('no-js')</script>
 
 <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/roi.css?v=5">
+<link rel="stylesheet" href="../assets/roi.css?v=6">
 </head>
 <body data-racine="../" data-page="inscription">
 
@@ -48,8 +48,17 @@
 <p class="chapo" style="margin:var(--e-2) 0 0;max-width:64ch">Quatre volets composent votre dossier&nbsp;: votre identité, votre dossard, votre course et votre formule. <b>Si vous êtes préinscrit, votre référence et votre tarif demeurent inchangés.</b> Le règlement n'est sollicité qu'une fois votre dossier validé. Pas encore préinscrit&nbsp;? <a href="../#preinscription" style="color:var(--terre)">Commencez par la préinscription, plus brève</a>.</p>
 
 <div style="margin-top:var(--e-3);border-top:2px solid var(--encre);padding-top:clamp(28px,4vw,48px);display:flex;flex-wrap:wrap;gap:40px clamp(32px,6vw,96px);align-items:flex-start">
+<div id="sso-acces" hidden style="flex:1.7 1 420px;min-width:0">
+<p class="cap" style="margin:0;color:var(--terre)">Première étape</p>
+<h2 class="t-h3" style="margin:.75rem 0 0">Créez votre accès.</h2>
+<p class="c-15" style="margin:1rem 0 0;max-width:52ch">Votre accès se crée sur notre page sécurisée, avec l'adresse e-mail de votre préinscription. Vous revenez ensuite ici pour constituer votre dossier.</p>
+<div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center">
+<a id="sso-creer" href="../api/sso/connexion?creer=1&amp;suite=inscription" class="btn btn-terre"><span>Créer mon accès</span><span aria-hidden="true">→</span></a>
+<p style="margin:0;font-size:1rem">Déjà un accès&nbsp;? <a id="sso-entrer" href="../api/sso/connexion?suite=inscription" style="color:var(--terre);font-weight:600">Me connecter</a></p>
+</div>
+</div>
 <form id="f-inscription" novalidate class="pas" style="flex:1.7 1 420px;min-width:0">
-<p class="note-pre" hidden style="margin:0 0 26px;border:2px solid var(--terre);padding:12px 14px;font-size:1rem;line-height:1.45"><b class="cap-s" style="color:var(--terre)">Préinscription <span data-t="pre.reference"></span> reprise.</b> Vos informations sont déjà renseignées. Il vous reste à choisir un mot de passe et à préciser votre justificatif. Votre référence et votre tarif demeurent inchangés.</p>
+<p class="note-pre" hidden style="margin:0 0 26px;border:2px solid var(--terre);padding:12px 14px;font-size:1rem;line-height:1.45"><b class="cap-s" style="color:var(--terre)">Préinscription <span data-t="pre.reference"></span> reprise.</b> Vos informations sont déjà renseignées. Il vous reste à <span data-sso="hors">choisir un mot de passe et à </span>préciser votre justificatif. Votre référence et votre tarif demeurent inchangés.</p>
 <p role="alert" class="form-msg"></p>
 
 <ol class="pre-etapes liste-nue" aria-label="Les quatre étapes de votre dossier" style="margin-top:0">
@@ -66,7 +75,7 @@
 <div><label for="prenom" class="etq-champ">Prénom</label><input id="prenom" name="prenom" type="text" autocomplete="given-name" autocapitalize="words" maxlength="60" aria-describedby="prenom-err" class="champ"><span id="prenom-err" data-t="e.prenom" class="champ-err"></span></div>
 <div><label for="nom" class="etq-champ">Nom</label><input id="nom" name="nom" type="text" autocomplete="family-name" autocapitalize="words" maxlength="60" aria-describedby="nom-err" class="champ"><span id="nom-err" data-t="e.nom" class="champ-err"></span></div>
 <div class="pre-large"><label for="email" class="etq-champ">E-mail professionnel</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" aria-describedby="email-err email-aide" class="champ"><span id="email-err" data-t="e.email" class="champ-err"></span><span id="email-aide" class="champ-aide">Votre identifiant. Il n'est jamais communiqué aux autres participants.</span></div>
-<div class="pre-large"><label for="mdp" class="etq-champ">Mot de passe</label><input id="mdp" name="mdp" type="password" autocomplete="new-password" aria-describedby="mdp-err mdp-aide" class="champ"><span id="mdp-err" data-t="e.mdp" class="champ-err"></span><span id="mdp-aide" class="champ-aide">Huit caractères au minimum. Il ouvre l'accès à votre espace.</span></div>
+<div class="pre-large" data-sso="hors"><label for="mdp" class="etq-champ">Mot de passe</label><input id="mdp" name="mdp" type="password" autocomplete="new-password" aria-describedby="mdp-err mdp-aide" class="champ"><span id="mdp-err" data-t="e.mdp" class="champ-err"></span><span id="mdp-aide" class="champ-aide">Huit caractères au minimum. Il ouvre l'accès à votre espace.</span></div>
 </div>
 </fieldset>
 
@@ -149,7 +158,7 @@
 </div>
 </footer>
 
-<script src="../assets/roi.js?v=5"></script>
-<script src="../assets/compte.js?v=5"></script>
+<script src="../assets/roi.js?v=6"></script>
+<script src="../assets/compte.js?v=6"></script>
 </body>
 </html>

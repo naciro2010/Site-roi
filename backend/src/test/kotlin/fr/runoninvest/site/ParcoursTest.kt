@@ -611,6 +611,16 @@ class ParcoursTest {
         assertEquals(400, gros.statut)
     }
 
+    // ------------------------------------------------------- connexion unique
+
+    @Test @Order(90)
+    fun `sans SSO_ISSUER, la connexion unique est fermée et le site garde ses mots de passe`() {
+        assertEquals(false, appel("GET", "/api/sante").corps.path("sso").asBoolean(true))
+        assertEquals(404, appel("GET", "/api/sso/connexion").statut)
+        assertEquals(404, appel("GET", "/api/sso/retour?code=x&state=y").statut)
+        assertEquals(false, appel("POST", "/api/deconnexion").corps.path("sso").asBoolean(true))
+    }
+
     companion object {
         private const val APP = "https://roi-mvp.up.railway.app"
         private const val EMAIL_PRE = "pre@runoninvestment.com"

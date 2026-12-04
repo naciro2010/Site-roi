@@ -291,9 +291,14 @@
         ' vous parraine : aucun autre justificatif ne vous sera demandé.');
     }).catch(function () { /* le code sera vérifié à l'envoi */ });
   }
+  // Retour d'une connexion unique sans dossier à cette adresse : la préinscription d'abord.
+  if (new URLSearchParams(location.search).get('sso') === 'sans-dossier') {
+    note('note-sso', 'Accès créé.', 'Aucune préinscription ne correspond encore à cette adresse. Préinscrivez-vous avec la même adresse e-mail : votre dossier s\'ouvrira ensuite.');
+  }
   // Le tarif garanti est celui de la vague du jour, tel que le serveur le calcule.
   appel('GET', 'api/sante').then(function (rep) {
     noteLocal();
     if (rep.vague) { pose('pre.tarif', rep.vague.prix + ' €'); }
+    try { if (rep.sso) { localStorage.setItem('roi.sso', '1'); } else { localStorage.removeItem('roi.sso'); } } catch (e) { /* privé */ }
   }).catch(function () { /* le texte de la page reste */ });
 })();

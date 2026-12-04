@@ -5,6 +5,7 @@ import fr.runoninvest.site.dossier.NouveauDossier
 import fr.runoninvest.site.dossier.Referentiel
 import fr.runoninvest.site.dossier.Referentiel.dansListe
 import fr.runoninvest.site.securite.GardeFou
+import fr.runoninvest.site.securite.Sso
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.dao.DuplicateKeyException
 import org.springframework.http.HttpStatus
@@ -20,9 +21,10 @@ class PreinscriptionController(
     private val dossiers: DossierRepository,
     private val gardeFou: GardeFou,
     private val horloge: Clock,
+    private val sso: Sso,
 ) {
     @GetMapping("/api/sante")
-    fun sante() = mapOf("ok" to true, "vague" to Referentiel.vagueCourante(horloge))
+    fun sante() = mapOf("ok" to true, "vague" to Referentiel.vagueCourante(horloge), "sso" to sso.actif)
 
     /* La préinscription : une minute, sans mot de passe ni paiement. Elle crée la
        ligne en base, attribue la référence et garde la vague du jour. La réponse
