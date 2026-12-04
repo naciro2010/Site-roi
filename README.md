@@ -322,6 +322,10 @@ Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les donn
 
 > ⚠️ L'image Docker n'a pas pu être construite dans la session qui a écrit ce backend (pas de démon Docker) : le jar, lui, a été construit, lancé et testé. Vérifier le premier déploiement.
 
+### Identités : Keycloak
+
+L'authentification maison (scrypt + cookie `roi_session`) peut être remplacée par **Keycloak**, déployé comme un service Railway à part, avec sa propre base et son relais SMTP. Le mode opératoire complet — service, variables, realm `roi`, clients `roi-site` et `roi-app`, SMTP et DNS, branchement du backend et de l'app, reprise des comptes existants, dépannage — est dans [`docs/keycloak-railway.md`](docs/keycloak-railway.md).
+
 ## Développement local
 
 Il faut un JDK 21 et un PostgreSQL avec un rôle `roi` (mot de passe `roi`) et deux bases, `roi` et `roi_test`. `docker compose up -d` les crée.
