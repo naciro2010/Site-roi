@@ -150,14 +150,11 @@ select.champ{appearance:none;-webkit-appearance:none;padding-left:.75rem;padding
 .t-devise{font:900 expanded clamp(1.375rem,2.4vw,1.875rem)/1 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
 .cap{font:600 .8125rem/1.4 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase}
 .cap-lien{font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase}
-.cap-16{font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase}
 .cap-s{font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase}
 .cap-s18{font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase}
-.cap-s12{font:600 .6875rem/1.4 Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .cap-xs{font:600 .625rem/1.4 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase}
 .cap-bas{font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.18em}
 .chapo{font-size:clamp(1.125rem,1rem + .6vw,1.4375rem);line-height:1.5}
-.c-155{font-size:clamp(1rem,.96rem + .2vw,1.125rem);line-height:1.55}
 .c-15{font-size:clamp(1rem,.96rem + .2vw,1.125rem);line-height:1.55}
 .c-16{font-size:clamp(1rem,.96rem + .25vw,1.1875rem);line-height:1.6}
 .liste-nue{list-style:none;padding:0}
@@ -185,7 +182,7 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 .consent{border:2px solid var(--gris)}
 .consent:hover,.consent:has(input:checked){border-color:var(--encre)}
 .consent.err{border-color:var(--terre)}
-.champ[aria-invalid=true],.champ:user-invalid{border-color:var(--terre)}
+.champ[aria-invalid=true]{border-color:var(--terre)}
 .champ-err:empty{display:none}
 .form-msg{margin:0;font-size:.9375rem;font-weight:600;color:var(--terre)}
 .form-msg:not(:empty){margin-bottom:18px}
@@ -209,7 +206,7 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 /* Préinscription : le bloc du hero, le choix de distance, le rappel fixe. */
 .hero-grille{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(400px,.9fr);grid-template-rows:auto 1fr;grid-template-areas:"texte pre" "faits pre";gap:clamp(24px,3.4vw,44px) clamp(28px,4vw,64px);align-items:start}
 .hero-texte{grid-area:texte}
-.hero-faits{grid-area:faits}
+.hero-faits{grid-area:faits;align-self:end}
 .pre{grid-area:pre}
 @media (max-width:69.9375em){.hero-grille{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"texte" "pre" "faits"}}
 .pre{color:var(--encre);border:2px solid var(--encre);box-shadow:10px 10px 0 var(--encre);scroll-margin-top:calc(var(--nav-h) + 16px)}
@@ -221,11 +218,22 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 .pre :focus-visible{outline-color:var(--terre)}
 .pre-large{grid-column:1/-1}
 /* Les étapes de l'admission, en tête du formulaire : où l'on en est, et ce qui suit. */
-.pre-etapes{margin:1.5rem 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--encre)}
+.pre-etapes{margin:1.5rem 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--encre)}
 .pre-etapes li{padding:.625rem .5rem 0 0;font:600 .6875rem/1.4 Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;overflow-wrap:anywhere}
 .pre-etapes b{display:block;font-weight:600;letter-spacing:.18em}
 .pre-etapes li[aria-current]{color:var(--terre);box-shadow:0 -4px 0 var(--terre)}
-@container (max-width:26rem){.pre-etapes{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.625rem}}
+/* Pas à pas : un seul groupe à l'écran, les trois empilés dans la même case :
+   la carte garde la même hauteur d'une étape à l'autre, à la mesure du hero.
+   Sans JavaScript, les trois groupes s'enchaînent et leurs intitulés restent visibles. */
+html:not(.no-js) .pre-pile{display:grid;grid-template-columns:minmax(0,1fr)}
+html:not(.no-js) .pre-groupe{grid-area:1/1;border-top:0;margin-top:1.5rem;padding-top:0}
+html:not(.no-js) .pre-groupe:not(.actif){visibility:hidden}
+html:not(.no-js) .pre-legende{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.no-js .pre-etapes,.no-js .pre-retour{display:none}
+.pre-etapes li.fait b::after{content:" ✓"}
+.pre-actions{margin-top:1.5rem;display:flex;gap:.75rem}
+.pre-envoi{flex:1 1 auto;min-height:3.5rem;justify-content:space-between}
+.pre-retour{flex:none;min-height:3.5rem;padding-inline:1.125rem}
 /* Un groupe de champs : son intitulé posé sur un filet. */
 .pre-groupe{border:0;border-top:1px solid var(--gris);margin:1.75rem 0 0;padding:1.125rem 0 0;min-width:0}
 .pre-legende{padding:0 .875rem 0 0;font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase}
@@ -307,7 +315,7 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
    Au doigt, chaque cible mesure au moins 44 px : liens du pied de page, retour
    à l'accueil, logotype, petits boutons. À la souris, rien ne change. */
 @media (pointer:coarse){
-  footer a,main a.cap-16,main a.cap-lien{display:inline-flex;align-items:center;min-height:44px}
+  footer a,main a.cap-s,main a.cap-lien{display:inline-flex;align-items:center;min-height:44px}
   footer ul.liste-nue{gap:0!important}
   .mini-btn{min-height:44px}
   .faq-q{min-height:44px;box-sizing:border-box}

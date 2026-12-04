@@ -88,18 +88,61 @@
       throw e;
     });
   }
+  /* Les règles de saisie, les mêmes que celles du serveur (Echanges.kt). */
+  function verifie(c) {
+    var e = {};
+    if (!String(c.prenom || '').trim()) { e.prenom = 'Veuillez indiquer votre prénom.'; }
+    if (!String(c.nom || '').trim()) { e.nom = 'Veuillez indiquer votre nom.'; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(c.email || '').trim())) { e.email = 'Veuillez saisir une adresse e-mail valide.'; }
+    if (!String(c.fonction || '').trim()) { e.fonction = 'Veuillez indiquer votre fonction, telle qu\'elle figurera sur le dossard.'; }
+    if (!String(c.entreprise || '').trim()) { e.entreprise = 'Veuillez indiquer votre entreprise, ou votre nom si vous exercez en nom propre.'; }
+    if (!c.consent) { e.consent = 'Votre accord est nécessaire pour poursuivre.'; }
+    return e;
+  }
+  function saisie() {
+    var c = {};
+    new FormData(form).forEach(function (v, k) { c[k] = v; });
+    c.consent = form.elements.consent.checked;
+    return c;
+  }
+
+  /* ---- Le pas à pas : trois groupes courts, un seul à l'écran ---- */
+  var groupes = $$('.pre-groupe', form), reperes = $$('.pre-etapes li', form);
+  var retour = $('.pre-retour', form), libelle = $('[data-libelle]', form), pas = 1;
+  function groupeDe(champ) {
+    var el = champ && champ.length && !champ.tagName ? champ[0] : champ;
+    return el && el.closest ? groupes.indexOf(el.closest('.pre-groupe')) + 1 : 0;
+  }
+  function va(n, focus) {
+    pas = Math.max(1, Math.min(groupes.length, n));
+    groupes.forEach(function (g, i) { g.classList.toggle('actif', i === pas - 1); });
+    reperes.forEach(function (li, i) {
+      li.classList.toggle('fait', i < pas - 1);
+      if (i === pas - 1) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
+    });
+    if (retour) { retour.hidden = pas === 1; }
+    if (libelle) { libelle.textContent = pas < groupes.length ? 'Continuer' : 'Réserver mon dossard'; }
+    if (focus) {
+      var cible = $('[aria-invalid=true]', groupes[pas - 1]) || $('input,select', groupes[pas - 1]);
+      if (cible) { cible.focus({ preventScroll: true }); }
+    }
+  }
+  // Les erreurs du groupe affiché, avant de passer au suivant.
+  function controle() {
+    var toutes = verifie(saisie()), ici = {};
+    Object.keys(toutes).forEach(function (k) { if (groupeDe(form.elements[k]) === pas) { ici[k] = toutes[k]; } });
+    if (!Object.keys(ici).length) { erreurs({}); return true; }
+    erreurs({ erreur: 'Certains champs appellent une correction.', champs: ici });
+    return false;
+  }
+  if (retour) { retour.addEventListener('click', function () { erreurs({}); va(pas - 1, true); }); }
+
   function local(methode, chemin, c) {
     var rep = function (status, corps) { corps._status = status; return Promise.resolve(corps); };
     var vague = window.roiVague ? window.roiVague() : { code: 'regulier', nom: 'Régulier', prix: 400 };
     if (chemin === 'api/sante') { return rep(200, { ok: true, vague: vague }); }
     if (chemin.indexOf('api/invitation') === 0) { return rep(404, { erreur: 'Aperçu sans serveur.' }); }
-    var email = String(c.email || '').trim().toLowerCase(), erreurs = {};
-    if (!String(c.prenom || '').trim()) { erreurs.prenom = 'Veuillez indiquer votre prénom.'; }
-    if (!String(c.nom || '').trim()) { erreurs.nom = 'Veuillez indiquer votre nom.'; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erreurs.email = 'Veuillez saisir une adresse e-mail valide.'; }
-    if (!String(c.fonction || '').trim()) { erreurs.fonction = 'Veuillez indiquer votre fonction, telle qu\'elle figurera sur le dossard.'; }
-    if (!String(c.entreprise || '').trim()) { erreurs.entreprise = 'Veuillez indiquer votre entreprise, ou votre nom si vous exercez en nom propre.'; }
-    if (!c.consent) { erreurs.consent = 'Votre accord est nécessaire pour poursuivre.'; }
+    var email = String(c.email || '').trim().toLowerCase(), erreurs = verifie(c);
     if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Certains champs appellent une correction.', champs: erreurs }); }
     var l = lit(CLE_LOCAL) || [];
     if (l.indexOf(email) >= 0) { return rep(409, { erreur: 'Cette adresse est déjà préinscrite.', champs: { email: 'Adresse déjà préinscrite : votre tarif est garanti.' } }); }
@@ -129,6 +172,7 @@
     // Un code d'invitation refusé n'a pas de champ à lui : il se lit en tête du formulaire.
     $('.form-msg', form).textContent = (rep.champs && rep.champs.invitation) || rep.erreur || '';
     // Le lecteur d'écran annonce l'erreur du champ qui reçoit le focus (aria-describedby).
+    if (premier && groupeDe(premier) && groupeDe(premier) !== pas) { va(groupeDe(premier)); }
     if (premier && premier.focus) { premier.focus(); }
   }
   function corrige(e) {
@@ -145,9 +189,10 @@
   /* ---- L'envoi ---- */
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var bouton = $('button[type=submit]', form), corps = {};
-    new FormData(form).forEach(function (v, k) { corps[k] = v; });
-    corps.consent = form.elements.consent.checked;
+    // « Continuer » (ou Entrée) : le groupe affiché est vérifié, puis le suivant s'ouvre.
+    if (!controle()) { return; }
+    if (pas < groupes.length) { va(pas + 1, true); return; }
+    var bouton = $('button[type=submit]', form), corps = saisie();
     // D'où vient la préinscription, quand le lien le dit (?utm_source=linkedin).
     corps.source = (new URLSearchParams(location.search).get('utm_source') || '').slice(0, 80);
     if (invitation) { corps.invitation = invitation; }
@@ -168,7 +213,7 @@
 
   /* « Ce n'est pas moi » : ce navigateur oublie la préinscription (elle reste enregistrée). */
   $$('[data-action="preOublier"]').forEach(function (b) {
-    b.addEventListener('click', function () { ecrit(CLE, null); form.reset(); affiche(null); form.elements.prenom.focus(); });
+    b.addEventListener('click', function () { ecrit(CLE, null); form.reset(); erreurs({}); va(1); affiche(null); form.elements.prenom.focus(); });
   });
 
   /* ---- Tout ce qui mène au formulaire ---- */
@@ -183,7 +228,7 @@
     if (a.getAttribute('data-distance')) { distance(a.getAttribute('data-distance')); }
     // Le bloc s'allume un instant, et le premier champ prend le focus sans faire sauter la page.
     bloc.classList.remove('eclat'); void bloc.offsetWidth; bloc.classList.add('eclat');
-    if (!form.hidden) { setTimeout(function () { form.elements.prenom.focus({ preventScroll: true }); }, 450); }
+    if (!form.hidden) { setTimeout(function () { va(pas, true); }, 450); }
   });
 
   // Le rappel du bas d'écran n'apparaît que lorsque le formulaire n'est plus visible.
@@ -193,6 +238,7 @@
     }, { threshold: 0 }).observe(bloc);
   }
 
+  va(1);
   affiche(lit(CLE));
   // Venu par le lien d'un membre (?invitation=CODE) : on dit qui invite, et le code part avec le formulaire.
   if (invitation) {

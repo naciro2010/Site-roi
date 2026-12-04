@@ -153,17 +153,16 @@
 <form id="f-preinscription" novalidate aria-labelledby="pre-titre">
 <p class="cap" style="margin:0;color:var(--terre)">Préinscription · Édition 01</p>
 <h2 id="pre-titre" class="t-h3 pre-titre" style="margin:.75rem 0 0">Réservez votre dossard.</h2>
-<p class="c-15" style="margin:1rem 0 0">Une minute suffit, <b>sans aucun règlement</b>. Vous garantissez le tarif de la vague en cours (<span data-t="pre.tarif">400&nbsp;€</span>) et votre profil est constitué dans l'application. Le règlement n'est sollicité qu'après validation de votre dossier.</p>
-<ol class="pre-etapes liste-nue" aria-label="Les étapes de votre admission">
-<li aria-current="step"><b>01</b>Préinscription</li>
-<li><b>02</b>Justificatif</li>
-<li><b>03</b>Validation</li>
-<li><b>04</b>Règlement</li>
+<p class="c-15" style="margin:1rem 0 0">Une minute suffit, <b>sans aucun règlement</b>. Vous garantissez le tarif de la vague en cours (<span data-t="pre.tarif">400&nbsp;€</span>) et votre profil est constitué dans l'application.</p>
+<ol class="pre-etapes liste-nue" aria-label="Les trois étapes de la préinscription">
+<li aria-current="step"><b>01</b>Vous</li>
+<li><b>02</b>Votre activité</li>
+<li><b>03</b>Votre course</li>
 </ol>
-<p class="champ-aide" style="margin:1.25rem 0 0">Tous les champs sont requis.</p>
 <p role="status" aria-live="polite" class="form-msg haut"></p>
 
-<fieldset class="pre-groupe">
+<div class="pre-pile">
+<fieldset class="pre-groupe actif">
 <legend class="pre-legende"><b>01</b>Vous</legend>
 <div class="pre-champs">
 <div><label for="pre-prenom" class="etq-champ">Prénom</label><input id="pre-prenom" required aria-describedby="pre-prenom-err" name="prenom" type="text" autocomplete="given-name" autocapitalize="words" maxlength="60" class="champ"><span id="pre-prenom-err" data-t="e.prenom" class="champ-err"></span></div>
@@ -175,11 +174,11 @@
 <fieldset class="pre-groupe">
 <legend class="pre-legende"><b>02</b>Votre activité</legend>
 <div class="pre-champs">
-<div><label for="pre-fonction" class="etq-champ">Fonction</label><input id="pre-fonction" required aria-describedby="pre-fonction-err pre-fonction-aide" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG…" maxlength="80" class="champ"><span id="pre-fonction-err" data-t="e.fonction" class="champ-err"></span><span id="pre-fonction-aide" class="champ-aide">Elle figurera sur votre dossard.</span></div>
+<div><label for="pre-fonction" class="etq-champ">Fonction</label><input id="pre-fonction" required aria-describedby="pre-fonction-err" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG…" maxlength="80" class="champ"><span id="pre-fonction-err" data-t="e.fonction" class="champ-err"></span></div>
 <div><label for="pre-entreprise" class="etq-champ">Entreprise</label><input id="pre-entreprise" required aria-describedby="pre-entreprise-err" name="entreprise" type="text" autocomplete="organization" maxlength="80" class="champ"><span id="pre-entreprise-err" data-t="e.entreprise" class="champ-err"></span></div>
 <div class="pre-large"><label for="pre-profil" class="etq-champ">Votre profil</label><select id="pre-profil" name="profil" class="champ"><option value="entrepreneur" selected>Entrepreneur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
 <div class="pre-large"><label for="pre-objectif" class="etq-champ">Votre objectif</label><select id="pre-objectif" name="objectif" aria-describedby="pre-objectif-aide" class="champ"><option value="vendre">Développer ma clientèle</option><option value="financer">Lever des fonds</option><option value="associer">Trouver un associé</option><option value="recruter">Recruter des talents</option><option value="pairs" selected>Échanger entre pairs</option></select></div>
-<p id="pre-objectif-aide" class="champ-aide pre-large" style="margin:-.75rem 0 0">Votre objectif oriente les rendez-vous d'affaires qui vous seront proposés l'après-midi.</p>
+<p id="pre-objectif-aide" class="champ-aide pre-large" style="margin:-.75rem 0 0">Il oriente les rendez-vous d'affaires qui vous seront proposés.</p>
 </div>
 </fieldset>
 
@@ -190,13 +189,17 @@
 <label><input type="radio" name="distance" value="10" checked><span>10 km</span></label>
 </div>
 <p id="pre-distance-aide" class="champ-aide">Départ commun à 10&nbsp;h pour les deux distances&nbsp;: la course se vit ensemble, à allure de conversation.</p>
-</fieldset>
-
-<label class="consent" style="margin-top:1.75rem;display:flex;gap:.875rem;align-items:flex-start;padding:1rem;cursor:pointer"><input type="checkbox" name="consent" required aria-describedby="pre-consent-err" style="flex:none;width:1.375rem;height:1.375rem;margin:.125rem 0 0;accent-color:var(--terre)"><span style="min-width:0;overflow-wrap:anywhere;font-size:.9375rem;line-height:1.5">J'accepte que R.O.I. traite ces informations afin d'instruire ma préinscription et de constituer mon profil dans l'application. Suppression sur simple demande à <a href="mailto:contact@runoninvestment.com" style="color:var(--terre)">contact@runoninvestment.com</a>.</span></label>
+<label class="consent" style="margin-top:1.25rem;display:flex;gap:.875rem;align-items:flex-start;padding:1rem;cursor:pointer"><input type="checkbox" name="consent" required aria-describedby="pre-consent-err" style="flex:none;width:1.375rem;height:1.375rem;margin:.125rem 0 0;accent-color:var(--terre)"><span style="min-width:0;overflow-wrap:anywhere;font-size:.9375rem;line-height:1.5">J'accepte que R.O.I. traite ces informations afin d'instruire ma préinscription et de constituer mon profil dans l'application. Suppression sur simple demande à <a href="mailto:contact@runoninvestment.com" style="color:var(--terre)">contact@runoninvestment.com</a>.</span></label>
 <span id="pre-consent-err" data-t="e.consent" class="champ-err"></span>
-<button type="submit" class="btn btn-terre" style="margin-top:1.5rem;width:100%;min-height:3.5rem;justify-content:space-between"><span>Réserver mon dossard</span><span aria-hidden="true">→</span></button>
+</fieldset>
+</div>
+
+<div class="pre-actions">
+<button type="button" class="btn btn-contour pre-retour" hidden><span aria-hidden="true">←</span><span>Retour</span></button>
+<button type="submit" class="btn btn-terre pre-envoi"><span data-libelle>Réserver mon dossard</span><span aria-hidden="true">→</span></button>
+</div>
 <ul class="pre-gages liste-nue">
-<li>Aucun règlement à ce stade</li>
+<li>Règlement après validation</li>
 <li>Tarif de la vague garanti</li>
 <li>Admission sur justificatif</li>
 </ul>
@@ -304,8 +307,8 @@
 <p class="note">Horaires indicatifs. Le programme définitif est adressé aux participants admis en amont de l'événement.</p>
 
 <div id="course" style="margin-top:var(--e-4);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--gouttiere)">
-<a href="#preinscription" data-distance="5" class="carte-lien" style="display:flex;flex-direction:column;gap:10px;padding:clamp(1.375rem,1rem + 1.6vw,2.25rem)"><span style="font:900 expanded clamp(2.5rem,4.6vw,3.75rem)/.9 Archivo,sans-serif;letter-spacing:-.035em">5<small style="margin-left:8px;font:600 .8125rem/1 Archivo,sans-serif;letter-spacing:.18em">KM</small></span><span class="cap-16">Départ commun · 10 h</span><span class="c-155">À courir ou à marcher d'un bon pas, sans exigence de chrono. La distance de celles et ceux qui privilégient la conversation.</span><span class="cap-s" style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;gap:12px"><span>Réserver mon dossard</span><span aria-hidden="true">→</span></span></a>
-<a href="#preinscription" data-distance="10" class="carte-lien" style="display:flex;flex-direction:column;gap:10px;padding:clamp(1.375rem,1rem + 1.6vw,2.25rem)"><span style="font:900 expanded clamp(2.5rem,4.6vw,3.75rem)/.9 Archivo,sans-serif;letter-spacing:-.035em">10<small style="margin-left:8px;font:600 .8125rem/1 Archivo,sans-serif;letter-spacing:.18em">KM</small></span><span class="cap-16">Départ commun · 10 h</span><span class="c-155">Le parcours de référence, au cœur des tours. Près d'une heure d'échanges avec les participants qui partagent votre allure.</span><span class="cap-s" style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;gap:12px"><span>Réserver mon dossard</span><span aria-hidden="true">→</span></span></a>
+<a href="#preinscription" data-distance="5" class="carte-lien" style="display:flex;flex-direction:column;gap:10px;padding:clamp(1.375rem,1rem + 1.6vw,2.25rem)"><span style="font:900 expanded clamp(2.5rem,4.6vw,3.75rem)/.9 Archivo,sans-serif;letter-spacing:-.035em">5<small style="margin-left:8px;font:600 .8125rem/1 Archivo,sans-serif;letter-spacing:.18em">KM</small></span><span class="cap-s">Départ commun · 10 h</span><span class="c-15">À courir ou à marcher d'un bon pas, sans exigence de chrono. La distance de celles et ceux qui privilégient la conversation.</span><span class="cap-s" style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;gap:12px"><span>Réserver mon dossard</span><span aria-hidden="true">→</span></span></a>
+<a href="#preinscription" data-distance="10" class="carte-lien" style="display:flex;flex-direction:column;gap:10px;padding:clamp(1.375rem,1rem + 1.6vw,2.25rem)"><span style="font:900 expanded clamp(2.5rem,4.6vw,3.75rem)/.9 Archivo,sans-serif;letter-spacing:-.035em">10<small style="margin-left:8px;font:600 .8125rem/1 Archivo,sans-serif;letter-spacing:.18em">KM</small></span><span class="cap-s">Départ commun · 10 h</span><span class="c-15">Le parcours de référence, au cœur des tours. Près d'une heure d'échanges avec les participants qui partagent votre allure.</span><span class="cap-s" style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;gap:12px"><span>Réserver mon dossard</span><span aria-hidden="true">→</span></span></a>
 </div>
 <p id="lieu" class="note"><b>Accès.</b> Métro ligne&nbsp;1, RER&nbsp;A, Transilien&nbsp;L, station La Défense Grande Arche. Le village ouvre à 8&nbsp;h pour le retrait des dossards, les consignes et les premières présentations.</p>
 </div>
@@ -433,19 +436,19 @@
 <p class="chapo">Sur le parcours, chacun porte le même dossard, quel que soit son titre. L'admission repose sur une activité professionnelle attestée et sur un objectif clairement énoncé&nbsp;: c'est ce qui garantit la tenue des échanges.</p>
 </div>
 <div style="margin-top:var(--e-3);border-bottom:1px solid var(--gris)">
-<div class="rangee"><span class="cap" style="color:var(--terre-clair)">01</span><span class="t-h5b">Entrepreneurs et indépendants</span><span class="c-155">Approcher des clients, des associés ou des investisseurs, et éprouver vos convictions au contact d'autres fondateurs.</span></div>
-<div class="rangee"><span class="cap" style="color:var(--terre-clair)">02</span><span class="t-h5b">Intrapreneurs et cadres</span><span class="c-155">Quitter le périmètre familier de votre organisation pour rencontrer jeunes entreprises, prestataires et partenaires.</span></div>
-<div class="rangee"><span class="cap" style="color:var(--terre-clair)">03</span><span class="t-h5b">Dirigeants et investisseurs</span><span class="c-155">Converser avec des pairs issus d'autres secteurs et examiner des opportunités de première main, sans intermédiaire.</span></div>
-<div class="rangee"><span class="cap" style="color:var(--terre-clair)">04</span><span class="t-h5b">Entreprises et équipes</span><span class="c-155">Engager vos collaborateurs sous les couleurs de votre maison, à partir de quatre participants. Inscriptions groupées&nbsp;: <a href="mailto:entreprises@runoninvestment.com" style="color:var(--terre-clair)">entreprises@runoninvestment.com</a>.</span></div>
+<div class="rangee"><span class="cap" style="color:var(--terre-clair)">01</span><span class="t-h5b">Entrepreneurs et indépendants</span><span class="c-15">Approcher des clients, des associés ou des investisseurs, et éprouver vos convictions au contact d'autres fondateurs.</span></div>
+<div class="rangee"><span class="cap" style="color:var(--terre-clair)">02</span><span class="t-h5b">Intrapreneurs et cadres</span><span class="c-15">Quitter le périmètre familier de votre organisation pour rencontrer jeunes entreprises, prestataires et partenaires.</span></div>
+<div class="rangee"><span class="cap" style="color:var(--terre-clair)">03</span><span class="t-h5b">Dirigeants et investisseurs</span><span class="c-15">Converser avec des pairs issus d'autres secteurs et examiner des opportunités de première main, sans intermédiaire.</span></div>
+<div class="rangee"><span class="cap" style="color:var(--terre-clair)">04</span><span class="t-h5b">Entreprises et équipes</span><span class="c-15">Engager vos collaborateurs sous les couleurs de votre maison, à partir de quatre participants. Inscriptions groupées&nbsp;: <a href="mailto:entreprises@runoninvestment.com" style="color:var(--terre-clair)">entreprises@runoninvestment.com</a>.</span></div>
 </div>
 <div id="acces-resume" style="margin-top:var(--e-4)">
 <h3 class="t-h3" style="margin:0">Admission sur justificatif.</h3>
 <p class="chapo" style="margin:18px 0 0;max-width:68ch">Votre préinscription enregistrée, <b>une seule pièce suffit</b> à valider votre dossier.</p>
 </div>
 <dl style="margin:var(--e-3) 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 32px">
-<div style="border-top:6px solid var(--craie);padding:14px 0 18px"><dt class="t-h5b">Dirigeant ou associé</dt><dd class="c-155" style="margin:8px 0 0">Un extrait Kbis de moins de trois mois.</dd></div>
-<div style="border-top:6px solid var(--craie);padding:14px 0 18px"><dt class="t-h5b">Indépendant</dt><dd class="c-155" style="margin:8px 0 0">Votre avis de situation SIRENE, délivré gratuitement en ligne.</dd></div>
-<div style="border-top:6px solid var(--craie);padding:14px 0 18px"><dt class="t-h5b">Salarié</dt><dd class="c-155" style="margin:8px 0 0">Une attestation de votre employeur, ou le parrainage d'un participant déjà admis.</dd></div>
+<div style="border-top:6px solid var(--craie);padding:14px 0 18px"><dt class="t-h5b">Dirigeant ou associé</dt><dd class="c-15" style="margin:8px 0 0">Un extrait Kbis de moins de trois mois.</dd></div>
+<div style="border-top:6px solid var(--craie);padding:14px 0 18px"><dt class="t-h5b">Indépendant</dt><dd class="c-15" style="margin:8px 0 0">Votre avis de situation SIRENE, délivré gratuitement en ligne.</dd></div>
+<div style="border-top:6px solid var(--craie);padding:14px 0 18px"><dt class="t-h5b">Salarié</dt><dd class="c-15" style="margin:8px 0 0">Une attestation de votre employeur, ou le parrainage d'un participant déjà admis.</dd></div>
 </dl>
 <a href="./pour-qui/" class="btn btn-contour-craie" style="margin-top:20px"><span>Profils, justificatifs et questions fréquentes</span><span aria-hidden="true">→</span></a>
 </div>
@@ -489,7 +492,7 @@
 <span class="t-h7" style="margin-top:8px">Équipes et entreprises</span>
 <span style="font-size:1rem">Dossards groupés, à partir de quatre collaborateurs</span>
 <span style="margin:14px 0 18px;font:900 expanded 1.5rem/1 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase">Sur devis</span>
-<a href="mailto:entreprises@runoninvestment.com?subject=Pack%20entreprise%20R.O.I.%20%C3%89dition%2001" class="lien-terre cap-16" style="margin-top:auto">Nous contacter →</a>
+<a href="mailto:entreprises@runoninvestment.com?subject=Pack%20entreprise%20R.O.I.%20%C3%89dition%2001" class="lien-terre cap-s" style="margin-top:auto">Nous contacter →</a>
 </div>
 </div>
 <p class="note" style="max-width:80ch"><b>Votre dossard comprend</b> la course chronométrée, le maillot technique R.O.I., la médaille, l'accès à l'Arena, le déjeuner, les rendez-vous d'affaires de l'après-midi, le cocktail du soir et l'application. Il demeure cessible jusqu'au jour de l'événement, sous réserve que la personne qui vous remplace fasse <a href="./pour-qui/#acces" style="color:var(--terre)">valider son dossier</a>.</p>
@@ -499,9 +502,9 @@
 <h3 class="t-h3" style="margin:0;text-wrap:balance">Les trois formules.</h3>
 <p class="note" style="max-width:80ch">La course est rigoureusement la même pour tous. Les formules se distinguent par ce qu'elles ouvrent en amont de l'événement et par la table à laquelle vous prenez place.</p>
 <dl style="margin:clamp(20px,3vw,32px) 0 0;border-bottom:1px solid var(--gris)">
-<div class="rangee sans-numero"><dt class="t-h5b">Dossard</dt><dd class="c-155" style="margin:0"><b>Tarif de la vague.</b> La journée dans son intégralité&nbsp;: course, Arena, déjeuner, rendez-vous d'affaires de l'après-midi, cocktail du soir et application.</dd></div>
-<div class="rangee sans-numero"><dt class="t-h5b">Premium</dt><dd class="c-155" style="margin:0"><b>Sur demande.</b> L'ensemble du Dossard, auquel s'ajoutent l'annuaire ouvert dès la validation de votre dossier, la prise de rendez-vous en amont de l'événement et le dîner assis du soir.</dd></div>
-<div class="rangee sans-numero"><dt class="t-h5b">Cercle</dt><dd class="c-155" style="margin:0"><b>Sur cooptation, 40 places.</b> L'ensemble du Premium, auquel s'ajoutent la table des investisseurs au déjeuner et des dossards à offrir à vos invités.</dd></div>
+<div class="rangee sans-numero"><dt class="t-h5b">Dossard</dt><dd class="c-15" style="margin:0"><b>Tarif de la vague.</b> La journée dans son intégralité&nbsp;: course, Arena, déjeuner, rendez-vous d'affaires de l'après-midi, cocktail du soir et application.</dd></div>
+<div class="rangee sans-numero"><dt class="t-h5b">Premium</dt><dd class="c-15" style="margin:0"><b>Sur demande.</b> L'ensemble du Dossard, auquel s'ajoutent l'annuaire ouvert dès la validation de votre dossier, la prise de rendez-vous en amont de l'événement et le dîner assis du soir.</dd></div>
+<div class="rangee sans-numero"><dt class="t-h5b">Cercle</dt><dd class="c-15" style="margin:0"><b>Sur cooptation, 40 places.</b> L'ensemble du Premium, auquel s'ajoutent la table des investisseurs au déjeuner et des dossards à offrir à vos invités.</dd></div>
 </dl>
 <p class="note" style="max-width:80ch">Premium et Cercle se sollicitent depuis votre espace, une fois votre dossier constitué.</p>
 </div>
@@ -515,7 +518,7 @@
 <p class="chapo" style="flex:1 1 420px;margin:0;max-width:64ch">Édition 01 · Paris La Défense · Septembre 2027. La préinscription demande une minute et n'engage aucun règlement avant la validation de votre dossier.</p>
 <div style="display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center">
 <a href="#preinscription" class="btn btn-craie"><span>Réserver mon dossard</span><span aria-hidden="true">→</span></a>
-<a href="./connexion/" class="cap-16" style="color:var(--craie)">Déjà inscrit&nbsp;? Accéder à mon espace</a>
+<a href="./connexion/" class="cap-s" style="color:var(--craie)">Déjà inscrit&nbsp;? Accéder à mon espace</a>
 </div>
 </div>
 </div>
