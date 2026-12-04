@@ -63,14 +63,7 @@
       var rep = function (status, corps) { corps._status = status; corps._local = true; return Promise.resolve(corps); };
       if (methode === 'POST' && chemin === '/api/inscription') {
         var email = String(d.email || '').trim().toLowerCase();
-        var erreurs = {};
-        if (!String(d.prenom || '').trim()) { erreurs.prenom = 'Veuillez indiquer votre prénom.'; }
-        if (!String(d.nom || '').trim()) { erreurs.nom = 'Veuillez indiquer votre nom.'; }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erreurs.email = 'Veuillez saisir une adresse e-mail valide.'; }
-        if (String(d.mdp || '').length < 8) { erreurs.mdp = 'Huit caractères au minimum.'; }
-        if (!String(d.fonction || '').trim()) { erreurs.fonction = 'Veuillez indiquer votre fonction, telle qu\'elle figurera sur le dossard.'; }
-        if (!String(d.entreprise || '').trim()) { erreurs.entreprise = 'Veuillez indiquer votre entreprise, ou votre nom si vous exercez en nom propre.'; }
-        if (!d.consent) { erreurs.consent = 'Votre accord est nécessaire pour poursuivre.'; }
+        var erreurs = verifieInscription(d);
         if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Certains champs appellent une correction.', champs: erreurs }); }
         if (l.some(function (c) { return c.email === email; })) { return rep(409, { erreur: 'Un compte existe déjà avec cette adresse.', champs: { email: 'Adresse déjà utilisée. Veuillez vous connecter.' } }); }
         var now = new Date().toISOString();
@@ -117,6 +110,19 @@
   };
 
   /* ------------------------------------------------------------ Helpers ---- */
+  /* Les règles de saisie du dossier, les mêmes que celles du serveur (Echanges.kt). */
+  function verifieInscription(d) {
+    var e = {};
+    if (!String(d.prenom || '').trim()) { e.prenom = 'Veuillez indiquer votre prénom.'; }
+    if (!String(d.nom || '').trim()) { e.nom = 'Veuillez indiquer votre nom.'; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '').trim())) { e.email = 'Veuillez saisir une adresse e-mail valide.'; }
+    if (String(d.mdp || '').length < 8) { e.mdp = 'Huit caractères au minimum.'; }
+    if (!String(d.fonction || '').trim()) { e.fonction = 'Veuillez indiquer votre fonction, telle qu\'elle figurera sur le dossard.'; }
+    if (!String(d.entreprise || '').trim()) { e.entreprise = 'Veuillez indiquer votre entreprise, ou votre nom si vous exercez en nom propre.'; }
+    if (!d.consent) { e.consent = 'Votre accord est nécessaire pour poursuivre.'; }
+    return e;
+  }
+
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
   function racine() { return document.body.getAttribute('data-racine') || '../'; }
@@ -176,7 +182,48 @@
     if (rep.erreur && !rep.champs && form.id === 'f-connexion') {
       $$('input', form).forEach(function (i) { i.setAttribute('aria-invalid', 'true'); });
     }
+    if (premier && form.roiPas) { form.roiPas.vers(premier); }
     if (premier) { premier.focus(); }
+  }
+
+  /* Le pas à pas : les groupes .pre-groupe d'un formulaire, un seul à l'écran
+     (même système que la préinscription de l'accueil). */
+  function pasAPas(form, verifie) {
+    var groupes = $$('.pre-groupe', form), reperes = $$('.pre-etapes li', form);
+    var retour = $('.pre-retour', form), libelle = $('[data-libelle]', form), fin = libelle ? libelle.textContent : '', pas = 1;
+    var groupeDe = function (champ) {
+      var c = champ && champ.length && !champ.tagName ? champ[0] : champ;
+      return c && c.closest ? groupes.indexOf(c.closest('.pre-groupe')) + 1 : 0;
+    };
+    var va = function (n, focus) {
+      pas = Math.max(1, Math.min(groupes.length, n));
+      groupes.forEach(function (g, i) { g.classList.toggle('actif', i === pas - 1); });
+      reperes.forEach(function (li, i) {
+        li.classList.toggle('fait', i < pas - 1);
+        if (i === pas - 1) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
+      });
+      if (retour) { retour.hidden = pas === 1; }
+      if (libelle) { libelle.textContent = pas < groupes.length ? 'Continuer' : fin; }
+      if (focus) {
+        var cible = $('[aria-invalid=true]', groupes[pas - 1]) || $('input,select', groupes[pas - 1]);
+        if (cible) { cible.focus({ preventScroll: true }); }
+      }
+    };
+    if (retour) { retour.addEventListener('click', function () { afficheErreurs(form, {}); va(pas - 1, true); }); }
+    va(1);
+    return form.roiPas = {
+      // Vrai quand le groupe affiché est juste ; sinon ses erreurs s'affichent.
+      controle: function () {
+        var toutes = verifie(), ici = {};
+        Object.keys(toutes).forEach(function (k) { if (groupeDe(form.elements[k]) === pas) { ici[k] = toutes[k]; } });
+        if (!Object.keys(ici).length) { afficheErreurs(form, {}); return true; }
+        afficheErreurs(form, { erreur: 'Certains champs appellent une correction.', champs: ici });
+        return false;
+      },
+      dernier: function () { return pas === groupes.length; },
+      suivant: function () { va(pas + 1, true); },
+      vers: function (champ) { var g = groupeDe(champ); if (g && g !== pas) { va(g); } }
+    };
   }
   // Dès qu'on corrige un champ, son message s'efface.
   function ecouteCorrections(form) {
@@ -261,6 +308,7 @@
     fInscription.addEventListener('input', apercu);
     fInscription.addEventListener('change', apercu);
     ecouteCorrections(fInscription);
+    var etapes = pasAPas(fInscription, function () { return verifieInscription(donnees(fInscription)); });
     apercu();
     api.appel('GET', '/api/sante').then(noteModeLocal).catch(function () { /* la note attendra l'envoi */ });
     if (preLocale && preLocale.reference) { reprend(preLocale); }
@@ -273,6 +321,9 @@
 
     fInscription.addEventListener('submit', function (e) {
       e.preventDefault();
+      // « Continuer » (ou Entrée) : l'étape affichée est vérifiée, puis la suivante s'ouvre.
+      if (!etapes.controle()) { return; }
+      if (!etapes.dernier()) { etapes.suivant(); return; }
       enCours(fInscription, true);
       api.appel('POST', '/api/inscription', donnees(fInscription)).then(function (rep) {
         noteModeLocal();
