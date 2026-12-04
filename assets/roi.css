@@ -38,7 +38,9 @@ p{text-wrap:pretty}
 @supports (font-size-adjust:0.5){body{font-size-adjust:0.526}}
 a{color:var(--terre)}
 a:hover{color:var(--encre)}
-img{max-width:100%}
+img,svg,video{max-width:100%}
+img,video{height:auto}
+h1,h2,h3{text-wrap:balance}
 b,strong{font-weight:600}
 button,input,select{font-family:inherit}
 [hidden]{display:none!important}
@@ -51,7 +53,7 @@ button,input,select{font-family:inherit}
 
 /* ------------------------------------------------------------------- Nav -- */
 .nav{position:sticky;top:0;z-index:50;background:var(--craie);color:var(--encre);border-bottom:2px solid var(--encre)}
-.nav-in{max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,48px);min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.nav-in{max-width:1320px;margin:0 auto;padding:0 max(clamp(20px,4vw,48px),env(safe-area-inset-right,0px)) 0 max(clamp(20px,4vw,48px),env(safe-area-inset-left,0px));min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 /* Le logotype ROI (R, O en piste à trois couloirs, I) est un masque : il prend
    la couleur du texte. logo-s.svg est le dessin des petites tailles, logo.svg
    celui des grandes (.logo-xl). La hauteur se règle par height. */
@@ -84,12 +86,12 @@ span.logo,div.logo{color:inherit}
 }
 
 /* ------------------------------------------------------------ Primitives -- */
-.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(clamp(20px,4vw,48px),env(safe-area-inset-right,0px)) 0 max(clamp(20px,4vw,48px),env(safe-area-inset-left,0px))}
 .sec{padding:var(--e-5) 0}
 .fond-encre{background:var(--encre);color:var(--craie)}
 .fond-craie{background:var(--craie);color:var(--encre)}
 .fond-terre{background:var(--terre);color:var(--craie)}
-.btn{display:inline-flex;align-items:center;min-height:52px;border-radius:999px;font:600 .8125rem/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;gap:12px;padding:0 26px;box-sizing:border-box;text-decoration:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;max-width:100%;min-height:52px;border-radius:999px;font:600 .8125rem/1.25 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;gap:12px;padding:.5rem 26px;box-sizing:border-box;text-decoration:none;cursor:pointer}
 .btn-terre{background:var(--terre);border:2px solid var(--terre);color:var(--craie)}
 .btn-terre:hover{background:var(--encre);border-color:var(--encre)}
 .btn-terre-inv{background:var(--terre);border:2px solid var(--terre);color:var(--craie)}
@@ -121,7 +123,7 @@ span.logo,div.logo{color:inherit}
 .champ:focus{outline:3px solid var(--terre);outline-offset:2px}
 .champ::placeholder{color:var(--encre);opacity:.58}
 /* Les listes déroulantes : le chevron de la charte à la place de celui du système. */
-select.champ{appearance:none;-webkit-appearance:none;padding-right:2.75rem;text-overflow:ellipsis;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23111111' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;background-size:.75rem auto}
+select.champ{appearance:none;-webkit-appearance:none;padding-left:.75rem;padding-right:2.25rem;text-overflow:ellipsis;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23111111' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;background-size:.75rem auto}
 /* L'aide d'un champ : une ligne discrète sous la saisie, reliée par aria-describedby. */
 .champ-aide{display:block;margin:.5rem 0 0;font-size:.9375rem;line-height:1.45}
 @media (prefers-reduced-motion:reduce){.champ{transition:none}}
@@ -199,18 +201,23 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 .formule-btn[disabled]{cursor:default}
 .formule-btn:not([disabled]):hover{background:var(--encre);color:var(--craie)}
 
+/* Le dossard : le prénom se règle sur la largeur du dossard, jamais coupé en deux. */
+.dossard{container-type:inline-size}
+.dossard-nom{font:900 expanded clamp(1.75rem,6vw,4.25rem)/.95 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase;white-space:nowrap}
+@supports (font-size:1cqi){.dossard-nom{font-size:clamp(1.5rem,15cqi,4.25rem)}}
+
 /* Préinscription : le bloc du hero, le choix de distance, le rappel fixe. */
-.hero-grille{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);grid-template-rows:auto 1fr;grid-template-areas:"texte pre" "faits pre";gap:clamp(24px,3.4vw,44px) clamp(28px,4vw,64px);align-items:start}
+.hero-grille{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(400px,.9fr);grid-template-rows:auto 1fr;grid-template-areas:"texte pre" "faits pre";gap:clamp(24px,3.4vw,44px) clamp(28px,4vw,64px);align-items:start}
 .hero-texte{grid-area:texte}
 .hero-faits{grid-area:faits}
 .pre{grid-area:pre}
-@media (max-width:63.6875em){.hero-grille{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"texte" "pre" "faits"}}
+@media (max-width:69.9375em){.hero-grille{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"texte" "pre" "faits"}}
 .pre{color:var(--encre);border:2px solid var(--encre);box-shadow:10px 10px 0 var(--encre);scroll-margin-top:calc(var(--nav-h) + 16px)}
-.pre{container-type:inline-size}
+.pre{container-type:inline-size;min-width:0;box-sizing:border-box;padding:clamp(1rem,.2rem + 4vw,2.75rem)}
 .pre-titre{font-size:clamp(1.5rem,1.1rem + 2.4vw,2.25rem)}
 @supports (font-size:1cqi){.pre-titre{font-size:clamp(1.5rem,7.2cqi,2.25rem)}}
 .pre-champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem 1rem}
-@container (max-width:17rem){.pre-champs{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:22rem){.pre-champs{grid-template-columns:minmax(0,1fr)}}
 .pre :focus-visible{outline-color:var(--terre)}
 .pre-large{grid-column:1/-1}
 /* Les étapes de l'admission, en tête du formulaire : où l'on en est, et ce qui suit. */
@@ -239,9 +246,11 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 /* Sur petit écran, un rappel reste en bas dès que le formulaire sort de la vue (classe posée par preinscription.js). */
 .cta-fixe{display:none}
 @media (max-width:69.9375em){
-  .cta-fixe{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 clamp(20px,4vw,48px) env(safe-area-inset-bottom);background:var(--encre);color:var(--craie);font:600 .8125rem/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transform:translateY(105%);transition:transform .2s ease-out}
+  .cta-fixe{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 max(clamp(20px,4vw,48px),env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(clamp(20px,4vw,48px),env(safe-area-inset-left,0px));background:var(--encre);color:var(--craie);font:600 .8125rem/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transform:translateY(105%);transition:transform .2s ease-out}
   .cta-fixe.visible{transform:none}
-  body:has(.cta-fixe.visible) footer{padding-bottom:5.5rem}
+  body:has(.cta-fixe.visible) footer{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom,0px))}
+  /* Un champ ou un lien qui prend le focus ne reste pas caché sous le rappel. */
+  html:has(.cta-fixe.visible){scroll-padding-bottom:calc(4.5rem + env(safe-area-inset-bottom,0px))}
   .cta-fixe:hover{background:var(--terre);color:var(--craie)}
 }
 @media (prefers-reduced-motion:reduce){.cta-fixe{transition:none}.pre.eclat{animation:none}}
@@ -292,6 +301,19 @@ button.btn[disabled],button.btn[aria-busy=true]{opacity:.6;cursor:progress}
 /* Les sections sous la ligne de flottaison ne sont calculées qu'à l'approche. */
 @supports (content-visibility:auto){
   .sec.differee{content-visibility:auto;contain-intrinsic-size:auto none auto 900px}
+}
+
+/* ------------------------------------------------------------- Tactile --
+   Au doigt, chaque cible mesure au moins 44 px : liens du pied de page, retour
+   à l'accueil, logotype, petits boutons. À la souris, rien ne change. */
+@media (pointer:coarse){
+  footer a,main a.cap-16,main a.cap-lien{display:inline-flex;align-items:center;min-height:44px}
+  footer ul.liste-nue{gap:0!important}
+  .mini-btn{min-height:44px}
+  .faq-q{min-height:44px;box-sizing:border-box}
+  .coche{width:24px;height:24px}
+  /* Le logotype est un masque : la zone tactile s'étend par la marge intérieure, le dessin reste à sa taille. */
+  .nav a.logo{box-sizing:content-box;padding:10px 0;background-clip:content-box;-webkit-mask-origin:content-box;mask-origin:content-box;-webkit-mask-clip:content-box;mask-clip:content-box}
 }
 
 /* FAQ */

@@ -2,7 +2,7 @@
 <html lang="fr" class="no-js">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <title>R.O.I. · Run On Investment · Course et rencontres d'affaires à La Défense</title>
 <meta name="description" content="R.O.I. réunit dirigeants, entrepreneurs, investisseurs et décideurs à Paris La Défense : une course de 5 ou 10 km, départ commun, puis un après-midi de rendez-vous d'affaires dans l'Arena. Édition 01, septembre 2027. Préinscriptions ouvertes.">
@@ -149,7 +149,7 @@
 </dl>
 </div>
 
-<div id="preinscription" class="pre fond-craie" style="min-width:0;box-sizing:border-box;padding:clamp(1.5rem,1rem + 2vw,2.75rem)">
+<div id="preinscription" class="pre fond-craie">
 <form id="f-preinscription" novalidate aria-labelledby="pre-titre">
 <p class="cap" style="margin:0;color:var(--terre)">Préinscription · Édition 01</p>
 <h2 id="pre-titre" class="t-h3 pre-titre" style="margin:.75rem 0 0">Réservez votre dossard.</h2>
@@ -177,7 +177,7 @@
 <div class="pre-champs">
 <div><label for="pre-fonction" class="etq-champ">Fonction</label><input id="pre-fonction" required aria-describedby="pre-fonction-err pre-fonction-aide" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG…" maxlength="80" class="champ"><span id="pre-fonction-err" data-t="e.fonction" class="champ-err"></span><span id="pre-fonction-aide" class="champ-aide">Elle figurera sur votre dossard.</span></div>
 <div><label for="pre-entreprise" class="etq-champ">Entreprise</label><input id="pre-entreprise" required aria-describedby="pre-entreprise-err" name="entreprise" type="text" autocomplete="organization" maxlength="80" class="champ"><span id="pre-entreprise-err" data-t="e.entreprise" class="champ-err"></span></div>
-<div class="pre-large"><label for="pre-profil" class="etq-champ">Votre profil</label><select id="pre-profil" name="profil" class="champ"><option value="entrepreneur" selected>Entrepreneur, fondateur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial, business developer</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
+<div class="pre-large"><label for="pre-profil" class="etq-champ">Votre profil</label><select id="pre-profil" name="profil" class="champ"><option value="entrepreneur" selected>Entrepreneur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
 <div class="pre-large"><label for="pre-objectif" class="etq-champ">Votre objectif</label><select id="pre-objectif" name="objectif" aria-describedby="pre-objectif-aide" class="champ"><option value="vendre">Développer ma clientèle</option><option value="financer">Lever des fonds</option><option value="associer">Trouver un associé</option><option value="recruter">Recruter des talents</option><option value="pairs" selected>Échanger entre pairs</option></select></div>
 <p id="pre-objectif-aide" class="champ-aide pre-large" style="margin:-.75rem 0 0">Votre objectif oriente les rendez-vous d'affaires qui vous seront proposés l'après-midi.</p>
 </div>
@@ -321,10 +321,10 @@
 <p class="chapo">La ligne franchie, l'Arena accueille le déjeuner, les rendez-vous, les prises de parole et la soirée. <b>Vous sollicitez un créneau depuis l'application&nbsp;; la rencontre se confirme dès lors que votre interlocuteur y consent à son tour.</b></p>
 </div>
 <div id="arrivee" style="margin-top:var(--e-3);display:flex;flex-wrap:wrap;gap:36px clamp(32px,6vw,96px);align-items:center">
-<div role="img" aria-label="Maquette du dossard : un prénom et un métier en grand, le numéro en petit. Édition 01, 10 km, Paris La Défense." class="fond-craie" style="flex:1 1 320px;min-width:0;max-width:520px;overflow-wrap:anywhere;box-sizing:border-box;position:relative;padding:clamp(36px,5vw,52px) clamp(30px,5vw,48px)">
+<div role="img" aria-label="Maquette du dossard : un prénom et un métier en grand, le numéro en petit. Édition 01, 10 km, Paris La Défense." class="fond-craie dossard" style="flex:1 1 320px;min-width:0;max-width:520px;box-sizing:border-box;position:relative;padding:clamp(36px,5vw,52px) clamp(30px,5vw,48px)">
 <i class="oeillet" style="top:10px;left:10px"></i><i class="oeillet" style="top:10px;right:10px"></i><i class="oeillet" style="bottom:10px;left:10px"></i><i class="oeillet" style="bottom:10px;right:10px"></i>
 <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><span class="logo" style="height:19px"></span><span style="font:600 .6875rem/1 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase">Éd. 01 · 10 km</span></div>
-<p style="margin:clamp(20px,3vw,30px) 0 0;font:900 expanded clamp(2.25rem,6vw,4.25rem)/.95 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase">Prénom</p>
+<p class="dossard-nom" style="margin:clamp(20px,3vw,30px) 0 0">Prénom</p>
 <p style="margin:10px 0 0;font-size:clamp(1.375rem,3vw,2rem);line-height:1.2">Votre métier</p>
 <p class="cap-s18" style="margin:clamp(22px,3vw,30px) 0 0;border-top:2px solid var(--encre);padding-top:12px;display:flex;justify-content:space-between;gap:12px"><span>Paris La Défense</span><span>N° 1042</span></p>
 </div>
