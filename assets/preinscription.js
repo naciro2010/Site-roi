@@ -64,9 +64,8 @@
   function note(classe, titre, texte) {
     if ($('.' + classe, form)) { return; }
     var p = d.createElement('p'), b = d.createElement('b');
-    p.className = classe + ' c-15';
-    p.style.cssText = 'margin:14px 0 0;border:2px solid var(--terre);padding:10px 12px';
-    b.className = 'cap-s'; b.style.color = 'var(--terre)'; b.textContent = titre + ' ';
+    p.className = classe + ' encart';
+    b.className = 'cap-s c-terre'; b.textContent = titre + ' ';
     p.appendChild(b); p.appendChild(d.createTextNode(texte));
     form.insertBefore(p, $('.form-msg', form));
   }

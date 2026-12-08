@@ -124,7 +124,7 @@
 <a href="./pour-qui/">Pour qui</a>
 <a href="#dossards" data-section="dossards">Tarifs</a>
 <a class="nav-compte" href="./connexion/">Connexion</a>
-<a class="nav-cta" href="#preinscription">Se préinscrire</a>
+<a class="btn btn-terre btn-s" href="#preinscription">Se préinscrire</a>
 </nav>
 </div>
 <div class="nav-progres" aria-hidden="true"></div>
@@ -133,65 +133,65 @@
 <main id="top">
 
 <section aria-label="R.O.I. Run On Invest" class="fond-terre">
-<div style="max-width:1320px;margin:0 auto;padding:clamp(24px,3.4vw,44px) clamp(20px,4vw,48px) clamp(32px,4vw,56px)">
-<div class="cap" style="display:flex;justify-content:space-between;gap:6px 32px;flex-wrap:wrap"><span>Édition 01 · Paris La Défense · Septembre 2027</span><span>Préinscriptions ouvertes</span></div>
-<div class="hero-grille" style="margin-top:var(--e-3)">
-<div class="hero-texte" style="min-width:0">
-<h1 style="margin:0;font:900 expanded clamp(1.875rem,5.2vw,4.75rem)/.94 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase;text-wrap:balance">On court le matin. On parle business l'après-midi.</h1>
-<p class="chapo" style="margin:clamp(20px,2.6vw,32px) 0 0;max-width:54ch;text-wrap:pretty">R.O.I. réunit dirigeants, entrepreneurs, cadres et investisseurs autour d'une course à La Défense (5&nbsp;km, 10&nbsp;km ou semi-marathon), suivie d'un après-midi de rendez-vous dans l'Arena.</p>
+<div class="wrap pt-g pb-e3">
+<div class="cap gap-y-2 gap-x-6 flex retour entre"><span>Édition 01 · Paris La Défense · Septembre 2027</span><span>Préinscriptions ouvertes</span></div>
+<div class="hero-grille mt-e3">
+<div class="hero-texte min-0">
+<h1 class="titre-xl equilibre m-0">On court le matin. On parle business l'après-midi.</h1>
+<p class="chapo soigne m-0 mt-e2 mesure-s">R.O.I. réunit dirigeants, entrepreneurs, cadres et investisseurs autour d'une course à La Défense (5&nbsp;km, 10&nbsp;km ou semi-marathon), suivie d'un après-midi de rendez-vous dans l'Arena.</p>
 </div>
-<div class="hero-faits" style="min-width:0">
-<dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 24px;border-top:2px solid var(--craie)">
-<div style="padding:14px 0 6px"><dt class="cap-s18">Matin</dt><dd class="t-h6b" style="margin:6px 0 0">5 km · 10 km · semi</dd></div>
-<div style="padding:14px 0 6px"><dt class="cap-s18">Arrivée commune</dt><dd class="t-h6b" style="margin:6px 0 0">Arena · 11 h – 11 h 30</dd></div>
-<div style="padding:14px 0 6px"><dt class="cap-s18">Après-midi</dt><dd class="t-h6b" style="margin:6px 0 0">Rendez-vous sur double accord</dd></div>
-<div style="padding:14px 0 6px"><dt class="cap-s18">Objectif</dt><dd class="t-h6b" style="margin:6px 0 0">10 000 participants vérifiés</dd></div>
+<div class="hero-faits min-0">
+<dl class="m-0 gap-y-0 gap-x-5 grid cols-m trait-craie-h">
+<div class="p-0 pt-4 pb-2"><dt class="cap-s">Matin</dt><dd class="titre-xs m-0 mt-2">5 km · 10 km · semi</dd></div>
+<div class="p-0 pt-4 pb-2"><dt class="cap-s">Arrivée commune</dt><dd class="titre-xs m-0 mt-2">Arena · 11 h – 11 h 30</dd></div>
+<div class="p-0 pt-4 pb-2"><dt class="cap-s">Après-midi</dt><dd class="titre-xs m-0 mt-2">Rendez-vous sur double accord</dd></div>
+<div class="p-0 pt-4 pb-2"><dt class="cap-s">Objectif</dt><dd class="titre-xs m-0 mt-2">10 000 participants vérifiés</dd></div>
 </dl>
 </div>
 
-<div id="preinscription" class="pre fond-craie" style="min-width:0;box-sizing:border-box;padding:clamp(1.5rem,1rem + 2vw,2.75rem)">
+<div class="pre fond-craie p-g min-0 bordure-incluse" id="preinscription">
 <form id="f-preinscription" novalidate aria-labelledby="pre-titre">
-<p class="cap" style="margin:0;color:var(--terre)">Préinscription · Édition 01</p>
-<h2 id="pre-titre" class="t-h3 pre-titre" style="margin:.75rem 0 0">Réserve ton dossard.</h2>
-<p class="c-15" style="margin:1rem 0 0">Une minute, <b>sans paiement</b>. Tu bloques le tarif de la vague en cours (<span data-t="pre.tarif">400&nbsp;€</span>) et ton profil est prêt dans l'app. Tu ne paieras qu'une fois ton dossier validé.</p>
+<p class="cap c-terre m-0">Préinscription · Édition 01</p>
+<h2 class="titre-m m-0 mt-3" id="pre-titre">Réserve ton dossard.</h2>
+<p class="texte m-0 mt-4">Une minute, <b>sans paiement</b>. Tu bloques le tarif de la vague en cours (<span data-t="pre.tarif">400&nbsp;€</span>) et ton profil est prêt dans l'app. Tu ne paieras qu'une fois ton dossier validé.</p>
 <p role="status" aria-live="polite" class="form-msg haut"></p>
 <div class="pre-champs">
 <div><label for="pre-prenom" class="etq-champ">Prénom</label><input id="pre-prenom" required aria-describedby="pre-prenom-err" name="prenom" type="text" autocomplete="given-name" class="champ"><span id="pre-prenom-err" data-t="e.prenom" class="champ-err"></span></div>
 <div><label for="pre-nom" class="etq-champ">Nom</label><input id="pre-nom" required aria-describedby="pre-nom-err" name="nom" type="text" autocomplete="family-name" class="champ"><span id="pre-nom-err" data-t="e.nom" class="champ-err"></span></div>
-<div style="grid-column:1/-1"><label for="pre-email" class="etq-champ">E-mail professionnel</label><input id="pre-email" enterkeyhint="next" required aria-describedby="pre-email-err" name="email" type="email" autocomplete="email" inputmode="email" class="champ"><span id="pre-email-err" data-t="e.email" class="champ-err"></span></div>
+<div class="toute-ligne"><label for="pre-email" class="etq-champ">E-mail professionnel</label><input id="pre-email" enterkeyhint="next" required aria-describedby="pre-email-err" name="email" type="email" autocomplete="email" inputmode="email" class="champ"><span id="pre-email-err" data-t="e.email" class="champ-err"></span></div>
 <div><label for="pre-fonction" class="etq-champ">Poste ou activité</label><input id="pre-fonction" required aria-describedby="pre-fonction-err" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG…" class="champ"><span id="pre-fonction-err" data-t="e.fonction" class="champ-err"></span></div>
 <div><label for="pre-entreprise" class="etq-champ">Entreprise</label><input id="pre-entreprise" required aria-describedby="pre-entreprise-err" name="entreprise" type="text" autocomplete="organization" class="champ"><span id="pre-entreprise-err" data-t="e.entreprise" class="champ-err"></span></div>
-<div><label for="pre-profil" class="etq-champ">Ton profil</label><select id="pre-profil" name="profil" class="champ" style="padding:0 10px"><option value="entrepreneur" selected>Entrepreneur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Dirigeant</option><option value="commercial">Commercial</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
-<div><label for="pre-objectif" class="etq-champ">Ton objectif principal</label><select id="pre-objectif" name="objectif" class="champ" style="padding:0 10px"><option value="recruter">Recruter</option><option value="financer">Lever des fonds</option><option value="vendre">Trouver des clients</option><option value="associer">T'associer</option><option value="pairs" selected>Échanger entre pairs</option></select></div>
+<div><label for="pre-profil" class="etq-champ">Ton profil</label><select class="champ p-0 px-3" id="pre-profil" name="profil"><option value="entrepreneur" selected>Entrepreneur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Dirigeant</option><option value="commercial">Commercial</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
+<div><label for="pre-objectif" class="etq-champ">Ton objectif principal</label><select class="champ p-0 px-3" id="pre-objectif" name="objectif"><option value="recruter">Recruter</option><option value="financer">Lever des fonds</option><option value="vendre">Trouver des clients</option><option value="associer">T'associer</option><option value="pairs" selected>Échanger entre pairs</option></select></div>
 </div>
-<fieldset style="border:0;margin:1.25rem 0 0;padding:0;min-width:0">
-<legend class="etq-champ" style="padding:0">Distance envisagée</legend>
+<fieldset class="groupe mt-5">
+<legend class="etq-champ p-0">Distance envisagée</legend>
 <div class="seg">
 <label><input type="radio" name="distance" value="5"><span>5 km</span></label>
 <label><input type="radio" name="distance" value="10" checked><span>10 km</span></label>
 <label><input type="radio" name="distance" value="21"><span>Semi</span></label>
 </div>
 </fieldset>
-<label class="consent" style="margin-top:1.5rem;display:flex;gap:.875rem;align-items:flex-start;padding:1rem;cursor:pointer"><input type="checkbox" name="consent" required aria-describedby="pre-consent-err" style="flex:none;width:1.375rem;height:1.375rem;margin:.125rem 0 0;accent-color:var(--terre)"><span style="min-width:0;overflow-wrap:anywhere;font-size:.9375rem;line-height:1.5">J'accepte que R.O.I. utilise ces informations pour traiter ma préinscription et créer mon profil dans l'app. Suppression sur simple demande à <a href="mailto:contact@runoninvestment.com" style="color:var(--terre)">contact@runoninvestment.com</a>.</span></label>
+<label class="consent p-4 mt-5 gap-4 flex ai-debut"><input class="m-0 mt-1 fixe" type="checkbox" name="consent" required aria-describedby="pre-consent-err"><span class="t-3 lh-texte coupe min-0">J'accepte que R.O.I. utilise ces informations pour traiter ma préinscription et créer mon profil dans l'app. Suppression sur simple demande à <a class="c-terre" href="mailto:contact@runoninvestment.com">contact@runoninvestment.com</a>.</span></label>
 <span id="pre-consent-err" data-t="e.consent" class="champ-err"></span>
-<button type="submit" class="btn btn-terre" style="margin-top:1.5rem;width:100%;min-height:3.5rem;justify-content:space-between"><span>Bloquer mon tarif</span><span aria-hidden="true">→</span></button>
-<p style="margin:14px 0 0;font-size:.9375rem">Déjà un compte&nbsp;? <a href="./connexion/" style="color:var(--terre);font-weight:600">Se connecter</a></p>
+<button class="btn btn-terre mt-5 entre large" type="submit"><span>Bloquer mon tarif</span><span aria-hidden="true">→</span></button>
+<p class="t-3 m-0 mt-4">Déjà un compte&nbsp;? <a class="gras c-terre" href="./connexion/">Se connecter</a></p>
 </form>
 
-<div id="pre-ok" hidden tabindex="-1" style="outline:0">
-<p class="cap" style="margin:0;color:var(--terre)">✓ Préinscription</p>
-<h2 class="t-h3 pre-titre" style="margin:.75rem 0 0;overflow-wrap:anywhere">C'est enregistré<span data-t="pre.prenom"></span>.</h2>
-<dl style="margin:18px 0 0;border-top:2px solid var(--encre)">
+<div id="pre-ok" class="sans-contour" hidden tabindex="-1">
+<p class="cap c-terre m-0">✓ Préinscription</p>
+<h2 class="titre-m coupe m-0 mt-3">C'est enregistré<span data-t="pre.prenom"></span>.</h2>
+<dl class="m-0 mt-4 trait-h">
 <div class="fiche-ligne"><dt class="fiche-dt">Référence</dt><dd class="fiche-dd" data-t="pre.reference"></dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Distance</dt><dd class="fiche-dd" data-t="pre.distance"></dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Tarif bloqué</dt><dd class="fiche-dd" data-t="pre.vague"></dd></div>
 </dl>
-<p class="c-15" style="margin:16px 0 0"><b>Rien à régler aujourd'hui.</b> Conserve ta référence&nbsp;: avec ton e-mail, elle te permet de retrouver ton dossier. Le règlement te sera demandé une fois ton profil validé.</p>
-<div style="margin-top:18px;display:grid;gap:10px">
-<a id="pre-app" href="https://www.runoninvestment.com/app/" target="_blank" rel="noopener" class="btn btn-terre" style="justify-content:space-between"><span>Ouvrir l'app</span><span aria-hidden="true">→</span></a>
-<a id="pre-dossier" href="./inscription/" class="btn btn-contour" style="justify-content:space-between"><span>Finaliser mon dossier</span><span aria-hidden="true">→</span></a>
+<p class="texte m-0 mt-4"><b>Rien à régler aujourd'hui.</b> Conserve ta référence&nbsp;: avec ton e-mail, elle te permet de retrouver ton dossier. Le règlement te sera demandé une fois ton profil validé.</p>
+<div class="mt-4 gap-3 grid">
+<a class="btn btn-terre entre" id="pre-app" href="https://www.runoninvestment.com/app/" target="_blank" rel="noopener"><span>Ouvrir l'app</span><span aria-hidden="true">→</span></a>
+<a class="btn btn-contour entre" id="pre-dossier" href="./inscription/"><span>Finaliser mon dossier</span><span aria-hidden="true">→</span></a>
 </div>
-<p style="margin:14px 0 0;font-size:.9375rem"><button type="button" data-action="preOublier" class="lien-bouton">Ce n'est pas moi</button></p>
+<p class="t-3 m-0 mt-4"><button type="button" data-action="preOublier" class="btn-lien">Ce n'est pas moi</button></p>
 </div>
 </div>
 </div>
@@ -200,14 +200,14 @@
 
 <section id="manifeste" class="sec fond-encre">
 <div class="wrap">
-<p class="cap" style="margin:0;color:var(--terre-clair)">01 · Le principe</p>
-<h2 class="t-h2" style="margin:var(--e-1) 0 0;text-wrap:balance">Pourquoi courir avant de se rencontrer&nbsp;?</h2>
-<div style="margin-top:var(--e-3);display:flex;flex-wrap:wrap;gap:32px clamp(32px,5vw,80px);align-items:flex-start">
-<figure style="flex:1 1 280px;max-width:440px;margin:0"><img src="./assets/img/affiche-3e-km.jpg" width="1200" height="1481" loading="lazy" alt="Affiche R.O.I. Des coureurs montent les escaliers de La Défense au petit matin. Texte : « Au 3e km, plus personne ne joue un rôle. »" style="display:block;width:100%;height:auto;filter:grayscale(1) contrast(1.08)"></figure>
-<div style="flex:1.6 1 380px;min-width:0">
-<p style="margin:0;padding-bottom:clamp(18px,2.4vw,28px);font-size:clamp(1.1875rem,2vw,1.625rem);line-height:1.35;text-wrap:pretty">Dans un salon classique, tout le monde récite son pitch derrière un badge. <b>Au bout de trois kilomètres, le vernis tombe</b>&nbsp;: il ne reste que l'effort et les gens qui avancent à ton rythme.</p>
-<p style="margin:0;padding:clamp(1.375rem,1rem + 1.6vw,2.25rem) 0;border-top:1px solid var(--gris);font-size:clamp(1.1875rem,2vw,1.625rem);line-height:1.35;text-wrap:pretty">Sur un 10&nbsp;km, tu passes près d'une heure aux côtés des mêmes personnes. Quand tu franchis la ligne d'arrivée, la glace est déjà brisée.</p>
-<p style="margin:0;padding-top:clamp(18px,2.4vw,28px);border-top:1px solid var(--gris);font-size:clamp(1.1875rem,2vw,1.625rem);line-height:1.35;text-wrap:pretty"><b style="color:var(--terre-clair)">L'après-midi prend le relais au même endroit, dans l'Arena</b>, avec des échanges plus directs et plus utiles.</p>
+<p class="cap c-terre-clair m-0">01 · Le principe</p>
+<h2 class="titre-l equilibre m-0 mt-e1">Pourquoi courir avant de se rencontrer&nbsp;?</h2>
+<div class="mt-e3 gap-y-6 gap-x-e3 flex retour ai-debut">
+<figure class="m-0 base-s max-s"><img class="affiche" src="./assets/img/affiche-3e-km.jpg" width="1200" height="1481" loading="lazy" alt="Affiche R.O.I. Des coureurs montent les escaliers de La Défense au petit matin. Texte : « Au 3e km, plus personne ne joue un rôle. »"></figure>
+<div class="base-l pousse-2 min-0">
+<p class="t-5 lh-dense soigne m-0 pb-e2">Dans un salon classique, tout le monde récite son pitch derrière un badge. <b>Au bout de trois kilomètres, le vernis tombe</b>&nbsp;: il ne reste que l'effort et les gens qui avancent à ton rythme.</p>
+<p class="t-5 lh-dense soigne m-0 p-0 py-g filet-h">Sur un 10&nbsp;km, tu passes près d'une heure aux côtés des mêmes personnes. Quand tu franchis la ligne d'arrivée, la glace est déjà brisée.</p>
+<p class="t-5 lh-dense soigne m-0 pt-e2 filet-h"><b class="c-terre-clair">L'après-midi prend le relais au même endroit, dans l'Arena</b>, avec des échanges plus directs et plus utiles.</p>
 </div>
 </div>
 </div>
@@ -217,71 +217,71 @@
 <div class="wrap">
 <div class="entete">
 <div>
-<p class="cap" style="margin:0;color:var(--terre)">02 · La journée</p>
-<h2 class="t-h2" style="margin:var(--e-1) 0 0;text-wrap:balance">Des départs échelonnés pour arriver ensemble.</h2>
+<p class="cap c-terre m-0">02 · La journée</p>
+<h2 class="titre-l equilibre m-0 mt-e1">Des départs échelonnés pour arriver ensemble.</h2>
 </div>
 <p class="chapo">Départ au pied de la Grande Arche, arrivée à l'intérieur de l'Arena. Les longues distances et les allures les plus tranquilles s'élancent en premier&nbsp;: <b>tout le monde franchit la ligne entre 11&nbsp;h et 11&nbsp;h&nbsp;30</b>, et l'après-midi démarre pour tous en même temps.</p>
 </div>
 
-<div id="anim-journee" style="margin-top:var(--e-3);border:2px solid var(--encre);padding:clamp(18px,2.6vw,32px)">
-<div style="display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-start;justify-content:space-between">
-<div style="flex:1 1 320px;min-width:0">
-<p class="cap" style="margin:0">Programme indicatif · <span data-jr="lieu" style="color:var(--terre)">Arena de La Défense</span></p>
-<p data-jr="legende" aria-live="off" style="margin:8px 0 0;min-height:2.8em;font-size:clamp(1.0625rem,1.6vw,1.3125rem);line-height:1.4;font-weight:500">Cocktail et soirée, ouverts à tous les participants.</p>
+<div class="p-e2 mt-e3 trait" id="anim-journee">
+<div class="gap-y-4 gap-x-6 flex retour entre ai-debut">
+<div class="base-m min-0">
+<p class="cap m-0">Programme indicatif · <span class="c-terre" data-jr="lieu">Arena de La Défense</span></p>
+<p class="frise-legende t-5 lh-dense gras m-0 mt-2" data-jr="legende" aria-live="off">Cocktail et soirée, ouverts à tous les participants.</p>
 </div>
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px">
-<b data-jr="heure" style="font:900 expanded clamp(1.875rem,3.6vw,3rem)/1 Archivo,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums">20:00</b>
-<button type="button" data-jr="play" data-action="jouerJ" class="pilule" style="min-width:104px">Pause</button>
+<div class="gap-4 flex retour ai-centre">
+<b class="titre-m chiffres-fixes" data-jr="heure">20:00</b>
+<button class="btn btn-contour btn-s frise-lecture" type="button" data-jr="play" data-action="jouerJ">Pause</button>
 </div>
 </div>
-<div aria-hidden="true" style="position:relative;height:30px;margin-top:22px;border-bottom:2px solid var(--encre)">
+<div class="frise mt-5" aria-hidden="true">
 
-<button type="button" tabindex="-1" data-jr-seg="1" data-seg="0" style="position:absolute;top:0;bottom:6px;left:3.846%;width:9.615%;padding:0;border:0;background:var(--gris);cursor:pointer;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--terre)"></i></button>
+<span class="creneau" data-jr-seg="1" data-seg="0"><i></i></span>
 
-<button type="button" tabindex="-1" data-jr-seg="1" data-seg="1" style="position:absolute;top:0;bottom:6px;left:13.462%;width:17.308%;padding:0;border:0;background:var(--gris);cursor:pointer;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--terre)"></i></button>
+<span class="creneau" data-jr-seg="1" data-seg="1"><i></i></span>
 
-<button type="button" tabindex="-1" data-jr-seg="1" data-seg="2" style="position:absolute;top:0;bottom:6px;left:30.769%;width:3.846%;padding:0;border:0;background:var(--gris);cursor:pointer;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--terre)"></i></button>
+<span class="creneau" data-jr-seg="1" data-seg="2"><i></i></span>
 
-<button type="button" tabindex="-1" data-jr-seg="1" data-seg="3" style="position:absolute;top:0;bottom:6px;left:34.615%;width:7.692%;padding:0;border:0;background:var(--gris);cursor:pointer;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--terre)"></i></button>
+<span class="creneau" data-jr-seg="1" data-seg="3"><i></i></span>
 
-<button type="button" tabindex="-1" data-jr-seg="1" data-seg="4" style="position:absolute;top:0;bottom:6px;left:42.308%;width:11.538%;padding:0;border:0;background:var(--gris);cursor:pointer;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--terre)"></i></button>
+<span class="creneau" data-jr-seg="1" data-seg="4"><i></i></span>
 
-<button type="button" tabindex="-1" data-jr-seg="1" data-seg="5" style="position:absolute;top:0;bottom:6px;left:53.846%;width:23.077%;padding:0;border:0;background:var(--gris);cursor:pointer;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--terre)"></i></button>
+<span class="creneau" data-jr-seg="1" data-seg="5"><i></i></span>
 
-<button type="button" tabindex="-1" data-jr-seg="1" data-seg="6" style="position:absolute;top:0;bottom:6px;left:78.846%;width:5.769%;padding:0;border:0;background:var(--gris);cursor:pointer;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--terre)"></i></button>
+<span class="creneau" data-jr-seg="1" data-seg="6"><i></i></span>
 
-<button type="button" tabindex="-1" data-jr-seg="1" data-seg="7" style="position:absolute;top:0;bottom:6px;left:88.462%;width:11.538%;padding:0;border:0;background:var(--gris);cursor:pointer;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--terre)"></i></button>
+<span class="creneau" data-jr-seg="1" data-seg="7"><i></i></span>
 
 </div>
-<div aria-hidden="true" style="position:relative;height:20px;margin-top:6px;font:600 .625rem/1.4 Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase">
-<span style="position:absolute;left:0.000%;transform:none;white-space:nowrap">7 h</span><span style="position:absolute;left:15.385%;transform:translateX(-50%);white-space:nowrap">9 h</span><span style="position:absolute;left:30.769%;transform:translateX(-50%);white-space:nowrap">11 h</span><span style="position:absolute;left:46.154%;transform:translateX(-50%);white-space:nowrap">13 h</span><span style="position:absolute;left:61.538%;transform:translateX(-50%);white-space:nowrap">15 h</span><span style="position:absolute;left:76.923%;transform:translateX(-50%);white-space:nowrap">17 h</span><span style="position:absolute;left:92.308%;transform:translateX(-50%);white-space:nowrap">19 h</span>
+<div class="frise-heures cap-s mt-2" aria-hidden="true">
+<span>7 h</span><span>9 h</span><span>11 h</span><span>13 h</span><span>15 h</span><span>17 h</span><span>19 h</span>
 </div>
-<div class="puces" style="margin-top:1.25rem">
+<div class="puces mt-5">
 
-<button type="button" data-jr-chip="1" data-seg="0" class="puce">7 h 30 · Ouverture du village</button>
+<button type="button" data-jr-chip="1" data-seg="0" class="btn btn-contour btn-s">7 h 30 · Ouverture du village</button>
 
-<button type="button" data-jr-chip="1" data-seg="1" class="puce">8 h 45 · Premiers départs</button>
+<button type="button" data-jr-chip="1" data-seg="1" class="btn btn-contour btn-s">8 h 45 · Premiers départs</button>
 
-<button type="button" data-jr-chip="1" data-seg="2" class="puce">11 h · Arrivées</button>
+<button type="button" data-jr-chip="1" data-seg="2" class="btn btn-contour btn-s">11 h · Arrivées</button>
 
-<button type="button" data-jr-chip="1" data-seg="3" class="puce">11 h 30 · Café et récupération</button>
+<button type="button" data-jr-chip="1" data-seg="3" class="btn btn-contour btn-s">11 h 30 · Café et récupération</button>
 
-<button type="button" data-jr-chip="1" data-seg="4" class="puce">12 h 30 · Déjeuner</button>
+<button type="button" data-jr-chip="1" data-seg="4" class="btn btn-contour btn-s">12 h 30 · Déjeuner</button>
 
-<button type="button" data-jr-chip="1" data-seg="5" class="puce">14 h · Rendez-vous</button>
+<button type="button" data-jr-chip="1" data-seg="5" class="btn btn-contour btn-s">14 h · Rendez-vous</button>
 
-<button type="button" data-jr-chip="1" data-seg="6" class="puce">17 h 15 · Prises de parole</button>
+<button type="button" data-jr-chip="1" data-seg="6" class="btn btn-contour btn-s">17 h 15 · Prises de parole</button>
 
-<button type="button" data-jr-chip="1" data-seg="7" class="puce">18 h 30 · Cocktail et soirée</button>
+<button type="button" data-jr-chip="1" data-seg="7" class="btn btn-contour btn-s">18 h 30 · Cocktail et soirée</button>
 
 </div>
 </div>
 <p class="note">Horaires indicatifs. Le programme définitif est communiqué aux participants admis avant l'événement.</p>
 
-<div id="course" style="margin-top:var(--e-4);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--gouttiere)">
-<a href="#preinscription" data-distance="5" class="carte-lien" style="display:flex;flex-direction:column;gap:10px;padding:clamp(1.375rem,1rem + 1.6vw,2.25rem)"><span style="font:900 expanded clamp(2.5rem,4.6vw,3.75rem)/.9 Archivo,sans-serif;letter-spacing:-.035em">5<small style="margin-left:8px;font:600 .8125rem/1 Archivo,sans-serif;letter-spacing:.18em">KM</small></span><span class="cap-16">Départs dès 10 h 30</span><span class="c-155">Accessible à tous, en courant ou en marche rapide, sans chrono minimum.</span><span class="cap-s" style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;gap:12px"><span>Me préinscrire</span><span aria-hidden="true">→</span></span></a>
-<a href="#preinscription" data-distance="10" class="carte-lien" style="display:flex;flex-direction:column;gap:10px;padding:clamp(1.375rem,1rem + 1.6vw,2.25rem)"><span style="font:900 expanded clamp(2.5rem,4.6vw,3.75rem)/.9 Archivo,sans-serif;letter-spacing:-.035em">10<small style="margin-left:8px;font:600 .8125rem/1 Archivo,sans-serif;letter-spacing:.18em">KM</small></span><span class="cap-16">Départs dès 9 h 55</span><span class="c-155">Le parcours central, au cœur des tours. Environ une heure pour la majorité des coureurs.</span><span class="cap-s" style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;gap:12px"><span>Me préinscrire</span><span aria-hidden="true">→</span></span></a>
-<a href="#preinscription" data-distance="21" class="carte-lien" style="display:flex;flex-direction:column;gap:10px;padding:clamp(1.375rem,1rem + 1.6vw,2.25rem)"><span style="font:900 expanded clamp(2.5rem,4.6vw,3.75rem)/.9 Archivo,sans-serif;letter-spacing:-.035em">21,1<small style="margin-left:8px;font:600 .8125rem/1 Archivo,sans-serif;letter-spacing:.18em">KM</small></span><span class="cap-16">Semi · départs dès 8 h 45</span><span class="c-155">Distance officielle, sur parcours fermé à la circulation.</span><span class="cap-s" style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;gap:12px"><span>Me préinscrire</span><span aria-hidden="true">→</span></span></a>
+<div class="mt-e4 gap-g grid cols-l" id="course">
+<a class="carte-lien p-g gap-3 flex col" href="#preinscription" data-distance="5"><span class="chiffre">5<small class="cap ml-2">KM</small></span><span class="cap-s">Départs dès 10 h 30</span><span class="texte">Accessible à tous, en courant ou en marche rapide, sans chrono minimum.</span><span class="cap-s mt-auto pt-3 gap-3 flex entre"><span>Me préinscrire</span><span aria-hidden="true">→</span></span></a>
+<a class="carte-lien p-g gap-3 flex col" href="#preinscription" data-distance="10"><span class="chiffre">10<small class="cap ml-2">KM</small></span><span class="cap-s">Départs dès 9 h 55</span><span class="texte">Le parcours central, au cœur des tours. Environ une heure pour la majorité des coureurs.</span><span class="cap-s mt-auto pt-3 gap-3 flex entre"><span>Me préinscrire</span><span aria-hidden="true">→</span></span></a>
+<a class="carte-lien p-g gap-3 flex col" href="#preinscription" data-distance="21"><span class="chiffre">21,1<small class="cap ml-2">KM</small></span><span class="cap-s">Semi · départs dès 8 h 45</span><span class="texte">Distance officielle, sur parcours fermé à la circulation.</span><span class="cap-s mt-auto pt-3 gap-3 flex entre"><span>Me préinscrire</span><span aria-hidden="true">→</span></span></a>
 </div>
 <p id="lieu" class="note"><b>Accès.</b> Métro ligne&nbsp;1, RER&nbsp;A, Transilien&nbsp;L, station La Défense Grande Arche. Le village ouvre à 7&nbsp;h&nbsp;30 pour le retrait des dossards et les consignes.</p>
 </div>
@@ -291,29 +291,29 @@
 <div class="wrap">
 <div class="entete">
 <div>
-<p class="cap" style="margin:0">03 · L'après-midi</p>
-<h2 class="t-h2" style="margin:var(--e-1) 0 0;text-wrap:balance">Des rendez-vous choisis, jamais subis.</h2>
+<p class="cap m-0">03 · L'après-midi</p>
+<h2 class="titre-l equilibre m-0 mt-e1">Des rendez-vous choisis, jamais subis.</h2>
 </div>
 <p class="chapo">Une fois la ligne franchie, tout se passe dans l'Arena&nbsp;: déjeuner, rendez-vous, prises de parole et soirée. <b>Tu demandes un créneau depuis l'app, et la rencontre est confirmée dès que l'autre personne valide aussi.</b></p>
 </div>
-<div id="arrivee" style="margin-top:var(--e-3);display:flex;flex-wrap:wrap;gap:36px clamp(32px,6vw,96px);align-items:center">
-<div role="img" aria-label="Maquette du dossard : un prénom et un métier en grand, le numéro en petit. Édition 01, 10 km, Paris La Défense." class="fond-craie" style="flex:1 1 320px;min-width:0;max-width:520px;overflow-wrap:anywhere;box-sizing:border-box;position:relative;padding:clamp(36px,5vw,52px) clamp(30px,5vw,48px)">
-<i class="oeillet" style="top:10px;left:10px"></i><i class="oeillet" style="top:10px;right:10px"></i><i class="oeillet" style="bottom:10px;left:10px"></i><i class="oeillet" style="bottom:10px;right:10px"></i>
-<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><span class="logo" style="height:19px"></span><span style="font:600 .6875rem/1 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase">Éd. 01 · 10 km</span></div>
-<p style="margin:clamp(20px,3vw,30px) 0 0;font:900 expanded clamp(2.25rem,6vw,4.25rem)/.95 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase">Prénom</p>
-<p style="margin:10px 0 0;font-size:clamp(1.375rem,3vw,2rem);line-height:1.2">Ton métier</p>
-<p class="cap-s18" style="margin:clamp(22px,3vw,30px) 0 0;border-top:2px solid var(--encre);padding-top:12px;display:flex;justify-content:space-between;gap:12px"><span>Paris La Défense</span><span>N° 1042</span></p>
+<div class="mt-e3 gap-y-6 gap-x-e4 flex retour ai-centre" id="arrivee">
+<div class="fond-craie coupe p-e3 base-m min-0 max-m bordure-incluse rel" role="img" aria-label="Maquette du dossard : un prénom et un métier en grand, le numéro en petit. Édition 01, 10 km, Paris La Défense.">
+<i class="oeillet"></i><i class="oeillet"></i><i class="oeillet"></i><i class="oeillet"></i>
+<div class="gap-3 flex entre ai-fin"><span class="logo logo-s"></span><span class="cap-s">Éd. 01 · 10 km</span></div>
+<p class="chiffre m-0 mt-e2">Prénom</p>
+<p class="t-6 lh-serre m-0 mt-3">Ton métier</p>
+<p class="cap-s m-0 mt-e2 pt-3 gap-3 flex entre trait-h"><span>Paris La Défense</span><span>N° 1042</span></p>
 </div>
-<div style="flex:1 1 320px;min-width:0">
-<h3 class="t-h3" style="margin:0;text-wrap:balance">Le dossard remplace le badge.</h3>
-<p class="chapo" style="margin:20px 0 0;max-width:52ch">En grand, ton prénom et ton métier. Le numéro et la puce de chronométrage restent discrets. Après la course, tu gardes <b>ce même dossard</b> pour l'après-midi, et l'app complète ton profil&nbsp;: ton entreprise et ce que tu viens chercher.</p>
+<div class="base-m min-0">
+<h3 class="titre-m equilibre m-0">Le dossard remplace le badge.</h3>
+<p class="chapo m-0 mt-5 mesure-s">En grand, ton prénom et ton métier. Le numéro et la puce de chronométrage restent discrets. Après la course, tu gardes <b>ce même dossard</b> pour l'après-midi, et l'app complète ton profil&nbsp;: ton entreprise et ce que tu viens chercher.</p>
 </div>
 </div>
 <div class="regles partie">
-<div style="border-top:2px solid var(--craie);padding-top:1.25rem"><span class="cap-bas">01</span><h3>Double accord</h3><p class="c-15">Aucun rendez-vous, aucune mise en relation sans validation des deux côtés.</p></div>
-<div style="border-top:2px solid var(--craie);padding-top:1.25rem"><span class="cap-bas">02</span><h3>Refus silencieux</h3><p class="c-15">Une demande restée sans réponse expire sans alerte. Personne n'a à se justifier.</p></div>
-<div style="border-top:2px solid var(--craie);padding-top:1.25rem"><span class="cap-bas">03</span><h3>Zéro stand commercial</h3><p class="c-15">Aucun mètre carré n'est vendu à des exposants. L'Arena est dédiée aux rencontres&nbsp;: des bornes de rendez-vous et des espaces d'échange.</p></div>
-<div style="border-top:2px solid var(--craie);padding-top:1.25rem"><span class="cap-bas">04</span><h3>Durée libre</h3><p class="c-15">Un rendez-vous fixe une heure et une borne. Si le courant passe, personne ne vient vous interrompre au bout de dix minutes.</p></div>
+<div class="pt-5 trait-craie-h"><span class="cap-s">01</span><h3 class="titre-xs">Double accord</h3><p class="texte">Aucun rendez-vous, aucune mise en relation sans validation des deux côtés.</p></div>
+<div class="pt-5 trait-craie-h"><span class="cap-s">02</span><h3 class="titre-xs">Refus silencieux</h3><p class="texte">Une demande restée sans réponse expire sans alerte. Personne n'a à se justifier.</p></div>
+<div class="pt-5 trait-craie-h"><span class="cap-s">03</span><h3 class="titre-xs">Zéro stand commercial</h3><p class="texte">Aucun mètre carré n'est vendu à des exposants. L'Arena est dédiée aux rencontres&nbsp;: des bornes de rendez-vous et des espaces d'échange.</p></div>
+<div class="pt-5 trait-craie-h"><span class="cap-s">04</span><h3 class="titre-xs">Durée libre</h3><p class="texte">Un rendez-vous fixe une heure et une borne. Si le courant passe, personne ne vient vous interrompre au bout de dix minutes.</p></div>
 </div>
 </div>
 </section>
@@ -322,76 +322,76 @@
 <div class="wrap">
 <div class="entete">
 <div>
-<p class="cap" style="margin:0;color:var(--terre)">04 · L'app R.O.I.</p>
-<h2 class="t-h2" style="margin:var(--e-1) 0 0;text-wrap:balance">Ta course, tes rendez-vous et tes contacts au même endroit.</h2>
+<p class="cap c-terre m-0">04 · L'app R.O.I.</p>
+<h2 class="titre-l equilibre m-0 mt-e1">Ta course, tes rendez-vous et tes contacts au même endroit.</h2>
 </div>
 <p class="chapo">L'application t'accompagne le jour J et après l'événement. <b>Dès ta préinscription, ton profil est prêt</b>&nbsp;: prénom, métier, entreprise, objectif. Le jour J, tu retrouves qui a couru à côté de toi, tu gères tes créneaux et tu échanges par messagerie sans donner ton numéro ni ton e-mail. Avec la formule Premium, l'annuaire et les demandes de rendez-vous ouvrent avant l'événement.</p>
 </div>
-<div style="margin-top:var(--e-3);display:flex;flex-wrap:wrap;gap:40px clamp(32px,6vw,96px);align-items:flex-start">
-<div style="flex:1.3 1 360px;min-width:0">
-<ul class="liste-nue" style="margin:0;border-bottom:2px solid var(--encre)">
+<div class="mt-e3 gap-y-7 gap-x-e4 flex retour ai-debut">
+<div class="base-m pousse-2 min-0">
+<ul class="liste-nue m-0 trait-b">
 
-<li><button type="button" aria-pressed="true" data-onglet="0" class="onglet" style="width:100%;box-sizing:border-box;text-align:left;display:flex;gap:16px;align-items:flex-start;padding:18px 16px;border:0;border-top:2px solid var(--encre);cursor:pointer;font:inherit"><span style="font:600 .75rem/1.6 Archivo,sans-serif;letter-spacing:.18em">01</span><span style="flex:1;min-width:0"><span class="t-h6b" style="display:block">Ta course</span><span style="display:block;margin-top:4px;font-size:1rem;line-height:1.45">Chrono, allure, sas de départ, et les participants qui ont couru à tes côtés.</span></span><span aria-hidden="true">→</span></button></li>
+<li><button class="onglet" type="button" aria-pressed="true" data-onglet="0"><span class="cap-s lh-texte">01</span><span class="pousse min-0"><span class="titre-xs bloc-ligne">Ta course</span><span class="t-3 lh-dense mt-1 bloc-ligne">Chrono, allure, sas de départ, et les participants qui ont couru à tes côtés.</span></span><span aria-hidden="true">→</span></button></li>
 
-<li><button type="button" aria-pressed="false" data-onglet="1" class="onglet" style="width:100%;box-sizing:border-box;text-align:left;display:flex;gap:16px;align-items:flex-start;padding:18px 16px;border:0;border-top:2px solid var(--encre);cursor:pointer;font:inherit"><span style="font:600 .75rem/1.6 Archivo,sans-serif;letter-spacing:.18em">02</span><span style="flex:1;min-width:0"><span class="t-h6b" style="display:block">Tes rendez-vous</span><span style="display:block;margin-top:4px;font-size:1rem;line-height:1.45">Demandes envoyées, reçues et confirmées, avec la borne et l'horaire.</span></span><span aria-hidden="true">→</span></button></li>
+<li><button class="onglet" type="button" aria-pressed="false" data-onglet="1"><span class="cap-s lh-texte">02</span><span class="pousse min-0"><span class="titre-xs bloc-ligne">Tes rendez-vous</span><span class="t-3 lh-dense mt-1 bloc-ligne">Demandes envoyées, reçues et confirmées, avec la borne et l'horaire.</span></span><span aria-hidden="true">→</span></button></li>
 
-<li><button type="button" aria-pressed="false" data-onglet="2" class="onglet" style="width:100%;box-sizing:border-box;text-align:left;display:flex;gap:16px;align-items:flex-start;padding:18px 16px;border:0;border-top:2px solid var(--encre);cursor:pointer;font:inherit"><span style="font:600 .75rem/1.6 Archivo,sans-serif;letter-spacing:.18em">03</span><span style="flex:1;min-width:0"><span class="t-h6b" style="display:block">Tes échanges</span><span style="display:block;margin-top:4px;font-size:1rem;line-height:1.45">Messagerie intégrée. Tes coordonnées restent masquées tant que tu ne décides pas de les partager.</span></span><span aria-hidden="true">→</span></button></li>
+<li><button class="onglet" type="button" aria-pressed="false" data-onglet="2"><span class="cap-s lh-texte">03</span><span class="pousse min-0"><span class="titre-xs bloc-ligne">Tes échanges</span><span class="t-3 lh-dense mt-1 bloc-ligne">Messagerie intégrée. Tes coordonnées restent masquées tant que tu ne décides pas de les partager.</span></span><span aria-hidden="true">→</span></button></li>
 
 </ul>
-<div style="margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px">
-<div><h3 class="cap" style="margin:0 0 8px;color:var(--terre)">Visible par les participants</h3><p style="margin:0;font-size:1.0625rem;line-height:1.6">Prénom, nom, métier, entreprise<br>Ton objectif<br>Les kilomètres courus ensemble</p></div>
-<div><h3 class="cap" style="margin:0 0 8px;color:var(--terre)">Toujours privé</h3><p style="margin:0;font-size:1.0625rem;line-height:1.6">E-mail et téléphone<br>SIREN et justificatifs d'admission</p></div>
+<div class="mt-6 gap-5 grid cols-m">
+<div><h3 class="cap c-terre m-0 mb-2">Visible par les participants</h3><p class="t-3 lh-corps m-0">Prénom, nom, métier, entreprise<br>Ton objectif<br>Les kilomètres courus ensemble</p></div>
+<div><h3 class="cap c-terre m-0 mb-2">Toujours privé</h3><p class="t-3 lh-corps m-0">E-mail et téléphone<br>SIREN et justificatifs d'admission</p></div>
 </div>
-<div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:12px"><a href="#preinscription" class="btn btn-terre"><span>Se préinscrire</span><span aria-hidden="true">→</span></a><a href="https://www.runoninvestment.com/app/" target="_blank" rel="noopener" class="lien-app btn btn-contour"><span>Ouvrir l'app</span><span aria-hidden="true">→</span></a></div>
-<p style="margin:16px 0 0;font-size:.9375rem">Aperçu de l'application (données fictives).</p>
+<div class="mt-6 gap-3 flex retour"><a href="#preinscription" class="btn btn-terre"><span>Se préinscrire</span><span aria-hidden="true">→</span></a><a href="https://www.runoninvestment.com/app/" target="_blank" rel="noopener" class="lien-app btn btn-contour"><span>Ouvrir l'app</span><span aria-hidden="true">→</span></a></div>
+<p class="t-3 m-0 mt-4">Aperçu de l'application (données fictives).</p>
 </div>
-<div role="group" aria-label="Démonstration de l'app R.O.I." style="flex:0 1 340px;min-width:0;margin:0 auto;box-sizing:border-box;background:var(--encre);border-radius:42px;padding:12px">
-<div class="fond-craie" style="border-radius:30px;overflow:hidden;display:flex;flex-direction:column;height:620px;font-size:.9375rem;line-height:1.4">
-<div aria-hidden="true" style="display:flex;justify-content:space-between;padding:12px 22px 4px;font:600 .75rem/1 Archivo,sans-serif"><span>9:41</span><span>5G</span></div>
-<div style="display:flex;justify-content:space-between;align-items:baseline;padding:8px 18px 12px;border-bottom:2px solid var(--encre)"><b data-t="telTitre" class="t-h6b">Ma course</b><span class="logo" style="height:11px"></span></div>
-<div style="flex:1;overflow:auto;padding:14px 18px">
+<div class="tel" role="group" aria-label="Démonstration de l'app R.O.I.">
+<div class="tel-ecran fond-craie">
+<div class="tel-etat" aria-hidden="true"><span>9:41</span><span>5G</span></div>
+<div class="p-0 pt-2 pb-3 px-4 flex entre ai-base trait-b"><b data-t="telTitre" class="titre-xs">Ma course</b><span class="logo logo-xs"></span></div>
+<div class="p-4 pousse">
 
 <div role="tabpanel" aria-label="Ma course" data-if="p0">
-<p class="cap-xs" style="margin:0;color:var(--terre)">Édition 01 · 10 km · sas D2</p>
-<p style="margin:6px 0 0;font:900 expanded 2.125rem/1 Archivo,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums">00:52:14</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><div style="border:1px solid var(--encre);padding:8px 10px"><span class="cap-xs" style="display:block">Allure</span><b>5'13 /km</b></div><div style="border:1px solid var(--encre);padding:8px 10px"><span class="cap-xs" style="display:block">Arrivée</span><b>11 h 07</b></div></div>
-<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:12px"><i style="height:8px;background:var(--gris)"></i><i style="height:8px;background:var(--gris)"></i><i style="height:8px;background:var(--gris)"></i><i style="height:8px;background:var(--terre)"></i><i style="height:8px;background:var(--terre)"></i><i style="height:8px;background:var(--terre)"></i><i style="height:8px;background:var(--terre)"></i><i style="height:8px;background:var(--gris)"></i><i style="height:8px;background:var(--gris)"></i><i style="height:8px;background:var(--gris)"></i></div>
-<p class="cap-xs" style="margin:6px 0 0">Km 3 → 7 · à côté de Sofia B.</p>
-<p class="cap-xs" style="margin:16px 0 4px;color:var(--terre)">Croisés sur le parcours</p>
-<div class="ligne-gris" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><div style="min-width:0"><b style="display:block">Sofia Benali</b><span style="font-size:.7812rem">Km 3 → 7 · Fondatrice, logiciel de transport</span></div><button type="button" disabled style="flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--gris);background:transparent;color:var(--encre);font:600 .625rem/1 Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase">Contact ouvert</button></div>
-<div class="ligne-gris" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><div style="min-width:0"><b style="display:block">Paul Girard</b><span style="font-size:.7812rem">Km 8 → 10 · Directeur commercial</span></div><button type="button" data-action="proposer" data-t="proposeLabel" class="mini-btn bascule" style="padding:0 12px">Proposer</button></div>
-<p class="cap-xs" style="margin:16px 0 4px;color:var(--terre)">Prochaine sortie</p>
-<div class="ligne-gris" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><div style="min-width:0"><b style="display:block">Sam. 16 oct. · 8 km</b><span style="font-size:.7812rem">La Défense · allure de conversation</span></div><button type="button" aria-pressed="false" data-action="venir" data-t="sortieLabel" class="mini-btn bascule" style="padding:0 12px">Je viens</button></div>
+<p class="cap-s c-terre m-0">Édition 01 · 10 km · sas D2</p>
+<p class="titre-s chiffres-fixes m-0 mt-2">00:52:14</p>
+<div class="mt-3 gap-2 grid cols-2"><div class="p-0 py-2 px-3 filet"><span class="cap-s bloc-ligne">Allure</span><b>5'13 /km</b></div><div class="p-0 py-2 px-3 filet"><span class="cap-s bloc-ligne">Arrivée</span><b>11 h 07</b></div></div>
+<div class="jauge mt-3" aria-hidden="true"><i></i><i></i><i></i><i class="fait"></i><i class="fait"></i><i class="fait"></i><i class="fait"></i><i></i><i></i><i></i></div>
+<p class="cap-s m-0 mt-2">Km 3 → 7 · à côté de Sofia B.</p>
+<p class="cap-s c-terre m-0 mt-4 mb-1">Croisés sur le parcours</p>
+<div class="ligne-gris gap-3 flex entre ai-centre"><div class="min-0"><b class="bloc-ligne">Sofia Benali</b><span class="t-1">Km 3 → 7 · Fondatrice, logiciel de transport</span></div><button class="btn btn-contour btn-s fixe" type="button" disabled>Contact ouvert</button></div>
+<div class="ligne-gris gap-3 flex entre ai-centre"><div class="min-0"><b class="bloc-ligne">Paul Girard</b><span class="t-1">Km 8 → 10 · Directeur commercial</span></div><button class="btn btn-s btn-bascule fixe" type="button" data-action="proposer" data-t="proposeLabel">Proposer</button></div>
+<p class="cap-s c-terre m-0 mt-4 mb-1">Prochaine sortie</p>
+<div class="ligne-gris gap-3 flex entre ai-centre"><div class="min-0"><b class="bloc-ligne">Sam. 16 oct. · 8 km</b><span class="t-1">La Défense · allure de conversation</span></div><button class="btn btn-s btn-bascule fixe" type="button" aria-pressed="false" data-action="venir" data-t="sortieLabel">Je viens</button></div>
 </div>
 
 <div role="tabpanel" aria-label="Mes rendez-vous" data-if="p1" hidden>
-<p class="cap-xs" style="margin:0 0 4px;color:var(--terre)">Aujourd'hui</p>
-<div style="display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--gris)"><span style="flex:none;width:58px;font-weight:600">14 h 30</span><div style="min-width:0"><b style="display:block">Julien Arnaud</b><span style="display:block;font-size:.7812rem">Borne F-07 · Financer</span><span style="display:block;margin-top:4px;font:600 .625rem/1.4 Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--terre)">✓ Confirmé des deux côtés</span></div></div>
-<div style="display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--gris)"><span style="flex:none;width:58px;font-weight:600">15 h 15</span><div style="min-width:0"><b style="display:block">Table recrutement R-02</b><span style="display:block;font-size:.7812rem">Atelier Dumas recrute trois ingénieurs</span><span style="display:block;margin-top:4px;font:600 .625rem/1.4 Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase">Demande envoyée · en attente de réponse</span></div></div>
+<p class="cap-s c-terre m-0 mb-1">Aujourd'hui</p>
+<div class="p-0 py-3 gap-3 flex filet-h"><span class="tel-heure">14 h 30</span><div class="min-0"><b class="bloc-ligne">Julien Arnaud</b><span class="t-1 bloc-ligne">Borne F-07 · Financer</span><span class="cap-s c-terre mt-1 bloc-ligne">✓ Confirmé des deux côtés</span></div></div>
+<div class="p-0 py-3 gap-3 flex filet-h"><span class="tel-heure">15 h 15</span><div class="min-0"><b class="bloc-ligne">Table recrutement R-02</b><span class="t-1 bloc-ligne">Atelier Dumas recrute trois ingénieurs</span><span class="cap-s mt-1 bloc-ligne">Demande envoyée · en attente de réponse</span></div></div>
 
-<div data-if="marcVisible" style="display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--gris)"><span style="flex:none;width:58px;font-weight:600">16 h 00</span><div style="min-width:0"><b style="display:block">Marc Lefèvre</b><span style="display:block;font-size:.7812rem">Borne V-05 · Vendre · directeur achats</span>
-<div data-if="marcAttente" style="display:flex;gap:8px;margin-top:8px"><button type="button" data-action="marcOui" class="mini-btn" style="border:2px solid var(--terre);background:var(--terre);color:var(--craie)">Accepter</button><button type="button" data-action="marcNon" class="mini-btn" style="border:2px solid var(--encre);background:transparent;color:var(--encre)">Décliner</button></div>
-<span data-if="marcOk" hidden style="display:block;margin-top:4px;font:600 .625rem/1.4 Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--terre)">✓ Confirmé des deux côtés</span>
+<div class="p-0 py-3 gap-3 flex filet-h" data-if="marcVisible"><span class="tel-heure">16 h 00</span><div class="min-0"><b class="bloc-ligne">Marc Lefèvre</b><span class="t-1 bloc-ligne">Borne V-05 · Vendre · directeur achats</span>
+<div class="mt-2 gap-2 flex" data-if="marcAttente"><button class="btn btn-terre btn-s" type="button" data-action="marcOui">Accepter</button><button class="btn btn-contour btn-s" type="button" data-action="marcNon">Décliner</button></div>
+<span class="cap-s c-terre mt-1 bloc-ligne" data-if="marcOk" hidden>✓ Confirmé des deux côtés</span>
 </div></div>
 
-<p role="status" data-if="marcDecline" hidden style="margin:0;padding:12px 0;border-top:1px solid var(--gris);font-size:.8125rem">Créneau décliné. Marc voit seulement qu'il n'est plus disponible.</p>
+<p class="t-1 m-0 p-0 py-3 filet-h" role="status" data-if="marcDecline" hidden>Créneau décliné. Marc voit seulement qu'il n'est plus disponible.</p>
 </div>
 
 <div role="tabpanel" aria-label="Mes échanges" data-if="p2" hidden>
-<p class="cap-xs" style="margin:0 0 8px;color:var(--terre)">Demande reçue</p>
+<p class="cap-s c-terre m-0 mb-2">Demande reçue</p>
 
-<div data-if="inesAttente" style="border:2px solid var(--encre);padding:12px"><b style="display:block">Inès Moreau</b><span style="display:block;font-size:.7812rem">Business angel · a couru dans ton sas</span><p style="margin:8px 0 0;font-size:.8438rem;font-style:italic">« Nous étions côte à côte du km 6 au km 10. J'investis en amorçage dans la logistique. »</p><div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-action="inesOui" class="mini-btn" style="border:2px solid var(--terre);background:var(--terre);color:var(--craie)">Accepter</button><button type="button" data-action="inesNon" class="mini-btn" style="border:2px solid var(--encre);background:transparent;color:var(--encre)">Laisser expirer</button></div></div>
+<div class="p-3 trait" data-if="inesAttente"><b class="bloc-ligne">Inès Moreau</b><span class="t-1 bloc-ligne">Business angel · a couru dans ton sas</span><p class="t-2 italique m-0 mt-2">« Nous étions côte à côte du km 6 au km 10. J'investis en amorçage dans la logistique. »</p><div class="mt-3 gap-2 flex"><button class="btn btn-terre btn-s" type="button" data-action="inesOui">Accepter</button><button class="btn btn-contour btn-s" type="button" data-action="inesNon">Laisser expirer</button></div></div>
 
-<p role="status" data-t="inesNote" data-if="inesFait" hidden style="margin:0;border:1px solid var(--gris);padding:12px;font-size:.8125rem">Demande laissée sans réponse. Inès ne reçoit aucune alerte.</p>
-<p class="cap-xs" style="margin:18px 0 2px;color:var(--terre)">Contact ouvert · Julien Arnaud</p>
-<p style="margin:0 0 10px;font-size:.75rem">Messagerie R.O.I. · aucune coordonnée partagée</p>
-<p style="margin:0 0 8px;max-width:86%;border:1px solid var(--encre);border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:.8438rem">Bravo pour le 10&nbsp;km. Toujours bon pour 14&nbsp;h&nbsp;30, borne F-07&nbsp;?</p>
-<p style="margin:0 0 0 auto;max-width:86%;width:fit-content;background:var(--terre);color:var(--craie);border-radius:14px 14px 4px 14px;padding:9px 12px;font-size:.8438rem">Parfait, à tout à l'heure.</p>
+<p class="t-1 m-0 p-3 filet" role="status" data-t="inesNote" data-if="inesFait" hidden>Demande laissée sans réponse. Inès ne reçoit aucune alerte.</p>
+<p class="cap-s c-terre m-0 mt-4 mb-1">Contact ouvert · Julien Arnaud</p>
+<p class="t-1 m-0 mb-3">Messagerie R.O.I. · aucune coordonnée partagée</p>
+<p class="bulle">Bravo pour le 10&nbsp;km. Toujours bon pour 14&nbsp;h&nbsp;30, borne F-07&nbsp;?</p>
+<p class="bulle bulle-moi">Parfait, à tout à l'heure.</p>
 </div>
 
 </div>
-<div role="tablist" aria-label="Sections de l'app" style="display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--encre)">
-<button type="button" role="tab" aria-selected="true" data-onglet="0" class="onglet" style="min-height:54px;padding:0 4px;border:0;font:600 .625rem/1 Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer">Course</button><button type="button" role="tab" aria-selected="false" data-onglet="1" class="onglet" style="min-height:54px;padding:0 4px;border:0;font:600 .625rem/1 Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer">Rendez-vous</button><button type="button" role="tab" aria-selected="false" data-onglet="2" class="onglet" style="min-height:54px;padding:0 4px;border:0;font:600 .625rem/1 Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer">Échanges</button>
+<div class="grid cols-3 trait-h" role="tablist" aria-label="Sections de l'app">
+<button class="tel-onglet" type="button" role="tab" aria-selected="true" data-onglet="0">Course</button><button class="tel-onglet" type="button" role="tab" aria-selected="false" data-onglet="1">Rendez-vous</button><button class="tel-onglet" type="button" role="tab" aria-selected="false" data-onglet="2">Échanges</button>
 </div>
 </div>
 </div>
@@ -403,27 +403,27 @@
 <div class="wrap">
 <div class="entete">
 <div>
-<p class="cap" style="margin:0;color:var(--terre-clair)">05 · Pour qui</p>
-<h2 class="t-h2" style="margin:var(--e-1) 0 0;text-wrap:balance">Un réseau vérifié, ouvert à tous les actifs.</h2>
+<p class="cap c-terre-clair m-0">05 · Pour qui</p>
+<h2 class="titre-l equilibre m-0 mt-e1">Un réseau vérifié, ouvert à tous les actifs.</h2>
 </div>
 <p class="chapo">Sur le bitume, tout le monde court avec le même dossard, quel que soit son titre. Pour entrer, il suffit de justifier d'une activité professionnelle et de dire clairement ce que tu viens chercher.</p>
 </div>
-<div style="margin-top:var(--e-3);border-bottom:1px solid var(--gris)">
-<div class="rangee"><span class="cap" style="color:var(--terre-clair)">01</span><span class="t-h5b">Indépendants et entrepreneurs</span><span class="c-155">Rencontrer des clients, des associés ou des investisseurs, et confronter tes sujets à ceux d'autres fondateurs.</span></div>
-<div class="rangee"><span class="cap" style="color:var(--terre-clair)">02</span><span class="t-h5b">Intrapreneurs et cadres</span><span class="c-155">Sortir de ton écosystème habituel pour croiser start-up, prestataires et partenaires.</span></div>
-<div class="rangee"><span class="cap" style="color:var(--terre-clair)">03</span><span class="t-h5b">Dirigeants et investisseurs</span><span class="c-155">Échanger avec des pairs d'autres secteurs et étudier des opportunités en direct, sans intermédiaire.</span></div>
-<div class="rangee"><span class="cap" style="color:var(--terre-clair)">04</span><span class="t-h5b">Entreprises et équipes</span><span class="c-155">Courir aux couleurs de ta société, dès quatre participants. Inscriptions groupées&nbsp;: <a href="mailto:entreprises@runoninvestment.com" style="color:var(--terre-clair)">entreprises@runoninvestment.com</a>.</span></div>
+<div class="mt-e3 filet-b">
+<div class="rangee"><span class="cap c-terre-clair">01</span><span class="titre-xs">Indépendants et entrepreneurs</span><span class="texte">Rencontrer des clients, des associés ou des investisseurs, et confronter tes sujets à ceux d'autres fondateurs.</span></div>
+<div class="rangee"><span class="cap c-terre-clair">02</span><span class="titre-xs">Intrapreneurs et cadres</span><span class="texte">Sortir de ton écosystème habituel pour croiser start-up, prestataires et partenaires.</span></div>
+<div class="rangee"><span class="cap c-terre-clair">03</span><span class="titre-xs">Dirigeants et investisseurs</span><span class="texte">Échanger avec des pairs d'autres secteurs et étudier des opportunités en direct, sans intermédiaire.</span></div>
+<div class="rangee"><span class="cap c-terre-clair">04</span><span class="titre-xs">Entreprises et équipes</span><span class="texte">Courir aux couleurs de ta société, dès quatre participants. Inscriptions groupées&nbsp;: <a class="c-terre-clair" href="mailto:entreprises@runoninvestment.com">entreprises@runoninvestment.com</a>.</span></div>
 </div>
-<div id="acces-resume" style="margin-top:var(--e-4)">
-<h3 class="t-h3" style="margin:0">Admission sur justificatif.</h3>
-<p class="chapo" style="margin:18px 0 0;max-width:68ch">Après ta préinscription, <b>un seul document suffit</b> pour valider ton dossard.</p>
+<div class="mt-e4" id="acces-resume">
+<h3 class="titre-m m-0">Admission sur justificatif.</h3>
+<p class="chapo m-0 mt-4 mesure">Après ta préinscription, <b>un seul document suffit</b> pour valider ton dossard.</p>
 </div>
-<dl style="margin:var(--e-3) 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 32px">
-<div style="border-top:6px solid var(--craie);padding:14px 0 18px"><dt class="t-h5b">Dirigeant ou associé</dt><dd class="c-155" style="margin:8px 0 0">Un extrait Kbis de moins de trois mois.</dd></div>
-<div style="border-top:6px solid var(--craie);padding:14px 0 18px"><dt class="t-h5b">Indépendant</dt><dd class="c-155" style="margin:8px 0 0">Ton avis de situation SIRENE, gratuit en ligne.</dd></div>
-<div style="border-top:6px solid var(--craie);padding:14px 0 18px"><dt class="t-h5b">Salarié</dt><dd class="c-155" style="margin:8px 0 0">Une attestation de ton employeur, ou le parrainage d'un participant déjà admis.</dd></div>
+<dl class="m-0 mt-e3 gap-y-0 gap-x-6 grid cols-m">
+<div class="p-0 py-4 filet-fort-craie-h"><dt class="titre-xs">Dirigeant ou associé</dt><dd class="texte m-0 mt-2">Un extrait Kbis de moins de trois mois.</dd></div>
+<div class="p-0 py-4 filet-fort-craie-h"><dt class="titre-xs">Indépendant</dt><dd class="texte m-0 mt-2">Ton avis de situation SIRENE, gratuit en ligne.</dd></div>
+<div class="p-0 py-4 filet-fort-craie-h"><dt class="titre-xs">Salarié</dt><dd class="texte m-0 mt-2">Une attestation de ton employeur, ou le parrainage d'un participant déjà admis.</dd></div>
 </dl>
-<a href="./pour-qui/" class="btn btn-contour-craie" style="margin-top:20px"><span>Profils, justificatifs et FAQ</span><span aria-hidden="true">→</span></a>
+<a class="btn btn-contour-craie mt-5" href="./pour-qui/"><span>Profils, justificatifs et FAQ</span><span aria-hidden="true">→</span></a>
 </div>
 </section>
 
@@ -431,86 +431,86 @@
 <div class="wrap">
 <div class="entete">
 <div>
-<p class="cap" style="margin:0;color:var(--terre)">06 · Tarifs</p>
-<h2 class="t-h2" style="margin:var(--e-1) 0 0;text-wrap:balance">Trois vagues tarifaires, toutes distances incluses.</h2>
+<p class="cap c-terre m-0">06 · Tarifs</p>
+<h2 class="titre-l equilibre m-0 mt-e1">Trois vagues tarifaires, toutes distances incluses.</h2>
 </div>
 <p id="tarifs" class="chapo">Que tu coures le 5&nbsp;km, le 10&nbsp;km ou le semi-marathon, le tarif est identique. <b>Te préinscrire bloque le prix de la vague en cours</b>&nbsp;; le paiement n'est demandé qu'une fois ton dossier validé.</p>
 </div>
-<div style="margin-top:var(--e-3);display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--gouttiere)">
+<div class="mt-e3 gap-g grid cols-m">
 <!-- La vague ouverte porte l'aplat terracotta et le bouton. À faire avancer aux mêmes dates
      que vagueCourante() du backend (Referentiel.kt) (doublée dans assets/roi.js, roiVague) : 30/11/2026, 31/01/2027. -->
-<div style="border:2px solid var(--encre);padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);display:flex;flex-direction:column;gap:6px">
-<span class="cap-s" style="display:flex;justify-content:space-between;gap:12px"><span>Vague 01</span><span>Clôturée</span></span>
-<span class="t-h7" style="margin-top:8px">Early Bird</span>
-<span style="font-size:1rem">Jusqu'au 30 novembre 2026</span>
-<span style="margin:14px 0 18px;font:900 expanded clamp(2.75rem,4.6vw,3.875rem)/.9 Archivo,sans-serif;letter-spacing:-.035em">350&nbsp;€</span>
-<span class="cap-s" style="margin-top:auto">Clôturée le 30 novembre 2026</span>
+<div class="p-g gap-2 flex col trait">
+<span class="cap-s gap-3 flex entre"><span>Vague 01</span><span>Clôturée</span></span>
+<span class="titre-xs mt-2">Early Bird</span>
+<span class="t-3">Jusqu'au 30 novembre 2026</span>
+<span class="chiffre m-0 my-4">350&nbsp;€</span>
+<span class="cap-s mt-auto">Clôturée le 30 novembre 2026</span>
 </div>
-<div class="fond-terre" style="border:2px solid var(--terre);padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);display:flex;flex-direction:column;gap:6px">
-<span class="cap-s" style="display:flex;justify-content:space-between;gap:12px"><span>Vague 02</span><span>Ouverte</span></span>
-<span class="t-h7" style="margin-top:8px">Régulier</span>
-<span style="font-size:1rem">Jusqu'au 31 janvier 2027</span>
-<span style="margin:14px 0 18px;font:900 expanded clamp(2.75rem,4.6vw,3.875rem)/.9 Archivo,sans-serif;letter-spacing:-.035em">400&nbsp;€</span>
-<a href="#preinscription" class="btn btn-craie" style="margin-top:auto;justify-content:space-between;padding:0 24px"><span>Bloquer ce tarif</span><span aria-hidden="true">→</span></a>
+<div class="fond-terre p-g gap-2 flex col trait-terre">
+<span class="cap-s gap-3 flex entre"><span>Vague 02</span><span>Ouverte</span></span>
+<span class="titre-xs mt-2">Régulier</span>
+<span class="t-3">Jusqu'au 31 janvier 2027</span>
+<span class="chiffre m-0 my-4">400&nbsp;€</span>
+<a class="btn btn-craie p-0 px-5 mt-auto entre" href="#preinscription"><span>Bloquer ce tarif</span><span aria-hidden="true">→</span></a>
 </div>
-<div style="border:2px solid var(--encre);padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);display:flex;flex-direction:column;gap:6px">
-<span class="cap-s" style="display:flex;justify-content:space-between;gap:12px"><span>Vague 03</span><span>À venir</span></span>
-<span class="t-h7" style="margin-top:8px">Dernière vague</span>
-<span style="font-size:1rem">À partir de février 2027</span>
-<span style="margin:14px 0 18px;font:900 expanded clamp(2.75rem,4.6vw,3.875rem)/.9 Archivo,sans-serif;letter-spacing:-.035em">500&nbsp;€</span>
-<span class="cap-s" style="margin-top:auto">Ouverture en février 2027</span>
+<div class="p-g gap-2 flex col trait">
+<span class="cap-s gap-3 flex entre"><span>Vague 03</span><span>À venir</span></span>
+<span class="titre-xs mt-2">Dernière vague</span>
+<span class="t-3">À partir de février 2027</span>
+<span class="chiffre m-0 my-4">500&nbsp;€</span>
+<span class="cap-s mt-auto">Ouverture en février 2027</span>
 </div>
-<div style="border:2px solid var(--encre);padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);display:flex;flex-direction:column;gap:6px">
+<div class="p-g gap-2 flex col trait">
 <span class="cap-s">Entreprises</span>
-<span class="t-h7" style="margin-top:8px">Équipes et entreprises</span>
-<span style="font-size:1rem">Dossards groupés, à partir de quatre participants</span>
-<span style="margin:14px 0 18px;font:900 expanded 1.5rem/1 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase">Sur devis</span>
-<a href="mailto:entreprises@runoninvestment.com?subject=Pack%20entreprise%20R.O.I.%20%C3%89dition%2001" class="lien-terre cap-16" style="margin-top:auto">Nous contacter →</a>
+<span class="titre-xs mt-2">Équipes et entreprises</span>
+<span class="t-3">Dossards groupés, à partir de quatre participants</span>
+<span class="titre-s m-0 my-4">Sur devis</span>
+<a class="lien-terre cap-s mt-auto" href="mailto:entreprises@runoninvestment.com?subject=Pack%20entreprise%20R.O.I.%20%C3%89dition%2001">Nous contacter →</a>
 </div>
 </div>
-<p class="note" style="max-width:80ch"><b>Ce que comprend ton dossard</b>&nbsp;: la course chronométrée, le t-shirt technique R.O.I., la médaille, l'accès à l'Arena, le déjeuner, les rendez-vous de l'après-midi, le cocktail du soir et l'application. Il reste transférable jusqu'au jour J, si la personne qui te remplace fait <a href="./pour-qui/#acces" style="color:var(--terre)">valider son dossier</a>.</p>
+<p class="note mesure-l"><b>Ce que comprend ton dossard</b>&nbsp;: la course chronométrée, le t-shirt technique R.O.I., la médaille, l'accès à l'Arena, le déjeuner, les rendez-vous de l'après-midi, le cocktail du soir et l'application. Il reste transférable jusqu'au jour J, si la personne qui te remplace fait <a class="c-terre" href="./pour-qui/#acces">valider son dossier</a>.</p>
 
 <!-- Les formules Premium et Cercle sont des propositions à arbitrer : aucun montant n'est affiché. -->
-<div id="formules" style="margin-top:var(--e-4);border-top:2px solid var(--encre);padding-top:clamp(24px,3.4vw,40px)">
-<h3 class="t-h3" style="margin:0;text-wrap:balance">Les trois formules.</h3>
-<p class="note" style="max-width:80ch">La course est strictement la même pour tous&nbsp;: sur le bitume, les titres ne comptent pas. L'après-midi, chacun vient avec ses enjeux, et les formules changent ce qui se passe avant l'événement et à table.</p>
-<dl style="margin:clamp(20px,3vw,32px) 0 0;border-bottom:1px solid var(--gris)">
-<div class="rangee sans-numero"><dt class="t-h5b">Dossard</dt><dd class="c-155" style="margin:0"><b>Tarif de la vague.</b> La journée complète&nbsp;: course, Arena, déjeuner, rendez-vous de l'après-midi, cocktail du soir et app.</dd></div>
-<div class="rangee sans-numero"><dt class="t-h5b">Premium</dt><dd class="c-155" style="margin:0"><b>Sur demande.</b> Tout le Dossard, plus l'annuaire ouvert dès la validation de ton dossier, la prise de rendez-vous avant le jour J et le dîner assis du soir.</dd></div>
-<div class="rangee sans-numero"><dt class="t-h5b">Cercle</dt><dd class="c-155" style="margin:0"><b>Sur cooptation, 40 places.</b> Tout le Premium, plus la table des investisseurs au déjeuner et des dossards invités.</dd></div>
+<div class="mt-e4 pt-g trait-h" id="formules">
+<h3 class="titre-m equilibre m-0">Les trois formules.</h3>
+<p class="note mesure-l">La course est strictement la même pour tous&nbsp;: sur le bitume, les titres ne comptent pas. L'après-midi, chacun vient avec ses enjeux, et les formules changent ce qui se passe avant l'événement et à table.</p>
+<dl class="m-0 mt-e2 filet-b">
+<div class="rangee sans-numero"><dt class="titre-xs">Dossard</dt><dd class="texte m-0"><b>Tarif de la vague.</b> La journée complète&nbsp;: course, Arena, déjeuner, rendez-vous de l'après-midi, cocktail du soir et app.</dd></div>
+<div class="rangee sans-numero"><dt class="titre-xs">Premium</dt><dd class="texte m-0"><b>Sur demande.</b> Tout le Dossard, plus l'annuaire ouvert dès la validation de ton dossier, la prise de rendez-vous avant le jour J et le dîner assis du soir.</dd></div>
+<div class="rangee sans-numero"><dt class="titre-xs">Cercle</dt><dd class="texte m-0"><b>Sur cooptation, 40 places.</b> Tout le Premium, plus la table des investisseurs au déjeuner et des dossards invités.</dd></div>
 </dl>
-<p class="note" style="max-width:80ch">Premium et Cercle se demandent depuis ton espace, une fois ton dossier créé.</p>
+<p class="note mesure-l">Premium et Cercle se demandent depuis ton espace, une fois ton dossier créé.</p>
 </div>
 </div>
 </section>
 
-<section id="rejoindre" class="fond-terre" style="padding:var(--e-5) 0">
+<section class="fond-terre p-0 py-e5" id="rejoindre">
 <div class="wrap">
-<h2 style="margin:0;font:900 expanded clamp(1.75rem,6vw,5.5rem)/.94 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase;text-wrap:balance">Rendez-vous sur la ligne de départ.</h2>
-<div style="margin-top:var(--e-3);display:flex;flex-wrap:wrap;gap:28px 64px;align-items:flex-end;border-top:2px solid var(--craie);padding-top:clamp(20px,3vw,32px)">
-<p class="chapo" style="flex:1 1 420px;margin:0;max-width:64ch">Édition 01 · Paris La Défense · Septembre 2027. Préinscription en une minute, sans frais avant validation.</p>
-<div style="display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center">
+<h2 class="titre-xl equilibre m-0">Rendez-vous sur la ligne de départ.</h2>
+<div class="mt-e3 pt-e2 gap-y-6 gap-x-8 flex retour ai-fin trait-craie-h">
+<p class="chapo m-0 base-l mesure">Édition 01 · Paris La Défense · Septembre 2027. Préinscription en une minute, sans frais avant validation.</p>
+<div class="gap-y-4 gap-x-5 flex retour ai-centre">
 <a href="#preinscription" class="btn btn-craie"><span>Bloquer mon tarif</span><span aria-hidden="true">→</span></a>
-<a href="./connexion/" class="cap-16" style="color:var(--craie)">Déjà un compte&nbsp;? Connexion</a>
+<a class="cap-s c-craie" href="./connexion/">Déjà un compte&nbsp;? Connexion</a>
 </div>
 </div>
 </div>
 </section>
 </main>
 
-<footer class="fond-encre" style="padding:clamp(48px,6vw,80px) 0 32px">
+<footer class="fond-encre p-0 pt-e4 pb-6">
 <div class="wrap">
 
-<div style="display:flex;justify-content:space-between;gap:48px;flex-wrap:wrap;padding-bottom:44px;border-bottom:1px solid var(--gris)">
-<div style="flex:1 1 280px;min-width:0">
-<div class="logo logo-xl" role="img" aria-label="ROI" style="color:var(--craie)"></div>
-<p style="margin:22px 0 0;font:900 expanded 1.125rem/1.15 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase;color:var(--terre-clair)">We run. We talk. We invest.</p>
-<p style="margin:12px 0 0;font:600 .75rem/1.5 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gris)">Run On Invest · Course et rencontres à La Défense</p>
+<div class="pb-7 gap-7 flex retour entre filet-b">
+<div class="base-s min-0">
+<div class="logo logo-xl c-craie" role="img" aria-label="ROI"></div>
+<p class="titre-xs c-terre-clair m-0 mt-5">We run. We talk. We invest.</p>
+<p class="cap-s lh-texte c-gris m-0 mt-3">Run On Invest · Course et rencontres à La Défense</p>
 </div>
-<div style="flex:2 1 520px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:32px 24px">
+<div class="gap-y-6 gap-x-5 grid base-xl pousse-2 cols-s">
 <div>
-<h3 class="cap" style="margin:0 0 14px;color:var(--terre-clair)">Événement</h3>
-<ul class="liste-nue" style="margin:0;display:flex;flex-direction:column;gap:10px;font-size:1rem">
+<h3 class="cap c-terre-clair m-0 mb-4">Événement</h3>
+<ul class="liste-nue t-3 m-0 gap-3 flex col">
 <li><a href="#comment" class="lien-craie">La journée</a></li>
 <li><a href="#course" class="lien-craie">Les distances</a></li>
 <li><a href="#arena" class="lien-craie">L'après-midi</a></li>
@@ -519,8 +519,8 @@
 </ul>
 </div>
 <div>
-<h3 class="cap" style="margin:0 0 14px;color:var(--terre-clair)">Accès</h3>
-<ul class="liste-nue" style="margin:0;display:flex;flex-direction:column;gap:10px;font-size:1rem">
+<h3 class="cap c-terre-clair m-0 mb-4">Accès</h3>
+<ul class="liste-nue t-3 m-0 gap-3 flex col">
 <li><a href="#preinscription" class="lien-craie">Se préinscrire</a></li>
 <li><a href="./inscription/" class="lien-craie">Compléter mon dossier</a></li>
 <li><a href="./connexion/" class="lien-craie">Connexion</a></li>
@@ -530,8 +530,8 @@
 </ul>
 </div>
 <div>
-<h3 class="cap" style="margin:0 0 14px;color:var(--terre-clair)">Contact</h3>
-<ul class="liste-nue" style="margin:0;display:flex;flex-direction:column;gap:10px;font-size:1rem">
+<h3 class="cap c-terre-clair m-0 mb-4">Contact</h3>
+<ul class="liste-nue t-3 m-0 gap-3 flex col">
 <li><a href="mailto:contact@runoninvestment.com" class="lien-craie">Contact</a></li>
 <li><a href="mailto:partenariats@runoninvestment.com" class="lien-craie">Partenariats</a></li>
 <li><a href="mailto:entreprises@runoninvestment.com" class="lien-craie">Entreprises</a></li>
@@ -540,8 +540,8 @@
 </ul>
 </div>
 <div>
-<h3 class="cap" style="margin:0 0 14px;color:var(--terre-clair)">Suivre</h3>
-<ul class="liste-nue" style="margin:0;display:flex;flex-direction:column;gap:10px;font-size:1rem">
+<h3 class="cap c-terre-clair m-0 mb-4">Suivre</h3>
+<ul class="liste-nue t-3 m-0 gap-3 flex col">
 <li><a href="https://www.instagram.com/runoninvest/" target="_blank" rel="noopener" class="lien-craie">Instagram</a></li>
 <!-- LinkedIn : à ajouter ici dès que la page existe. -->
 </ul>
@@ -549,7 +549,7 @@
 </div>
 </div>
 
-<div style="display:flex;justify-content:space-between;gap:12px 32px;flex-wrap:wrap;padding-top:26px;font:600 .6875rem/1.5 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gris)">
+<div class="cap-s lh-texte c-gris pt-5 gap-y-3 gap-x-6 flex retour entre">
 <span>© R.O.I. · Run On Invest · Édition 01 · 2027</span>
 <a href="https://www.runoninvestment.com/cv/" class="lien-gris">Conçu et codé par M. Ennaciri, Tech Lead</a>
 

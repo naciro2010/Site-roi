@@ -33,136 +33,136 @@
 <a href="../pour-qui/">Pour qui</a>
 <a href="../#dossards" data-section="dossards">Tarifs</a>
 <a class="nav-compte" href="../connexion/" aria-current="page">Connexion</a>
-<a class="nav-cta deconnexion" href="../">Se déconnecter</a>
+<a class="btn btn-terre btn-s deconnexion" href="../">Se déconnecter</a>
 </nav>
 </div>
 <div class="nav-progres" aria-hidden="true"></div>
 </header>
 
-<main id="top" style="min-height:70vh">
-<noscript><p class="wrap" style="padding-top:48px;padding-bottom:48px">Ton espace a besoin de JavaScript pour charger ton dossier. Une question&nbsp;: <a href="mailto:dossiers@runoninvestment.com">dossiers@runoninvestment.com</a>.</p></noscript>
+<main id="top" class="page-courte">
+<noscript><p class="wrap pt-7 pb-7">Ton espace a besoin de JavaScript pour charger ton dossier. Une question&nbsp;: <a href="mailto:dossiers@runoninvestment.com">dossiers@runoninvestment.com</a>.</p></noscript>
 
 <section data-if="pret" hidden class="fond-terre">
-<div style="max-width:1320px;margin:0 auto;padding:clamp(28px,4vw,56px) clamp(20px,4vw,48px) clamp(28px,4vw,48px)">
-<p class="cap" style="margin:0">Mon espace · Édition 01</p>
-<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:16px 48px;align-items:flex-end;justify-content:space-between">
-<h1 class="t-h1" style="margin:0;min-width:0;overflow-wrap:anywhere">Bonjour <span data-t="c.prenom"></span>.</h1>
-<p style="margin:0;font:600 .75rem/1.7 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase">Dossier <span data-t="c.reference"></span><br>Vague <span data-t="vagueNom"></span> · Édition 01</p>
+<div class="wrap pt-e3 pb-g">
+<p class="cap m-0">Mon espace · Édition 01</p>
+<div class="mt-4 gap-y-4 gap-x-7 flex retour entre ai-fin">
+<h1 class="titre-xl coupe m-0 min-0">Bonjour <span data-t="c.prenom"></span>.</h1>
+<p class="cap-s lh-texte m-0">Dossier <span data-t="c.reference"></span><br>Vague <span data-t="vagueNom"></span> · Édition 01</p>
 </div>
 
-<p id="bienvenue" role="status" data-if="bienvenue" hidden style="margin:clamp(20px,3vw,32px) 0 0;max-width:80ch;background:var(--craie);color:var(--encre);padding:16px 18px;font-size:1.0625rem;line-height:1.5">Demande enregistrée. Ton tarif est bloqué pendant l'examen de ton dossier. Prochaine étape&nbsp;: nous transmettre ton justificatif (étape 02 ci-dessous). Ton dossard est déjà dans l'app&nbsp;: <a href="#app" style="color:var(--terre);font-weight:600">l'ouvrir</a>.</p>
+<p class="fond-craie t-3 lh-texte m-0 mt-e2 p-4 mesure-l" id="bienvenue" role="status" data-if="bienvenue" hidden>Demande enregistrée. Ton tarif est bloqué pendant l'examen de ton dossier. Prochaine étape&nbsp;: nous transmettre ton justificatif (étape 02 ci-dessous). Ton dossard est déjà dans l'app&nbsp;: <a class="gras c-terre" href="#app">l'ouvrir</a>.</p>
 
 </div>
 </section>
 
-<section data-if="pret" hidden style="padding:clamp(48px,7vw,96px) 0">
+<section class="p-0 py-e4" data-if="pret" hidden>
 <div class="wrap">
-<p class="cap" style="margin:0;color:var(--terre)">01 · Où en est ton dossier</p>
-<h2 class="t-h3" style="margin:var(--e-1) 0 0;text-wrap:balance">Quatre étapes, une semaine au plus.</h2>
-<ol class="liste-nue" style="margin:var(--e-3) 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border:2px solid var(--encre)">
-<li aria-current="step" class="etape" style="padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);border-right:1px solid var(--encre);border-bottom:1px solid var(--encre);margin:0 -1px -1px 0"><span class="cap-s" style="display:flex;justify-content:space-between;gap:10px"><span>01</span><span data-t="e1.l">En cours</span></span><h3 class="t-h6" style="margin:12px 0 8px">Demande reçue</h3><p class="c-15" style="margin:0">Ton compte est créé, ta distance et ton sas sont enregistrés. Ton tarif est bloqué.</p></li>
-<li class="etape" style="padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);border-right:1px solid var(--encre);border-bottom:1px solid var(--encre);margin:0 -1px -1px 0"><span class="cap-s" style="display:flex;justify-content:space-between;gap:10px"><span>02</span><span data-t="e2.l">À venir</span></span><h3 class="t-h6" style="margin:12px 0 8px">Justificatif</h3><p class="c-15" style="margin:0">Transmets ta pièce par courriel. La référence du dossier figure déjà dans l'objet&nbsp;: <a id="es-justif" href="mailto:dossiers@runoninvestment.com" style="color:inherit;font-weight:600">envoyer mon justificatif →</a></p></li>
-<li class="etape" style="padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);border-right:1px solid var(--encre);border-bottom:1px solid var(--encre);margin:0 -1px -1px 0"><span class="cap-s" style="display:flex;justify-content:space-between;gap:10px"><span>03</span><span data-t="e3.l">À venir</span></span><h3 class="t-h6" style="margin:12px 0 8px">Validation</h3><p class="c-15" style="margin:0">Réponse sous 48 heures ouvrées. Si une pièce manque, on t'indique laquelle.</p></li>
-<li class="etape" style="padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);margin:0 -1px -1px 0"><span class="cap-s" style="display:flex;justify-content:space-between;gap:10px"><span>04</span><span data-t="e4.l">À venir</span></span><h3 class="t-h6" style="margin:12px 0 8px">Paiement</h3><p class="c-15" style="margin:0">Une fois ton dossier validé, tu reçois le lien de paiement par e-mail. Ton dossard est alors définitif.</p></li>
+<p class="cap c-terre m-0">01 · Où en est ton dossier</p>
+<h2 class="titre-m equilibre m-0 mt-e1">Quatre étapes, une semaine au plus.</h2>
+<ol class="liste-nue m-0 mt-e3 grid cols-m trait">
+<li class="etape chevauche p-g filet-b filet-d" aria-current="step"><span class="cap-s gap-3 flex entre"><span>01</span><span data-t="e1.l">En cours</span></span><h3 class="titre-xs m-0 mt-3 mb-2">Demande reçue</h3><p class="texte m-0">Ton compte est créé, ta distance et ton sas sont enregistrés. Ton tarif est bloqué.</p></li>
+<li class="etape chevauche p-g filet-b filet-d"><span class="cap-s gap-3 flex entre"><span>02</span><span data-t="e2.l">À venir</span></span><h3 class="titre-xs m-0 mt-3 mb-2">Justificatif</h3><p class="texte m-0">Transmets ta pièce par courriel. La référence du dossier figure déjà dans l'objet&nbsp;: <a class="gras c-herite" id="es-justif" href="mailto:dossiers@runoninvestment.com">envoyer mon justificatif →</a></p></li>
+<li class="etape chevauche p-g filet-b filet-d"><span class="cap-s gap-3 flex entre"><span>03</span><span data-t="e3.l">À venir</span></span><h3 class="titre-xs m-0 mt-3 mb-2">Validation</h3><p class="texte m-0">Réponse sous 48 heures ouvrées. Si une pièce manque, on t'indique laquelle.</p></li>
+<li class="etape chevauche p-g"><span class="cap-s gap-3 flex entre"><span>04</span><span data-t="e4.l">À venir</span></span><h3 class="titre-xs m-0 mt-3 mb-2">Paiement</h3><p class="texte m-0">Une fois ton dossier validé, tu reçois le lien de paiement par e-mail. Ton dossard est alors définitif.</p></li>
 </ol>
 
-<div style="margin-top:clamp(40px,5vw,64px);display:flex;flex-wrap:wrap;gap:40px clamp(32px,6vw,96px);align-items:flex-start">
-<dl style="flex:1.6 1 380px;min-width:0;margin:0;border-top:2px solid var(--encre)">
+<div class="mt-e3 gap-y-7 gap-x-e4 flex retour ai-debut">
+<dl class="m-0 base-l pousse-2 min-0 trait-h">
 <div class="fiche-ligne"><dt class="fiche-dt">Distance</dt><dd data-t="distance" class="fiche-dd">10 km</dd></div>
-<div class="fiche-ligne"><dt class="fiche-dt">Départ</dt><dd class="fiche-dd"><span data-t="depart">Sas D2, départ 10 h 15</span><small style="display:block;font-weight:400;font-size:.9375rem;line-height:1.45">Horaire indicatif, confirmé quinze jours avant la course. Arrivée dans l'Arena entre 11 h et 11 h 30.</small></dd></div>
+<div class="fiche-ligne"><dt class="fiche-dt">Départ</dt><dd class="fiche-dd"><span data-t="depart">Sas D2, départ 10 h 15</span><small class="t-3 lh-dense maigre bloc-ligne">Horaire indicatif, confirmé quinze jours avant la course. Arrivée dans l'Arena entre 11 h et 11 h 30.</small></dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Tu cherches</dt><dd data-t="objectif" class="fiche-dd">À renseigner</dd></div>
-<div class="fiche-ligne"><dt class="fiche-dt">Formule</dt><dd class="fiche-dd"><span data-t="formule">Dossard</span><small data-t="cercleNote" style="display:block;font-weight:400;font-size:.9375rem;line-height:1.45"></small></dd></div>
-<div class="fiche-ligne"><dt class="fiche-dt">Tarif</dt><dd class="fiche-dd"><span data-t="prix"></span><small data-t="prixNote" style="display:block;font-weight:400;font-size:.9375rem;line-height:1.45">Prélevé après validation. En cas de refus, aucun montant n'est prélevé.</small></dd></div>
+<div class="fiche-ligne"><dt class="fiche-dt">Formule</dt><dd class="fiche-dd"><span data-t="formule">Dossard</span><small class="t-3 lh-dense maigre bloc-ligne" data-t="cercleNote"></small></dd></div>
+<div class="fiche-ligne"><dt class="fiche-dt">Tarif</dt><dd class="fiche-dd"><span data-t="prix"></span><small class="t-3 lh-dense maigre bloc-ligne" data-t="prixNote">Prélevé après validation. En cas de refus, aucun montant n'est prélevé.</small></dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Profil</dt><dd data-t="profil" class="fiche-dd"></dd></div>
-<div class="fiche-ligne" style="border-bottom:2px solid var(--encre)"><dt class="fiche-dt">Justificatif</dt><dd data-t="voie" class="fiche-dd"></dd></div>
+<div class="fiche-ligne trait-b"><dt class="fiche-dt">Justificatif</dt><dd data-t="voie" class="fiche-dd"></dd></div>
 </dl>
-<aside aria-label="Ton dossard" style="flex:1 1 300px;min-width:0;max-width:440px">
-<div style="background:var(--terre);padding:clamp(18px,2.6vw,28px)">
-<div role="img" aria-label="Dossard : Prénom, Ton métier. Édition 01, Paris La Défense." class="dossard fond-craie" style="box-sizing:border-box;position:relative;padding:clamp(34px,5vw,46px) clamp(26px,4vw,38px)">
-<i class="oeillet" style="top:10px;left:10px"></i><i class="oeillet" style="top:10px;right:10px"></i><i class="oeillet" style="bottom:10px;left:10px"></i><i class="oeillet" style="bottom:10px;right:10px"></i>
-<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><span class="logo" style="height:17px"></span><span style="font:600 .6875rem/1 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap">Éd. 01 · <span data-t="dist">10 km</span></span></div>
-<p data-t="prenom" style="margin:24px 0 0;font:900 expanded 2.625rem/.98 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase;overflow-wrap:anywhere">Prénom</p>
-<p data-t="metier" style="margin:10px 0 0;font-size:clamp(1.1875rem,2.4vw,1.5rem);line-height:1.25;overflow-wrap:anywhere">Ton métier</p>
-<p class="cap-s" style="margin:24px 0 0;border-top:2px solid var(--encre);padding-top:12px">Paris La Défense</p>
+<aside class="base-s min-0 max-s" aria-label="Ton dossard">
+<div class="bg-terre p-e2">
+<div class="dossard fond-craie p-0 py-e3 px-g bordure-incluse rel" role="img" aria-label="Dossard : Prénom, Ton métier. Édition 01, Paris La Défense.">
+<i class="oeillet"></i><i class="oeillet"></i><i class="oeillet"></i><i class="oeillet"></i>
+<div class="gap-3 flex entre ai-fin"><span class="logo logo-s"></span><span class="cap-s sans-retour">Éd. 01 · <span data-t="dist">10 km</span></span></div>
+<p class="titre-m coupe m-0 mt-5" data-t="prenom">Prénom</p>
+<p class="t-5 lh-serre coupe m-0 mt-3" data-t="metier">Ton métier</p>
+<p class="cap-s m-0 mt-5 pt-3 trait-h">Paris La Défense</p>
 </div>
 </div>
-<p class="c-15" style="margin:14px 0 0">En grand sur ton dossard&nbsp;: ton prénom et ton métier. C'est ce que liront les autres, sur le parcours comme dans l'Arena.</p>
+<p class="texte m-0 mt-4">En grand sur ton dossard&nbsp;: ton prénom et ton métier. C'est ce que liront les autres, sur le parcours comme dans l'Arena.</p>
 </aside>
 </div>
 </div>
 </section>
 
-<section id="app" data-if="pret" hidden class="fond-encre" style="padding:clamp(48px,7vw,96px) 0">
+<section class="fond-encre p-0 py-e4" id="app" data-if="pret" hidden>
 <div class="wrap">
-<p class="cap" style="margin:0;color:var(--terre-clair)">02 · L'app R.O.I.</p>
-<h2 class="t-h3" style="margin:var(--e-1) 0 0;text-wrap:balance">Ta course, tes rendez-vous et tes contacts.</h2>
-<p class="chapo" style="margin:var(--e-2) 0 0;max-width:70ch">Ton profil est déjà dans l'app, sans rien ressaisir. Elle t'accompagne le jour J et après l'événement&nbsp;: annuaire des participants, rendez-vous confirmés des deux côtés, messagerie sans donner ton numéro ni ton e-mail.</p>
-<div style="margin-top:var(--e-3);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--e-2) var(--gouttiere)">
-<div class="filet-haut-craie"><p class="cap-bas" style="margin:0;color:var(--terre-clair)">01</p><h3 class="t-h4" style="margin:8px 0 8px">L'annuaire</h3><p class="c-155" style="margin:0">Qui participe cette année&nbsp;: nom, métier, entreprise. Avec la formule Premium, il ouvre dès la validation de ton dossier, sans attendre le jour J.</p></div>
-<div class="filet-haut-craie"><p class="cap-bas" style="margin:0;color:var(--terre-clair)">02</p><h3 class="t-h4" style="margin:8px 0 8px">Les rendez-vous</h3><p class="c-155" style="margin:0">Tu demandes un créneau en précisant le sujet. Dès que l'autre personne valide, l'app vous attribue une borne et un horaire dans l'Arena. Avec la formule Premium, tu peux envoyer tes demandes avant le jour J.</p></div>
-<div class="filet-haut-craie"><p class="cap-bas" style="margin:0;color:var(--terre-clair)">03</p><h3 class="t-h4" style="margin:8px 0 8px">Les sorties</h3><p class="c-155" style="margin:0">Des courses en groupe entre deux éditions, à allure de conversation, à La Défense. L'inscription se fait depuis l'app.</p></div>
+<p class="cap c-terre-clair m-0">02 · L'app R.O.I.</p>
+<h2 class="titre-m equilibre m-0 mt-e1">Ta course, tes rendez-vous et tes contacts.</h2>
+<p class="chapo m-0 mt-e2 mesure">Ton profil est déjà dans l'app, sans rien ressaisir. Elle t'accompagne le jour J et après l'événement&nbsp;: annuaire des participants, rendez-vous confirmés des deux côtés, messagerie sans donner ton numéro ni ton e-mail.</p>
+<div class="mt-e3 gap-y-e2 gap-x-g grid cols-l">
+<div class="filet-haut-craie"><p class="cap-s c-terre-clair m-0">01</p><h3 class="titre-xs m-0 my-2">L'annuaire</h3><p class="texte m-0">Qui participe cette année&nbsp;: nom, métier, entreprise. Avec la formule Premium, il ouvre dès la validation de ton dossier, sans attendre le jour J.</p></div>
+<div class="filet-haut-craie"><p class="cap-s c-terre-clair m-0">02</p><h3 class="titre-xs m-0 my-2">Les rendez-vous</h3><p class="texte m-0">Tu demandes un créneau en précisant le sujet. Dès que l'autre personne valide, l'app vous attribue une borne et un horaire dans l'Arena. Avec la formule Premium, tu peux envoyer tes demandes avant le jour J.</p></div>
+<div class="filet-haut-craie"><p class="cap-s c-terre-clair m-0">03</p><h3 class="titre-xs m-0 my-2">Les sorties</h3><p class="texte m-0">Des courses en groupe entre deux éditions, à allure de conversation, à La Défense. L'inscription se fait depuis l'app.</p></div>
 </div>
-<div style="margin-top:clamp(28px,4vw,44px);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center">
+<div class="mt-g gap-y-4 gap-x-6 flex retour ai-centre">
 <a id="es-app" href="https://www.runoninvestment.com/app/" target="_blank" rel="noopener" class="btn btn-terre-inv"><span>Ouvrir mon dossard dans l'app</span><span aria-hidden="true">→</span></a>
-<span style="font:600 .6875rem/1.5 Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)">Ton dossier&nbsp;: <b data-t="c.reference" style="color:var(--craie)"></b>. L'app le retrouve avec ton adresse e-mail.</span>
+<span class="cap-s lh-texte c-gris">Ton dossier&nbsp;: <b class="c-craie" data-t="c.reference"></b>. L'app le retrouve avec ton adresse e-mail.</span>
 </div>
 </div>
 </section>
 
-<section id="formule" data-if="pret" hidden style="padding:clamp(48px,7vw,96px) 0">
+<section class="p-0 py-e4" id="formule" data-if="pret" hidden>
 <div class="wrap">
-<p class="cap" style="margin:0;color:var(--terre)">03 · Ta formule</p>
-<h2 class="t-h3" style="margin:var(--e-1) 0 0;text-wrap:balance">Les trois formules.</h2>
-<p class="chapo" style="margin:var(--e-2) 0 0;max-width:70ch">Tu peux changer de formule jusqu'au jour de l'événement&nbsp;: le tarif de ta vague ne bouge pas. Les conditions du Premium et du Cercle te sont précisées à la validation de ton dossier. <a href="../#formules" style="color:var(--terre)">Le détail des formules →</a></p>
+<p class="cap c-terre m-0">03 · Ta formule</p>
+<h2 class="titre-m equilibre m-0 mt-e1">Les trois formules.</h2>
+<p class="chapo m-0 mt-e2 mesure">Tu peux changer de formule jusqu'au jour de l'événement&nbsp;: le tarif de ta vague ne bouge pas. Les conditions du Premium et du Cercle te sont précisées à la validation de ton dossier. <a class="c-terre" href="../#formules">Le détail des formules →</a></p>
 <p role="status" id="es-formule-msg" class="form-msg haut"></p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--gouttiere)">
-<div class="formule-choix" style="border:2px solid var(--encre);padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);display:flex;flex-direction:column" data-formule="dossard"><p class="cap-s" style="margin:0;display:flex;justify-content:space-between;gap:12px"><span>Formule 01</span><span>Inclus</span></p><h3 style="margin:12px 0 8px;font:900 expanded 1.625rem/1 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase">Dossard</h3><p class="c-15" style="margin:0 0 20px">La journée complète&nbsp;: course, Arena, déjeuner, rendez-vous de l'après-midi, cocktail du soir et app.</p><button type="button" disabled class="formule-btn" style="margin-top:auto;display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 22px;border-radius:999px;background:transparent;font:600 .75rem/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"><span data-t="foD.l">Ta formule</span><span aria-hidden="true" data-t="foD.a">✓</span></button></div>
-<div class="formule-choix" style="border:2px solid var(--encre);padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);display:flex;flex-direction:column" data-formule="premium"><p class="cap-s" style="margin:0;display:flex;justify-content:space-between;gap:12px"><span>Formule 02</span><span>Sur demande</span></p><h3 style="margin:12px 0 8px;font:900 expanded 1.625rem/1 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase">Premium</h3><p class="c-15" style="margin:0 0 20px">Tout le Dossard, plus l'annuaire ouvert dès la validation de ton dossier, la prise de rendez-vous avant le jour J et le dîner assis du soir.</p><button type="button" class="formule-btn" style="margin-top:auto;display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 22px;border-radius:999px;background:transparent;font:600 .75rem/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"><span data-t="foP.l">Passer en Premium</span><span aria-hidden="true" data-t="foP.a">→</span></button></div>
-<div class="formule-choix" style="border:2px solid var(--encre);padding:clamp(1.375rem,1rem + 1.6vw,2.25rem);display:flex;flex-direction:column" data-formule="cercle"><p class="cap-s" style="margin:0;display:flex;justify-content:space-between;gap:12px"><span>Formule 03</span><span>Sur cooptation</span></p><h3 style="margin:12px 0 8px;font:900 expanded 1.625rem/1 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase">Cercle</h3><p class="c-15" style="margin:0 0 20px">40 places, sur cooptation. Tout le Premium, plus la table des investisseurs au déjeuner et des dossards invités.</p><button type="button" class="formule-btn" style="margin-top:auto;display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 22px;border-radius:999px;background:transparent;font:600 .75rem/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"><span data-t="foC.l">Demander une place</span><span aria-hidden="true" data-t="foC.a">→</span></button></div>
+<div class="gap-g grid cols-l">
+<div class="formule-choix p-g flex col trait" data-formule="dossard"><p class="cap-s m-0 gap-3 flex entre"><span>Formule 01</span><span>Inclus</span></p><h3 class="titre-s m-0 mt-3 mb-2">Dossard</h3><p class="texte m-0 mb-5">La journée complète&nbsp;: course, Arena, déjeuner, rendez-vous de l'après-midi, cocktail du soir et app.</p><button class="btn formule-btn mt-auto entre" type="button" disabled><span data-t="foD.l">Ta formule</span><span aria-hidden="true" data-t="foD.a">✓</span></button></div>
+<div class="formule-choix p-g flex col trait" data-formule="premium"><p class="cap-s m-0 gap-3 flex entre"><span>Formule 02</span><span>Sur demande</span></p><h3 class="titre-s m-0 mt-3 mb-2">Premium</h3><p class="texte m-0 mb-5">Tout le Dossard, plus l'annuaire ouvert dès la validation de ton dossier, la prise de rendez-vous avant le jour J et le dîner assis du soir.</p><button class="btn formule-btn mt-auto entre" type="button"><span data-t="foP.l">Passer en Premium</span><span aria-hidden="true" data-t="foP.a">→</span></button></div>
+<div class="formule-choix p-g flex col trait" data-formule="cercle"><p class="cap-s m-0 gap-3 flex entre"><span>Formule 03</span><span>Sur cooptation</span></p><h3 class="titre-s m-0 mt-3 mb-2">Cercle</h3><p class="texte m-0 mb-5">40 places, sur cooptation. Tout le Premium, plus la table des investisseurs au déjeuner et des dossards invités.</p><button class="btn formule-btn mt-auto entre" type="button"><span data-t="foC.l">Demander une place</span><span aria-hidden="true" data-t="foC.a">→</span></button></div>
 </div>
 </div>
 </section>
 
-<section id="profil" data-if="pret" hidden style="padding:0 0 clamp(56px,8vw,112px)">
+<section class="p-0 pb-e4" id="profil" data-if="pret" hidden>
 <div class="wrap">
-<div style="border-top:2px solid var(--encre);padding-top:clamp(40px,6vw,80px);display:flex;flex-wrap:wrap;gap:40px clamp(32px,6vw,96px);align-items:flex-start">
-<div style="flex:1.7 1 420px;min-width:0">
-<p class="cap" style="margin:0;color:var(--terre)">04 · Ton dossard et ton profil</p>
-<h2 class="t-h3" style="margin:var(--e-1) 0 0;text-wrap:balance">Ce que liront les autres.</h2>
-<p style="margin:22px 0 28px;max-width:66ch;font-size:1.125rem;line-height:1.55">Ton prénom et ton métier sur le dossard&nbsp;; ton nom, ton entreprise et ce que tu viens chercher dans l'app. C'est toi qui les renseignes. Ton temps visé fixe ton sas de départ. Tout reste modifiable jusqu'à quinze jours avant la course.</p>
+<div class="pt-e3 gap-y-7 gap-x-e4 flex retour ai-debut trait-h">
+<div class="base-l pousse-2 min-0">
+<p class="cap c-terre m-0">04 · Ton dossard et ton profil</p>
+<h2 class="titre-m equilibre m-0 mt-e1">Ce que liront les autres.</h2>
+<p class="t-5 lh-texte m-0 mt-5 mb-6 mesure">Ton prénom et ton métier sur le dossard&nbsp;; ton nom, ton entreprise et ce que tu viens chercher dans l'app. C'est toi qui les renseignes. Ton temps visé fixe ton sas de départ. Tout reste modifiable jusqu'à quinze jours avant la course.</p>
 <form id="f-profil" novalidate>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 20px">
+<div class="gap-y-4 gap-x-5 grid cols-m">
 <div><label for="p-prenom" class="etq-champ">Prénom</label><input id="p-prenom" name="prenom" type="text" autocomplete="given-name" class="champ"></div>
 <div><label for="p-nom" class="etq-champ">Nom</label><input id="p-nom" name="nom" type="text" autocomplete="family-name" class="champ"></div>
 <div><label for="p-fonction" class="etq-champ">Ton métier</label><input id="p-fonction" name="fonction" type="text" autocomplete="organization-title" class="champ"></div>
 <div><label for="p-entreprise" class="etq-champ">Entreprise</label><input id="p-entreprise" name="entreprise" type="text" autocomplete="organization" class="champ"></div>
-<div style="grid-column:1/-1"><label for="p-objectif" class="etq-champ">Ce que tu viens chercher</label><select id="p-objectif" name="objectif" class="champ" style="padding:0 10px"><option value="recruter">Recruter</option><option value="financer">Lever des fonds</option><option value="vendre">Trouver des clients</option><option value="associer">S'associer</option><option value="pairs">Échanger entre pairs</option></select></div>
-<div><label for="p-profil" class="etq-champ">Ton profil</label><select id="p-profil" name="profil" class="champ" style="padding:0 10px"><option value="entrepreneur">Entrepreneur, fondateur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial, business developer</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
-<div><label for="p-voie" class="etq-champ">Ton justificatif</label><select id="p-voie" name="voie" class="champ" style="padding:0 10px"><option value="kbis">Extrait Kbis</option><option value="sirene">Avis SIRENE</option><option value="cooptation">Cooptation employeur</option></select></div>
+<div class="toute-ligne"><label for="p-objectif" class="etq-champ">Ce que tu viens chercher</label><select class="champ p-0 px-3" id="p-objectif" name="objectif"><option value="recruter">Recruter</option><option value="financer">Lever des fonds</option><option value="vendre">Trouver des clients</option><option value="associer">S'associer</option><option value="pairs">Échanger entre pairs</option></select></div>
+<div><label for="p-profil" class="etq-champ">Ton profil</label><select class="champ p-0 px-3" id="p-profil" name="profil"><option value="entrepreneur">Entrepreneur, fondateur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial, business developer</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
+<div><label for="p-voie" class="etq-champ">Ton justificatif</label><select class="champ p-0 px-3" id="p-voie" name="voie"><option value="kbis">Extrait Kbis</option><option value="sirene">Avis SIRENE</option><option value="cooptation">Cooptation employeur</option></select></div>
 <div><label for="p-siren" class="etq-champ">SIREN · facultatif</label><input id="p-siren" name="siren" type="text" inputmode="numeric" class="champ"></div>
 <div><label for="p-mdp" class="etq-champ">Nouveau mot de passe · facultatif</label><input id="p-mdp" name="mdp" type="password" autocomplete="new-password" placeholder="Laisser vide pour ne rien changer" class="champ"><span aria-live="polite" data-t="errMdp" class="champ-err"></span></div>
-<div style="grid-column:1/-1">
-<p id="lbl-p-distance" class="cap-lien" style="margin:0 0 6px">Distance</p>
-<div role="radiogroup" aria-labelledby="lbl-p-distance" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-<label class="choix" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border:2px solid var(--encre);cursor:pointer"><span><span style="display:block;font:900 expanded 1.375rem/1 Archivo,sans-serif;letter-spacing:-.035em">5 KM</span><span style="font-size:.8438rem">Départs 10 h 30 – 10 h 45</span></span><input type="radio" name="distance" value="5" class="coche"></label>
-<label class="choix" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border:2px solid var(--encre);cursor:pointer"><span><span style="display:block;font:900 expanded 1.375rem/1 Archivo,sans-serif;letter-spacing:-.035em">10 KM</span><span style="font-size:.8438rem">Départs 9 h 55 – 10 h 25</span></span><input type="radio" name="distance" value="10" class="coche"></label>
-<label class="choix" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border:2px solid var(--encre);cursor:pointer"><span><span style="display:block;font:900 expanded 1.375rem/1 Archivo,sans-serif;letter-spacing:-.035em">21,1 KM</span><span style="font-size:.8438rem">Semi · départs 8 h 45 – 9 h 35</span></span><input type="radio" name="distance" value="21" class="coche"></label>
+<div class="toute-ligne">
+<p class="cap-s m-0 mb-2" id="lbl-p-distance">Distance</p>
+<div class="gap-3 grid cols-s" role="radiogroup" aria-labelledby="lbl-p-distance">
+<label class="choix p-4 gap-3 flex entre ai-centre trait"><span><span class="titre-s bloc-ligne">5 KM</span><span class="t-2">Départs 10 h 30 – 10 h 45</span></span><input type="radio" name="distance" value="5"></label>
+<label class="choix p-4 gap-3 flex entre ai-centre trait"><span><span class="titre-s bloc-ligne">10 KM</span><span class="t-2">Départs 9 h 55 – 10 h 25</span></span><input type="radio" name="distance" value="10"></label>
+<label class="choix p-4 gap-3 flex entre ai-centre trait"><span><span class="titre-s bloc-ligne">21,1 KM</span><span class="t-2">Semi · départs 8 h 45 – 9 h 35</span></span><input type="radio" name="distance" value="21"></label>
 </div>
 </div>
-<div style="grid-column:1/-1"><label for="p-sas" class="etq-champ">Temps visé</label><select id="p-sas" name="sas" class="champ" style="padding:0 10px"><option value="S1" data-distance="21">2 h 15 à 2 h 40 · sas S1, départ 8 h 45</option><option value="S2" data-distance="21">1 h 50 à 2 h 15 · sas S2, départ 9 h 10</option><option value="S3" data-distance="21">Moins de 1 h 50 · sas S3, départ 9 h 35</option><option value="D1" data-distance="10">1 h 05 à 1 h 25 · sas D1, départ 9 h 55</option><option value="D2" data-distance="10">45 min à 1 h 05 · sas D2, départ 10 h 15</option><option value="D3" data-distance="10">Moins de 45 min · sas D3, départ 10 h 25</option><option value="C1" data-distance="5">30 à 50 min, marche rapide comprise · sas C1, départ 10 h 30</option><option value="C2" data-distance="5">Moins de 30 min · sas C2, départ 10 h 45</option></select></div>
+<div class="toute-ligne"><label for="p-sas" class="etq-champ">Temps visé</label><select class="champ p-0 px-3" id="p-sas" name="sas"><option value="S1" data-distance="21">2 h 15 à 2 h 40 · sas S1, départ 8 h 45</option><option value="S2" data-distance="21">1 h 50 à 2 h 15 · sas S2, départ 9 h 10</option><option value="S3" data-distance="21">Moins de 1 h 50 · sas S3, départ 9 h 35</option><option value="D1" data-distance="10">1 h 05 à 1 h 25 · sas D1, départ 9 h 55</option><option value="D2" data-distance="10">45 min à 1 h 05 · sas D2, départ 10 h 15</option><option value="D3" data-distance="10">Moins de 45 min · sas D3, départ 10 h 25</option><option value="C1" data-distance="5">30 à 50 min, marche rapide comprise · sas C1, départ 10 h 30</option><option value="C2" data-distance="5">Moins de 30 min · sas C2, départ 10 h 45</option></select></div>
 </div>
-<div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center">
+<div class="mt-6 gap-y-4 gap-x-5 flex retour ai-centre">
 <button type="submit" class="btn btn-terre"><span>Enregistrer</span><span aria-hidden="true">→</span></button>
-<p role="status" class="form-msg" style="margin:0"></p>
+<p class="form-msg m-0" role="status"></p>
 </div>
 </form>
 </div>
-<aside class="filet-haut" style="flex:1 1 280px;min-width:0;max-width:440px">
-<p class="cap" style="margin:0;color:var(--terre)">05 · Besoin d'aide</p>
-<h2 style="margin:10px 0 0;font:900 expanded 1.5rem/1.05 Archivo,sans-serif;letter-spacing:-.035em;text-transform:uppercase">Une question&nbsp;?</h2>
-<p style="margin:14px 0 0;font-size:1.0625rem;line-height:1.55">Un doute sur ton justificatif, un dossard à transférer, une équipe à inscrire&nbsp;: <a href="mailto:dossiers@runoninvestment.com" style="color:var(--terre)">dossiers@runoninvestment.com</a>. Réponse sous 48 heures ouvrées.</p>
-<p style="margin:12px 0 0;font-size:1.0625rem"><a href="../pour-qui/#faq" style="color:var(--terre);font-weight:600">Les questions qui reviennent →</a></p>
-<button type="button" class="pilule deconnexion" style="margin-top:28px;min-height:48px;padding:0 22px">Se déconnecter →</button>
+<aside class="filet-haut base-s min-0 max-s">
+<p class="cap c-terre m-0">05 · Besoin d'aide</p>
+<h2 class="titre-s m-0 mt-3">Une question&nbsp;?</h2>
+<p class="t-3 lh-texte m-0 mt-4">Un doute sur ton justificatif, un dossard à transférer, une équipe à inscrire&nbsp;: <a class="c-terre" href="mailto:dossiers@runoninvestment.com">dossiers@runoninvestment.com</a>. Réponse sous 48 heures ouvrées.</p>
+<p class="t-3 m-0 mt-3"><a class="gras c-terre" href="../pour-qui/#faq">Les questions qui reviennent →</a></p>
+<button class="btn btn-contour btn-s deconnexion mt-6" type="button">Se déconnecter →</button>
 </aside>
 </div>
 </div>
@@ -170,10 +170,10 @@
 
 </main>
 
-<footer class="fond-encre" style="padding:clamp(48px,6vw,80px) 0 32px">
+<footer class="fond-encre p-0 pt-e4 pb-6">
 <div class="wrap">
 
-<div style="display:flex;justify-content:space-between;gap:12px 32px;flex-wrap:wrap;padding-top:0;font:600 .6875rem/1.5 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gris)">
+<div class="cap-s lh-texte c-gris pt-0 gap-y-3 gap-x-6 flex retour entre">
 <span>© R.O.I. · Run On Invest · Édition 01 · 2027</span>
 
 <a href="mailto:contact@runoninvestment.com" class="lien-gris">contact@runoninvestment.com</a>

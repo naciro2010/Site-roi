@@ -153,12 +153,18 @@
   }
 
   /* Le dossard : un prénom, un métier, une distance. La taille du prénom suit sa longueur. */
+  var TAILLES_NOM = ['titre-m', 'titre-s', 'titre-xs'];
   function dossard(racineEl, prenom, metier, distance) {
     if (!racineEl) { return; }
     prenom = String(prenom || '').trim() || 'Prénom';
     metier = String(metier || '').trim() || 'Ton métier';
     var n = prenom.length, p = $('[data-t="prenom"]', racineEl);
-    if (p) { p.textContent = prenom; p.style.fontSize = n <= 6 ? '42px' : n <= 9 ? '31px' : n <= 13 ? '24px' : '20px'; }
+    if (p) {
+      p.textContent = prenom;
+      // La taille suit la longueur, en restant sur l'échelle du site.
+      TAILLES_NOM.forEach(function (c) { p.classList.remove(c); });
+      p.classList.add(TAILLES_NOM[n <= 7 ? 0 : n <= 11 ? 1 : 2]);
+    }
     pose('metier', metier, racineEl);
     pose('dist', (String(distance) === '21' ? '21,1' : (distance || '10')) + ' km', racineEl);
     racineEl.setAttribute('aria-label', 'Dossard : ' + prenom + ', ' + metier + '. Édition 01, Paris La Défense.');
@@ -213,8 +219,7 @@
     var cible = $('form') || $('main .wrap') || $('main');
     if (!cible) { return; }
     var p = document.createElement('p');
-    p.className = 'note-local';
-    p.style.cssText = 'margin:0 0 22px;border:1px solid var(--gris);padding:12px 14px;font-size:14px;line-height:1.45';
+    p.className = 'note-local encart';
     p.textContent = 'Aperçu hors ligne : ce que tu saisis ici n\'est enregistré que dans ce navigateur.';
     cible.parentNode.insertBefore(p, cible);
   }
