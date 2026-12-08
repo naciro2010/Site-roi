@@ -1,5 +1,5 @@
 /* ==========================================================================
-   R.O.I. · RUN ON INVEST · le site
+   R.O.I. · RUN ON INVESTMENT · le site
    La nav (menu, session, filet de progression, section courante), la vague
    tarifaire du jour, puis les deux démonstrations de l'accueil : la journée
    heure par heure et l'app. Aucune dépendance. Sans JavaScript, tout le
@@ -12,7 +12,7 @@
   var racine = body.getAttribute('data-racine') || './';
   var page = body.getAttribute('data-page') || 'accueil';
   // L'app R.O.I. vit sur une autre origine : data-app sur <body> pour la changer (voir README).
-  var APP = (body.getAttribute('data-app') || 'https://www.runoninvestment.com/app').replace(/\/+$/, '');
+  var APP = (body.getAttribute('data-app') || 'https://roi-mvp.up.railway.app').replace(/\/+$/, '');
   var reduit = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function $(s, r) { return (r || d).querySelector(s); }
@@ -105,17 +105,17 @@
 
   var elJ = $('#anim-journee');
   if (elJ) {
-    // En minutes depuis minuit (525 = 8 h 45). À garder alignés avec les libellés des segments dans index.html.
+    // En minutes depuis minuit (600 = 10 h, le départ commun). À garder alignés avec les libellés des segments dans index.html.
     var J0 = 420, J1 = 1200;
     var SEGS = [
-      { debut: 450, fin: 525, lieu: 'Grande Arche', legende: 'Ouverture du village au pied de la Grande Arche : dossards, consignes, échauffement.' },
-      { debut: 525, fin: 660, lieu: 'Parcours', legende: 'Premiers départs : le semi-marathon, puis le 10 km et le 5 km. Chacun court à son allure.' },
-      { debut: 660, fin: 690, lieu: 'Arena de La Défense', legende: 'Arrivées groupées dans l\'Arena : tout le monde franchit la ligne dans la même demi-heure.' },
-      { debut: 690, fin: 750, lieu: 'Arena de La Défense', legende: 'Café et récupération, avec ceux qui viennent de courir à ton rythme.' },
-      { debut: 750, fin: 840, lieu: 'Arena de La Défense', legende: 'Déjeuner sur place.' },
-      { debut: 840, fin: 1020, lieu: 'Arena de La Défense', legende: 'Sessions de rendez-vous, confirmés des deux côtés, chacun à sa borne.' },
-      { debut: 1035, fin: 1080, lieu: 'Arena de La Défense', legende: 'Prises de parole sur scène, par des participants qui ont couru le matin.' },
-      { debut: 1110, fin: 1200, lieu: 'Arena de La Défense', legende: 'Cocktail et soirée, ouverts à tous les participants.' }
+      { debut: 480, fin: 600, lieu: 'Grande Arche', legende: 'Ouverture du village au pied de la Grande Arche : retrait des dossards, consignes, échauffement et premières présentations.' },
+      { debut: 600, fin: 625, lieu: 'Parcours', legende: 'Départ commun des 5 et 10 kilomètres. Chacun trouve son allure et ses voisins de foulée ; la conversation s\'engage dès les premiers hectomètres.' },
+      { debut: 625, fin: 690, lieu: 'Arena de La Défense', legende: 'Arrivées dans l\'Arena, jusqu\'à 11 h 30. Les échanges nés sur le parcours se poursuivent sitôt la ligne franchie.' },
+      { debut: 690, fin: 750, lieu: 'Arena de La Défense', legende: 'Café et récupération, en compagnie de celles et ceux qui ont couru à vos côtés.' },
+      { debut: 750, fin: 840, lieu: 'Arena de La Défense', legende: 'Déjeuner servi sur place, propice aux présentations.' },
+      { debut: 840, fin: 1020, lieu: 'Arena de La Défense', legende: 'Rendez-vous d\'affaires, confirmés par les deux parties, chacun à sa borne.' },
+      { debut: 1035, fin: 1080, lieu: 'Arena de La Défense', legende: 'Prises de parole sur scène, confiées à des participants qui ont couru le matin.' },
+      { debut: 1110, fin: 1200, lieu: 'Arena de La Défense', legende: 'Cocktail et soirée, ouverts à l\'ensemble des participants.' }
     ];
     // Avec prefers-reduced-motion, rien ne bouge seul : la lecture reste à la main.
     var j = { t: J1, lecture: !reduit, vu: false, deja: false, attente: 0, cur: -2 };
@@ -199,7 +199,7 @@
       si('marcVisible', e.marc !== 'non'); si('marcAttente', e.marc === null); si('marcOk', e.marc === 'ok'); si('marcDecline', e.marc === 'non');
       si('inesAttente', e.ines === null); si('inesFait', e.ines !== null);
       texte($('[data-t="inesNote"]'), e.ines === 'ok'
-        ? 'Demande acceptée. Tu peux écrire à Inès et lui proposer un créneau.'
+        ? 'Demande acceptée. Vous pouvez écrire à Inès et lui proposer un créneau.'
         : 'Demande laissée sans réponse. Inès ne reçoit aucune alerte.');
     };
     var ACTIONS = {

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   R.O.I. · RUN ON INVEST · feuille de style
+   R.O.I. · RUN ON INVESTMENT · feuille de style
    Charte graphique V3 (19/11/2026) : craie, encre, terracotta. Une seule
    famille, Archivo : 900 étendu pour les titres, 600 en capitales espacées
    pour les mentions, 400 pour le texte.
@@ -28,6 +28,9 @@
   --terre-clair:#D9573C;  /* le même accent, lisible sur l'encre */
   --gris:#8C877E;
   --gris-texte:#66615A;
+  /* Les bords de page : la gouttière, ou la zone sûre de l'appareil si elle est plus large. */
+  --bord-g:max(var(--gouttiere),env(safe-area-inset-left,0px));
+  --bord-d:max(var(--gouttiere),env(safe-area-inset-right,0px));
 
   /* Espacement, petits pas (fixes) : l'intérieur d'un composant. */
   --p-1:.25rem;   /*  4 px */
@@ -91,7 +94,11 @@ p{text-wrap:pretty}
 @supports (font-size-adjust:0.5){body{font-size-adjust:0.526}}
 a{color:var(--terre)}
 a:hover{color:var(--encre)}
-img{max-width:100%}
+img,svg,video{max-width:100%}
+img,video{height:auto}
+h1,h2,h3{text-wrap:balance}
+/* Connexion unique (Keycloak) : ce qui ne vaut qu'avec elle, ce qui ne vaut que sans. */
+html:not(.sso) [data-sso="avec"],html.sso [data-sso="hors"]{display:none!important}
 b,strong{font-weight:600}
 button,input,select{font-family:inherit}
 button{color:inherit}
@@ -116,7 +123,7 @@ input:checked::before{transform:none}
 @layer composants{
 /* ------------------------------------------------------------------- Nav -- */
 .nav{position:sticky;top:0;z-index:50;background:var(--craie);color:var(--encre);border-bottom:var(--trait)}
-.nav-in{max-width:var(--page);margin:0 auto;padding:0 var(--gouttiere);min-height:4rem;display:flex;align-items:center;justify-content:space-between;gap:var(--p-5)}
+.nav-in{max-width:var(--page);margin:0 auto;padding:0 var(--bord-d) 0 var(--bord-g);min-height:4rem;display:flex;align-items:center;justify-content:space-between;gap:var(--p-5)}
 /* Le logotype ROI (R, O en piste à trois couloirs, I) est un masque : il prend
    la couleur du texte. logo-s.svg est le dessin des petites tailles, logo.svg
    celui des grandes (.logo-xl). */
@@ -147,7 +154,7 @@ span.logo,div.logo{color:inherit}
 }
 
 /* ------------------------------------------------------------ Structure -- */
-.wrap{max-width:var(--page);margin:0 auto;padding:0 var(--gouttiere)}
+.wrap{max-width:var(--page);margin:0 auto;padding:0 var(--bord-d) 0 var(--bord-g)}
 .sec{padding:var(--e-5) 0}
 .page-courte{min-height:70vh}
 .fond-encre{background:var(--encre);color:var(--craie)}
@@ -198,7 +205,7 @@ span.logo,div.logo{color:inherit}
    Une seule famille : btn, une couleur (btn-terre, btn-contour, btn-craie…),
    au besoin la petite taille (btn-s). btn-lien est le bouton qui se lit comme
    un lien. Deux hauteurs : 52 px, et 44 px pour btn-s. */
-.btn,.nav-burger{display:inline-flex;align-items:center;gap:var(--p-3);box-sizing:border-box;min-height:var(--h-btn);padding:0 var(--p-5);border:var(--trait-w) solid transparent;border-radius:var(--r-pilule);background:transparent;color:inherit;font:600 var(--t-2)/1 Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase;text-decoration:none;cursor:pointer}
+.btn,.nav-burger{display:inline-flex;align-items:center;justify-content:center;text-align:center;max-width:100%;gap:var(--p-3);box-sizing:border-box;min-height:var(--h-btn);padding:var(--p-2) var(--p-5);border:var(--trait-w) solid transparent;border-radius:var(--r-pilule);background:transparent;color:inherit;font:600 var(--t-2)/1.25 Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase;text-decoration:none;cursor:pointer}
 .btn-s,.nav-burger{min-height:var(--h-btn-s);padding:0 var(--p-4);font-size:var(--t-1)}
 .btn-terre,.btn-terre-inv{background:var(--terre);border-color:var(--terre);color:var(--craie)}
 .btn-terre:hover{background:var(--encre);border-color:var(--encre);color:var(--craie)}
@@ -220,9 +227,17 @@ span.logo,div.logo{color:inherit}
 @media (min-width:70em){.nav-burger{display:none}}
 
 /* ----------------------------------------------------------------- Champs -- */
-.champ{width:100%;box-sizing:border-box;min-height:var(--h-btn);border-radius:0;background:var(--craie);color:var(--encre);font:400 max(1rem,1em)/1.3 Archivo,sans-serif;padding:0 var(--p-4);border:var(--trait)}
+.champ{width:100%;box-sizing:border-box;min-height:var(--h-btn);border-radius:0;background:var(--craie);color:var(--encre);font:400 max(1rem,1em)/1.3 Archivo,sans-serif;padding:0 var(--p-3);border:var(--trait);transition:border-color var(--duree) ease-out,box-shadow var(--duree) ease-out}
+.champ:hover{box-shadow:inset 0 calc(-1 * var(--trait-w)) 0 var(--terre)}
+.champ::placeholder{color:var(--gris-texte);opacity:1}
+/* Les listes déroulantes : le chevron de la charte à la place de celui du système. */
+select.champ{appearance:none;-webkit-appearance:none;padding-right:var(--p-7);text-overflow:ellipsis;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23111111' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right var(--p-4) center;background-size:var(--p-3) auto}
+/* L'aide d'un champ : une ligne discrète sous la saisie, reliée par aria-describedby. */
+.champ-aide{display:block;margin:var(--p-2) 0 0;font-size:var(--t-3);line-height:var(--lh-texte)}
+.champ-aide.pre-large{margin-top:calc(-1 * var(--p-3))}
+@media (prefers-reduced-motion:reduce){.champ{transition:none}}
 .champ:focus{outline:3px solid var(--terre);outline-offset:2px}
-.champ[aria-invalid=true],.champ:user-invalid{border-color:var(--terre)}
+.champ[aria-invalid=true]{border-color:var(--terre)}
 .etq-champ{display:block;margin-bottom:var(--p-2);font:600 var(--t-1)/var(--lh-dense) Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase}
 .champ-err{display:block;margin-top:var(--p-2);font-size:var(--t-3);font-weight:600;color:var(--terre)}
 .champ-err:empty{display:none}
@@ -230,10 +245,11 @@ span.logo,div.logo{color:inherit}
 .form-msg:not(:empty){margin-bottom:var(--p-4)}
 .form-msg.haut:not(:empty){margin:var(--p-4) 0}
 .form-msg.haut:empty{margin:var(--p-4) 0 0}
-.consent{border:var(--trait)}
+.consent{border:var(--trait-w) solid var(--gris)}
+.consent:hover,.consent:has(input:checked){border-color:var(--encre)}
 .consent.err{border-color:var(--terre)}
 /* Le choix à trois segments (distance) : le radio couvre le segment, invisible. */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);border:var(--trait)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:var(--trait)}
 .seg label{position:relative;display:flex;align-items:center;justify-content:center;min-height:var(--h-btn);cursor:pointer;font:900 expanded var(--t-3)/1 Archivo,sans-serif;letter-spacing:var(--ls-titre);text-transform:uppercase}
 .seg label+label{border-left:var(--trait)}
 .seg input{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0}
@@ -287,22 +303,64 @@ span.logo,div.logo{color:inherit}
 
 /* ---------------------------------------------------------- Préinscription --
    Le bloc du hero, le rappel fixe. */
-.hero-grille{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(22.5rem,.9fr);grid-template-rows:auto 1fr;grid-template-areas:"texte pre" "faits pre";gap:var(--e-2) var(--e-3);align-items:start}
+.hero-grille{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(25rem,.9fr);grid-template-rows:auto 1fr;grid-template-areas:"texte pre" "faits pre";gap:var(--e-2) var(--e-3);align-items:start}
 .hero-texte{grid-area:texte}
-.hero-faits{grid-area:faits}
-.pre{grid-area:pre;color:var(--encre);border:var(--trait);box-shadow:var(--ombre);scroll-margin-top:calc(var(--nav-h) + var(--p-4));container-type:inline-size}
-@media (max-width:63.6875em){.hero-grille{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"texte" "pre" "faits"}}
+.hero-faits{grid-area:faits;align-self:end}
+.pre{grid-area:pre;color:var(--encre);border:var(--trait);box-shadow:var(--ombre);scroll-margin-top:calc(var(--nav-h) + var(--p-4));container-type:inline-size;min-width:0;box-sizing:border-box;padding:var(--e-2)}
+@media (max-width:69.9375em){.hero-grille{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"texte" "pre" "faits"}}
 .pre-champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--p-5) var(--p-4)}
-@container (max-width:17rem){.pre-champs{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:22rem){.pre-champs{grid-template-columns:minmax(0,1fr)}}
+.pre-titre{font-size:var(--t-6)}
+.pre-large{grid-column:1/-1}
+/* Un formulaire en étapes hors du hero (le dossier) : il mesure sa propre largeur. */
+.pas{container-type:inline-size}
+/* Un champ en demi-largeur seulement quand la place suffit à sa valeur la plus longue. */
+.pre-demi{grid-column:1/-1}
+@container (min-width:36rem){.pre-demi{grid-column:auto}}
+/* Les étapes de l'admission, en tête du formulaire : où l'on en est, et ce qui suit. */
+.pre-etapes{margin:var(--p-5) 0 0;padding:0;list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:var(--trait)}
+.pre-etapes li{padding:var(--p-2) var(--p-2) 0 0;font:600 var(--t-1)/var(--lh-dense) Archivo,sans-serif;letter-spacing:calc(var(--ls-cap) / 2);text-transform:uppercase;overflow-wrap:anywhere}
+.pre-etapes b{display:block;font-weight:600}
+.pre-etapes li[aria-current]{color:var(--terre);box-shadow:0 calc(-2 * var(--trait-w)) 0 var(--terre)}
+.pre-etapes li.fait b::after{content:" ✓"}
+/* Pas à pas : un seul groupe à l'écran, les trois empilés dans la même case :
+   la carte garde la même hauteur d'une étape à l'autre, à la mesure du hero.
+   Sans JavaScript, les groupes s'enchaînent et leurs intitulés restent visibles. */
+.pre-groupe{border:0;border-top:var(--filet);margin:var(--p-6) 0 0;padding:var(--p-4) 0 0;min-width:0}
+.pre-legende{padding:0 var(--p-4) 0 0;font:600 var(--t-1)/var(--lh-dense) Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase}
+.pre-legende b{margin-right:var(--p-2);font-weight:600;color:var(--terre)}
+html:not(.no-js) .pre-pile{display:grid;grid-template-columns:minmax(0,1fr)}
+html:not(.no-js) .pre-groupe{grid-area:1/1;border-top:0;margin-top:var(--p-5);padding-top:0}
+html:not(.no-js) .pre-groupe:not(.actif){visibility:hidden}
+html:not(.no-js) .pre-legende{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.no-js .pre-etapes,.no-js .pre-retour{display:none}
+.pre-actions{margin-top:var(--p-5);display:flex;gap:var(--p-3)}
+.pre-envoi{flex:1 1 auto;justify-content:space-between}
+.pre-retour{flex:none;padding-inline:var(--p-4)}
+/* Les garanties, sous le bouton. */
+.pre-gages{margin:var(--p-4) 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:var(--p-1) var(--p-5);font:600 var(--t-1)/var(--lh-dense) Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase}
+.pre-gages li::before{content:"✓";margin-right:var(--p-2);color:var(--terre)}
+/* Le dossard : le prénom se règle sur la largeur du dossard, jamais coupé en deux.
+   compte.js pose data-long sur les prénoms longs. */
+.dossard{container-type:inline-size}
+.dossard-nom{font:900 expanded var(--t-7)/var(--lh-titre) Archivo,sans-serif;letter-spacing:var(--ls-titre);text-transform:uppercase;white-space:nowrap}
+@supports (font-size:1cqi){
+  .dossard-nom{font-size:clamp(1.5rem,15cqi,4.25rem)}
+  .dossard-nom[data-long=m]{font-size:clamp(1.25rem,10.5cqi,3rem)}
+  .dossard-nom[data-long=l]{font-size:clamp(1rem,7cqi,2rem)}
+}
+.dossard-nom[data-long=l]{white-space:normal;overflow-wrap:anywhere}
 .pre :focus-visible{outline-color:var(--terre)}
 .pre.eclat{animation:eclat 1s ease-out}
 @keyframes eclat{0%{box-shadow:var(--ombre),0 0 0 0 var(--craie)}40%{box-shadow:var(--ombre),0 0 0 8px var(--craie)}100%{box-shadow:var(--ombre),0 0 0 0 var(--craie)}}
 /* Sur petit écran, un rappel reste en bas dès que le formulaire sort de la vue (classe posée par preinscription.js). */
 .cta-fixe{display:none}
 @media (max-width:69.9375em){
-  .cta-fixe{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:var(--p-3);min-height:3.5rem;padding:0 var(--gouttiere) env(safe-area-inset-bottom);background:var(--encre);color:var(--craie);font:600 var(--t-2)/1 Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase;text-decoration:none;transform:translateY(105%);transition:transform var(--duree) ease-out}
+  .cta-fixe{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:var(--p-3);min-height:3.5rem;padding:0 var(--bord-d) env(safe-area-inset-bottom,0px) var(--bord-g);background:var(--encre);color:var(--craie);font:600 var(--t-2)/1 Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase;text-decoration:none;transform:translateY(105%);transition:transform var(--duree) ease-out}
   .cta-fixe.visible{transform:none}
-  body:has(.cta-fixe.visible) footer{padding-bottom:5.5rem}
+  body:has(.cta-fixe.visible) footer{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom,0px))}
+  /* Un champ ou un lien qui prend le focus ne reste pas caché sous le rappel. */
+  html:has(.cta-fixe.visible){scroll-padding-bottom:calc(4.5rem + env(safe-area-inset-bottom,0px))}
   .cta-fixe:hover{background:var(--terre);color:var(--craie)}
 }
 @media (prefers-reduced-motion:reduce){.cta-fixe{transition:none}.pre.eclat{animation:none}}
@@ -379,12 +437,28 @@ span.logo,div.logo{color:inherit}
 .jauge i.fait{background:var(--terre)}
 .bulle{max-width:86%;width:fit-content;box-sizing:border-box;margin:0 0 var(--p-2);padding:var(--p-2) var(--p-3);border:var(--filet);border-radius:var(--r-bulle) var(--r-bulle) var(--r-bulle) var(--p-1);font-size:var(--t-2)}
 .bulle-moi{margin-left:auto;border-color:var(--terre);border-radius:var(--r-bulle) var(--r-bulle) var(--p-1) var(--r-bulle);background:var(--terre);color:var(--craie)}
+/* ------------------------------------------------------------- Tactile --
+   Au doigt, chaque cible mesure au moins 44 px : liens du pied de page, retour
+   à l'accueil, logotype, question de la FAQ. À la souris, rien ne change. */
+@media (pointer:coarse){
+  footer a,main a.cap-s,main a.cap{display:inline-flex;align-items:center;min-height:var(--h-btn-s)}
+  footer ul.liste-nue{gap:0!important}
+  .faq-q{min-height:var(--h-btn-s);box-sizing:border-box}
+  input[type=checkbox],input[type=radio]{width:1.5rem;height:1.5rem}
+  /* Le logotype est un masque : la zone tactile s'étend par la marge intérieure, le dessin reste à sa taille. */
+  .nav a.logo{box-sizing:content-box;padding:var(--p-3) 0;background-clip:content-box;-webkit-mask-origin:content-box;mask-origin:content-box;-webkit-mask-clip:content-box;mask-clip:content-box}
+}
 }
 
 /* ------------------------------------------------------------ Utilitaires --
    Une classe, une déclaration. Les espacements se lisent côté-pas : mt-3 est
    une marge haute de --p-3, pt-e2 un padding haut de --e-2, gap-g la gouttière. */
 @layer utilitaires{
+.bg-craie{background:var(--craie)}
+.c-encre{color:var(--encre)}
+.main{cursor:pointer}
+.max-xl{max-width:var(--page)}
+.mt-0{margin-top:0}
 .a-droite{text-align:right}
 .ai-base{align-items:baseline}
 .ai-centre{align-items:center}

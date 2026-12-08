@@ -1,0 +1,118 @@
+/* ==========================================================================
+   R.O.I. · RUN ON INVESTMENT · pages de connexion (Keycloak)
+   La charte du site : craie, encre, terracotta ; une seule famille, Archivo.
+   Cette feuille règle les variables de PatternFly 5, le thème parent fait le
+   reste. Aucun gabarit n'est modifié.
+   ========================================================================== */
+
+@font-face{font-family:Archivo;src:url('../fonts/archivo-latin-wdth-normal.woff2') format('woff2-variations');font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
+
+:root{
+  --craie:#EFEDE8;
+  --encre:#111111;
+  --terre:#B5412B;
+  --gris:#8C877E;
+
+  --pf-v5-global--FontFamily--text:Archivo,system-ui,sans-serif;
+  --pf-v5-global--FontFamily--heading:Archivo,system-ui,sans-serif;
+  --pf-v5-global--primary-color--100:var(--terre);
+  --pf-v5-global--primary-color--200:var(--encre);
+  --pf-v5-global--link--Color:var(--terre);
+  --pf-v5-global--link--Color--hover:var(--encre);
+  --pf-v5-global--Color--100:var(--encre);
+  --pf-v5-global--Color--200:var(--encre);
+  --pf-v5-global--BackgroundColor--100:var(--craie);
+  --pf-v5-global--BorderRadius--sm:0;
+  --pf-v5-global--danger-color--100:var(--terre);
+  --pf-v5-global--active-color--100:var(--terre);
+}
+
+/* ------------------------------------------------------------------ Page -- */
+html,body{background:var(--terre)}
+body{font:400 1rem/1.6 Archivo,system-ui,sans-serif;color:var(--encre);-webkit-font-smoothing:antialiased}
+.pf-v5-c-login,.login-pf body,#keycloak-bg{background:var(--terre);background-image:none}
+.pf-v5-c-login{min-height:100dvh;padding:clamp(1.25rem,4vw,3rem) max(1.25rem,env(safe-area-inset-right,0px)) clamp(1.25rem,4vw,3rem) max(1.25rem,env(safe-area-inset-left,0px))}
+.pf-v5-c-login__container{display:block;width:100%;max-width:30rem;margin:0 auto;padding:0}
+
+/* Le logotype ROI à la place du nom du royaume (le nom reste lu par les lecteurs d'écran). */
+.pf-v5-c-login__header{padding:0 0 clamp(1.25rem,3vw,2rem)}
+#kc-header-wrapper{display:block;width:8.5rem;max-width:100%;aspect-ratio:2243/688;margin:0;padding:0;font-size:0;color:transparent;background:var(--craie);-webkit-mask:url('../img/logo.svg') left center/contain no-repeat;mask:url('../img/logo.svg') left center/contain no-repeat}
+
+/* La carte : le même bloc que la préinscription du site. */
+.pf-v5-c-login__main{background:var(--craie);color:var(--encre);border:2px solid var(--encre);border-radius:0;box-shadow:10px 10px 0 var(--encre);margin:0}
+.pf-v5-c-login__main-header{padding:clamp(1.5rem,5vw,2.5rem) clamp(1.25rem,5vw,2.5rem) 0;border:0;gap:1rem}
+.pf-v5-c-login__main-body{padding:1.5rem clamp(1.25rem,5vw,2.5rem) clamp(1.5rem,5vw,2.5rem)}
+/* Le pied (« Pas encore d'accès ? ») vit dans le corps de la carte : pas de marge propre. */
+.pf-v5-c-login__main-footer{padding:0}
+.pf-v5-c-login__main-footer-band{background:transparent;border-top:1px solid var(--gris);padding:1.25rem 0 0}
+
+/* ---------------------------------------------------------------- Titres -- */
+.pf-v5-c-login__main-title,#kc-page-title{font:900 clamp(1.5rem,6vw,2.125rem)/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.035em;text-transform:uppercase;color:var(--encre);text-wrap:balance}
+
+/* ---------------------------------------------------------------- Champs -- */
+.pf-v5-c-form__label,.pf-v5-c-form__label-text{font:600 .75rem/1.4 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--encre)}
+.pf-v5-c-form__label-required{color:var(--terre)}
+/* Un cadre franc à l'encre, à la place des filets de PatternFly. */
+.pf-v5-c-form-control{
+  --pf-v5-c-form-control--BackgroundColor:var(--craie);
+  --pf-v5-c-form-control--Color:var(--encre);
+  --pf-v5-c-form-control--FontSize:max(1rem,1em);
+  min-height:3.25rem;border:2px solid var(--encre);border-radius:0;
+}
+.pf-v5-c-form-control::before,.pf-v5-c-form-control::after{content:none}
+.pf-v5-c-form-control>:is(input,select,textarea){min-height:calc(3.25rem - 4px);padding-inline:.75rem;font:400 max(1rem,1em)/1.3 Archivo,sans-serif;color:var(--encre)}
+.pf-v5-c-form-control:focus-within{outline:3px solid var(--terre);outline-offset:2px}
+.pf-v5-c-form-control>:is(input,select,textarea):focus{outline:0}
+.pf-v5-c-form-control.pf-m-error,.pf-v5-c-form-control:has([aria-invalid=true]){border-color:var(--terre)}
+.pf-v5-c-helper-text__item-text.pf-m-error,.kc-feedback-text{font-size:.9375rem;font-weight:600;color:var(--terre)}
+.pf-v5-c-form__helper-text,.pf-v5-c-helper-text__item-text{font-size:.9375rem;color:var(--encre)}
+.pf-v5-c-check__input{width:1.375rem;height:1.375rem;accent-color:var(--terre)}
+.pf-v5-c-check__label{font-size:.9375rem;color:var(--encre)}
+
+/* --------------------------------------------------------------- Boutons -- */
+.pf-v5-c-button{
+  --pf-v5-c-button--BorderRadius:999px;
+  --pf-v5-c-button--FontWeight:600;
+  --pf-v5-c-button--FontSize:.8125rem;
+  min-height:3.25rem;padding-inline:1.625rem;font-family:Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+}
+.pf-v5-c-button.pf-m-primary{
+  --pf-v5-c-button--m-primary--BackgroundColor:var(--terre);
+  --pf-v5-c-button--m-primary--Color:var(--craie);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor:var(--encre);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor:var(--encre);
+  --pf-v5-c-button--m-primary--active--BackgroundColor:var(--encre);
+}
+.pf-v5-c-button:is(.pf-m-secondary,.pf-m-tertiary){display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--encre);border:2px solid var(--encre);text-decoration:none}
+.pf-v5-c-button:is(.pf-m-secondary,.pf-m-tertiary)::after{content:none}
+.pf-v5-c-button:is(.pf-m-secondary,.pf-m-tertiary):hover{background:var(--encre);color:var(--craie)}
+.pf-v5-c-button.pf-m-block{display:flex;align-items:center;justify-content:center;width:100%}
+/* L'œil du mot de passe : un bouton carré, accolé au champ. */
+.pf-v5-c-input-group{gap:0}
+.pf-v5-c-button.pf-m-control{--pf-v5-c-button--BorderRadius:0;min-width:3.25rem;min-height:3.25rem;padding-inline:.75rem;background:var(--craie);color:var(--encre);border:2px solid var(--encre);border-inline-start:0;letter-spacing:0}
+.pf-v5-c-button.pf-m-control::after{content:none}
+.pf-v5-c-button.pf-m-control:hover{background:var(--encre);color:var(--craie)}
+.pf-v5-c-button.pf-m-link{--pf-v5-c-button--m-link--Color:var(--terre);--pf-v5-c-button--m-link--hover--Color:var(--encre)}
+:is(a,button,input,select):focus-visible{outline:3px solid var(--terre);outline-offset:2px}
+
+/* ------------------------------------------------------------------ Liens -- */
+a{color:var(--terre);text-underline-offset:.15em}
+a:hover{color:var(--encre)}
+.pf-v5-c-login__main-footer-band-item{font-size:.9375rem;color:var(--encre)}
+
+/* --------------------------------------------------------------- Messages -- */
+.pf-v5-c-alert{--pf-v5-c-alert--BackgroundColor:transparent;--pf-v5-c-alert--BoxShadow:none;--pf-v5-c-alert--BorderTopWidth:0;border:2px solid var(--terre);border-radius:0;color:var(--encre)}
+.pf-v5-c-alert__title{--pf-v5-c-alert__title--Color:var(--encre);font-weight:600}
+.pf-v5-c-alert__icon{--pf-v5-c-alert__icon--Color:var(--terre)}
+
+/* Le choix de la langue, discret, à droite du titre. */
+.pf-v5-c-login__main-header{align-items:start}
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control{min-height:2.75rem;border-width:1px;border-color:var(--gris)}
+.pf-v5-c-login__main-header-utilities select{min-height:calc(2.75rem - 2px);font-size:.875rem}
+
+/* « Rester connecté » et « Mot de passe oublié » : côte à côte, puis l'un sous l'autre. */
+.pf-v5-c-form__helper-text .pf-v5-c-helper-text{flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin-top:.75rem}
+.pf-v5-c-helper-text__item-text a{white-space:nowrap}
+.pf-v5-c-check{align-items:center;gap:.625rem}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

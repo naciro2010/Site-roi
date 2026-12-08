@@ -4,10 +4,10 @@ import fr.runoninvest.site.dossier.DossierRepository
 import fr.runoninvest.site.dossier.NouveauDossier
 import fr.runoninvest.site.dossier.Referentiel
 import fr.runoninvest.site.dossier.Referentiel.dansListe
-import fr.runoninvest.site.dossier.Referentiel.sasPour
 import fr.runoninvest.site.securite.GardeFou
 import fr.runoninvest.site.securite.MotsDePasse
 import fr.runoninvest.site.securite.Sessions
+import fr.runoninvest.site.securite.Sso
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.dao.DuplicateKeyException
@@ -28,19 +28,24 @@ class CompteController(
     private val motsDePasse: MotsDePasse,
     private val gardeFou: GardeFou,
     private val horloge: Clock,
+    private val sso: Sso,
 ) {
     @PostMapping("/api/inscription")
     @ResponseStatus(HttpStatus.CREATED)
     fun inscrit(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest, reponse: HttpServletResponse): Map<String, Any> {
-        if (gardeFou.tropDEssais(requete, "ecriture", 20)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop d'envois. Réessaie dans une minute.")
-        val s = corps ?: Saisie()
+        if (gardeFou.tropDEssais(requete, "ecriture", 20)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop de tentatives. Veuillez réessayer dans une minute.")
+        /* Connexion unique : l'accès est créé chez Keycloak, la session est déjà
+           ouverte, et l'adresse est celle que Keycloak a vérifiée. Aucun mot de
+           passe n'est demandé ni gardé ici. */
+        val identifie = if (sso.actif) sessions.courant(requete) ?: throw ErreurApi(HttpStatus.UNAUTHORIZED, "Créez d'abord votre accès.") else null
+        val s = (corps ?: Saisie()).let { if (identifie != null) it.copy(email = identifie.email) else it }
         val p = Profil(s)
         val mdp = s.mdp ?: ""
-        val erreurs = p.erreurs(s, "Il faut accepter les conditions de participation.")
-        if (mdp.length < 8) erreurs["mdp"] = MDP_COURT
+        val erreurs = p.erreurs(s, "Votre accord est nécessaire pour poursuivre.")
+        if (identifie == null && mdp.length < 8) erreurs["mdp"] = MDP_COURT
         if (erreurs.isNotEmpty()) throw champsARevoir(erreurs)
 
-        val deja = dossiers.parEmail(p.email)
+        val deja = identifie ?: dossiers.parEmail(p.email)
         if (deja != null && deja.aUnCompte) throw dejaInscrit()
 
         val distance = dansListe(texte(s.distance), Referentiel.DISTANCES, "10")
@@ -48,7 +53,6 @@ class CompteController(
         val voie = dansListe(s.voie, Referentiel.VOIES, "kbis")
         val siren = texte(s.siren, 20).replace(Regex("\\s+"), "")
         val objectif = dansListe(s.objectif, Referentiel.OBJECTIFS, "pairs")
-        val sas = sasPour(distance, s.sas)
         val formule = dansListe(s.formule, Referentiel.FORMULES, "dossard")
         val maintenant = horloge.instant()
 
@@ -57,10 +61,10 @@ class CompteController(
         val d = if (deja != null) {
             dossiers.maj(
                 deja.id,
-                mapOf(
-                    "mdp" to motsDePasse.hache(mdp), "prenom" to p.prenom, "nom" to p.nom, "fonction" to p.fonction,
+                (if (identifie == null) mapOf<String, Any?>("mdp" to motsDePasse.hache(mdp)) else emptyMap()) + mapOf(
+                    "prenom" to p.prenom, "nom" to p.nom, "fonction" to p.fonction,
                     "entreprise" to p.entreprise, "profil" to profil, "voie" to voie, "siren" to siren, "objectif" to objectif,
-                    "distance" to distance, "sas" to sas, "formule" to formule, "etat" to "demande", "inscrit_le" to maintenant,
+                    "distance" to distance, "formule" to formule, "etat" to "demande", "inscrit_le" to maintenant,
                 ),
             )
         } else {
@@ -70,7 +74,7 @@ class CompteController(
                         email = p.email, prenom = p.prenom, nom = p.nom, fonction = p.fonction, entreprise = p.entreprise,
                         profil = profil, objectif = objectif, distance = distance, vague = Referentiel.vagueCourante(horloge),
                         etat = "demande", source = texte(s.source, 80), mdp = motsDePasse.hache(mdp), voie = voie, siren = siren,
-                        sas = sas, formule = formule, inscritLe = maintenant,
+                        formule = formule, inscritLe = maintenant,
                     ),
                 )
             } catch (e: DuplicateKeyException) {
@@ -83,7 +87,9 @@ class CompteController(
 
     @PostMapping("/api/connexion")
     fun connecte(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest, reponse: HttpServletResponse): Map<String, Any> {
-        if (gardeFou.tropDEssais(requete)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop d'essais. Réessaie dans une minute.")
+        if (gardeFou.tropDEssais(requete)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop de tentatives. Veuillez réessayer dans une minute.")
+        // Avec la connexion unique, il n'y a qu'une porte : Keycloak.
+        if (sso.actif) throw ErreurApi(HttpStatus.GONE, "La connexion s'effectue désormais sur la page de connexion sécurisée.")
         val d = dossiers.parEmail(texte(corps?.email, 160).lowercase())
         // Une préinscription n'a pas de mot de passe : elle ne se connecte pas.
         if (d == null || !motsDePasse.verifie(corps?.mdp ?: "", d.mdp)) throw ErreurApi(HttpStatus.UNAUTHORIZED, "Adresse ou mot de passe inconnu.")
@@ -94,7 +100,8 @@ class CompteController(
     @PostMapping("/api/deconnexion")
     fun deconnecte(requete: HttpServletRequest, reponse: HttpServletResponse): Map<String, Any> {
         sessions.ferme(requete, reponse)
-        return mapOf("ok" to true)
+        // Avec la connexion unique, le navigateur passe ensuite par /api/sso/deconnexion.
+        return mapOf("ok" to true, "sso" to sso.actif)
     }
 
     @GetMapping("/api/moi")
@@ -117,8 +124,6 @@ class CompteController(
         s.objectif?.let { m["objectif"] = dansListe(it, Referentiel.OBJECTIFS, c.objectif) }
         val distance = s.distance?.let { dansListe(texte(it), Referentiel.DISTANCES, c.distance) }
         distance?.let { m["distance"] = it }
-        // Changer de distance sans préciser le sas ramène au premier sas de la nouvelle distance.
-        if (s.sas != null || s.distance != null) m["sas"] = sasPour(distance ?: c.distance, s.sas ?: c.sas)
         s.formule?.let { m["formule"] = dansListe(it, Referentiel.FORMULES, c.formule) }
         if (!s.mdp.isNullOrEmpty()) {
             if (s.mdp.length < 8) throw ErreurApi(HttpStatus.UNPROCESSABLE_ENTITY, mapOf("erreur" to MDP_COURT, "champs" to mapOf("mdp" to MDP_COURT)))
@@ -131,7 +136,7 @@ class CompteController(
 
     private fun dejaInscrit() = ErreurApi(
         HttpStatus.CONFLICT,
-        mapOf("erreur" to "Un compte existe déjà avec cette adresse.", "champs" to mapOf("email" to "Adresse déjà utilisée. Connecte-toi.")),
+        mapOf("erreur" to "Un compte existe déjà avec cette adresse.", "champs" to mapOf("email" to "Adresse déjà utilisée. Veuillez vous connecter.")),
     )
 
     private companion object {

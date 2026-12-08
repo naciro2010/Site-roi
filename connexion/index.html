@@ -2,10 +2,10 @@
 <html lang="fr" class="no-js">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
-<title>Connexion · R.O.I. · Run On Invest</title>
-<meta name="description" content="Retrouve ton dossier R.O.I. : son avancement, ton dossard, ton sas de départ et ta formule.">
+<title>Connexion · R.O.I. · Run On Investment</title>
+<meta name="description" content="Retrouvez votre dossier R.O.I. : son avancement, votre dossard et votre formule.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#EFEDE8">
 <meta name="color-scheme" content="light">
@@ -16,7 +16,7 @@
 <script>document.documentElement.classList.remove('no-js')</script>
 
 <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/roi.css">
+<link rel="stylesheet" href="../assets/roi.css?v=7">
 </head>
 <body data-racine="../" data-page="connexion">
 
@@ -24,12 +24,12 @@
 
 <header class="nav" id="nav">
 <div class="nav-in">
-<a class="logo" href="../" aria-label="R.O.I. Run On Invest, retour à l'accueil"></a>
+<a class="logo" href="../" aria-label="R.O.I. Run On Investment, retour à l'accueil"></a>
 <button type="button" class="nav-burger" aria-expanded="false" aria-controls="roi-menu">Menu</button>
 <nav id="roi-menu" class="nav-liens" aria-label="Navigation principale">
 <a href="../#comment" data-section="comment">La journée</a>
-<a href="../#arena" data-section="arena">L'après-midi</a>
-<a href="../#app" data-section="app">L'app</a>
+<a href="../#arena" data-section="arena">Les rencontres</a>
+<a href="../#app" data-section="app">L'application</a>
 <a href="../pour-qui/">Pour qui</a>
 <a href="../#dossards" data-section="dossards">Tarifs</a>
 <a class="nav-compte" href="./" aria-current="page">Connexion</a>
@@ -44,31 +44,32 @@
 <div class="wrap">
 <a href="../" class="lien-encre cap-s">← Retour à l'accueil</a>
 <p class="cap c-terre m-0 mt-e3">Mon espace · Édition 01</p>
-<h1 class="titre-xl equilibre m-0 mt-e1">Retrouve ton dossier.</h1>
-<p class="chapo m-0 mt-e2 mesure-s">Dans ton espace&nbsp;: l'avancement de ton dossier, ton dossard, ton sas de départ et ta formule.</p>
+<h1 class="titre-xl equilibre m-0 mt-e1">Retrouvez votre dossier.</h1>
+<p class="chapo m-0 mt-e2 mesure-s">Votre espace réunit l'avancement de votre dossier, votre dossard et votre formule.</p>
 <div class="mt-e3 pt-g gap-y-7 gap-x-e4 flex retour ai-debut trait-h">
 <form class="base-m pousse-2 min-0 max-m" id="f-connexion" novalidate>
 <p role="alert" class="form-msg"></p>
-<div class="gap-4 flex col">
-<div><label for="c-email" class="etq-champ">E-mail</label><input id="c-email" name="email" type="email" autocomplete="username" inputmode="email" class="champ"></div>
-<div><label for="c-mdp" class="etq-champ">Mot de passe</label><input id="c-mdp" name="mdp" type="password" autocomplete="current-password" class="champ"><span class="t-3 lh-dense mt-2 bloc-ligne">Mot de passe oublié&nbsp;? Écris-nous à <a class="c-terre" href="mailto:contact@runoninvestment.com?subject=Mot%20de%20passe%20R.O.I.">contact@runoninvestment.com</a>, on te renvoie un accès.</span></div>
+<p class="texte m-0 mesure-s" data-sso="avec">La connexion s'effectue sur notre page sécurisée&nbsp;: votre adresse e&#8209;mail et votre mot de passe y sont demandés, puis vous revenez à votre espace.</p>
+<div class="gap-4 flex col" data-sso="hors">
+<div><label for="c-email" class="etq-champ">E-mail professionnel</label><input id="c-email" name="email" type="email" autocomplete="username" inputmode="email" class="champ"></div>
+<div><label for="c-mdp" class="etq-champ">Mot de passe</label><input id="c-mdp" name="mdp" type="password" autocomplete="current-password" class="champ"><span class="champ-aide">Mot de passe oublié&nbsp;? Écrivez-nous à <a class="c-terre" href="mailto:contact@runoninvestment.com?subject=Mot%20de%20passe%20R.O.I.">contact@runoninvestment.com</a>&nbsp;: nous vous adresserons un nouvel accès.</span></div>
 </div>
 <div class="mt-6 gap-y-4 gap-x-5 flex retour ai-centre">
-<button type="submit" class="btn btn-terre"><span>Ouvrir mon espace</span><span aria-hidden="true">→</span></button>
+<button type="submit" class="btn btn-terre"><span>Accéder à mon espace</span><span aria-hidden="true">→</span></button>
 <p class="t-3 m-0">Pas encore de dossier&nbsp;? <a class="gras c-terre" href="../#preinscription">Se préinscrire</a></p>
 </div>
 </form>
 <aside class="base-s min-0 max-s" aria-hidden="true">
 <div class="bg-terre p-e2">
-<div class="dossard fond-craie p-0 py-e3 px-g bordure-incluse rel" role="img" aria-label="Dossard : Prénom, Ton métier. Édition 01, Paris La Défense.">
+<div class="dossard fond-craie p-0 py-e3 px-g bordure-incluse rel" role="img" aria-label="Dossard : Prénom, Votre métier. Édition 01, Paris La Défense.">
 <i class="oeillet"></i><i class="oeillet"></i><i class="oeillet"></i><i class="oeillet"></i>
 <div class="gap-3 flex entre ai-fin"><span class="logo logo-s"></span><span class="cap-s sans-retour">Éd. 01 · <span data-t="dist">10 km</span></span></div>
-<p class="titre-m coupe m-0 mt-5" data-t="prenom">Prénom</p>
-<p class="t-5 lh-serre coupe m-0 mt-3" data-t="metier">Ton métier</p>
+<p class="dossard-nom m-0 mt-5" data-t="prenom">Prénom</p>
+<p class="t-5 lh-serre coupe m-0 mt-3" data-t="metier">Votre métier</p>
 <p class="cap-s m-0 mt-5 pt-3 trait-h">Paris La Défense</p>
 </div>
 </div>
-<p class="texte m-0 mt-4">Sur ton dossard, en grand&nbsp;: ton prénom et ton métier. Ton entreprise et ce que tu viens chercher sont sur ton profil, dans l'app.</p>
+<p class="texte m-0 mt-4">Sur votre dossard, en grand&nbsp;: votre prénom et votre métier. Votre entreprise et l'objet de votre venue figurent sur votre profil, dans l'application.</p>
 </aside>
 </div>
 </div>
@@ -79,7 +80,7 @@
 <div class="wrap">
 
 <div class="cap-s lh-texte c-gris pt-0 gap-y-3 gap-x-6 flex retour entre">
-<span>© R.O.I. · Run On Invest · Édition 01 · 2027</span>
+<span>© R.O.I. · Run On Investment · Édition 01 · 2027</span>
 
 <a href="mailto:contact@runoninvestment.com" class="lien-gris">contact@runoninvestment.com</a>
 <span>La Défense · Grande Arche</span>
@@ -87,7 +88,7 @@
 </div>
 </footer>
 
-<script src="../assets/roi.js"></script>
-<script src="../assets/compte.js"></script>
+<script src="../assets/roi.js?v=7"></script>
+<script src="../assets/compte.js?v=7"></script>
 </body>
 </html>

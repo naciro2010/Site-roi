@@ -21,7 +21,8 @@ class Erreurs {
     private val journal = LoggerFactory.getLogger(Erreurs::class.java)
 
     @ExceptionHandler(ErreurApi::class)
-    fun api(e: ErreurApi): ResponseEntity<Any> = json(e.statut, e.corps)
+    fun api(e: ErreurApi): ResponseEntity<Any> =
+        json(e.statut, e.corps).let { r -> if (e.entetes.isEmpty()) r else ResponseEntity.status(r.statusCode).headers(r.headers).headers { h -> e.entetes.forEach(h::set) }.body(r.body) }
 
     @ExceptionHandler(HttpMessageNotReadableException::class, HttpMediaTypeNotSupportedException::class)
     fun illisible(): ResponseEntity<Any> = json(HttpStatus.BAD_REQUEST, mapOf("erreur" to "Requête illisible."))

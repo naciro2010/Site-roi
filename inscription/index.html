@@ -2,10 +2,10 @@
 <html lang="fr" class="no-js">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
-<title>Compléter mon dossier · R.O.I. · Run On Invest</title>
-<meta name="description" content="Ta demande de dossard R.O.I. : distance, temps visé, formule et ce que tu viens chercher. Le tarif de la vague est réservé dès l'envoi, tu ne paies qu'après la validation du dossier.">
+<title>Constituer mon dossier · R.O.I. · Run On Investment</title>
+<meta name="description" content="Votre demande de dossard R.O.I. : distance, formule et objet de votre venue. Le tarif de la vague vous est garanti dès l'envoi ; le règlement n'intervient qu'après la validation du dossier.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#EFEDE8">
 <meta name="color-scheme" content="light">
@@ -16,7 +16,7 @@
 <script>document.documentElement.classList.remove('no-js')</script>
 
 <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/roi.css">
+<link rel="stylesheet" href="../assets/roi.css?v=7">
 </head>
 <body data-racine="../" data-page="inscription">
 
@@ -24,12 +24,12 @@
 
 <header class="nav" id="nav">
 <div class="nav-in">
-<a class="logo" href="../" aria-label="R.O.I. Run On Invest, retour à l'accueil"></a>
+<a class="logo" href="../" aria-label="R.O.I. Run On Investment, retour à l'accueil"></a>
 <button type="button" class="nav-burger" aria-expanded="false" aria-controls="roi-menu">Menu</button>
 <nav id="roi-menu" class="nav-liens" aria-label="Navigation principale">
 <a href="../#comment" data-section="comment">La journée</a>
-<a href="../#arena" data-section="arena">L'après-midi</a>
-<a href="../#app" data-section="app">L'app</a>
+<a href="../#arena" data-section="arena">Les rencontres</a>
+<a href="../#app" data-section="app">L'application</a>
 <a href="../pour-qui/">Pour qui</a>
 <a href="../#dossards" data-section="dossards">Tarifs</a>
 <a class="nav-compte" href="../connexion/">Connexion</a>
@@ -44,83 +44,101 @@
 <div class="wrap">
 <a href="../" class="lien-encre cap-s">← Retour à l'accueil</a>
 <p class="cap c-terre m-0 mt-e3">Après la préinscription · Édition 01</p>
-<h1 class="titre-xl equilibre m-0 mt-e1">Ta demande de dossard.</h1>
-<p class="chapo m-0 mt-e2 mesure">Quatre parties&nbsp;: toi, ton dossard, ta course, ta formule. <b>Si tu es préinscrit, ta référence et ton tarif ne changent pas.</b> Le paiement n'est demandé qu'une fois ton dossier validé. Pas encore préinscrit&nbsp;? <a class="c-terre" href="../#preinscription">Commence par là, c'est plus court</a>.</p>
+<h1 class="titre-xl equilibre m-0 mt-e1">Constituez votre dossier.</h1>
+<p class="chapo m-0 mt-e2 mesure">Quatre volets composent votre dossier&nbsp;: votre identité, votre dossard, votre course et votre formule. <b>Si vous êtes préinscrit, votre référence et votre tarif demeurent inchangés.</b> Le règlement n'est sollicité qu'une fois votre dossier validé. Pas encore préinscrit&nbsp;? <a class="c-terre" href="../#preinscription">Commencez par la préinscription, plus brève</a>.</p>
 
 <div class="mt-e3 pt-g gap-y-7 gap-x-e4 flex retour ai-debut trait-h">
-<form class="base-l pousse-2 min-0" id="f-inscription" novalidate>
-<p class="note-pre t-3 lh-dense m-0 mb-5 p-0 py-3 px-4 trait-terre" hidden><b class="cap-s c-terre">Préinscription <span data-t="pre.reference"></span> reprise.</b> Tes informations sont déjà là. Il reste ton mot de passe, ton justificatif et ton temps visé. Ta référence et ton tarif ne changent pas.</p>
+<div class="base-l pousse-2 min-0" id="sso-acces" hidden>
+<p class="cap c-terre m-0">Première étape</p>
+<h2 class="titre-m m-0 mt-3">Créez votre accès.</h2>
+<p class="texte m-0 mt-4 mesure-s">Votre accès se crée sur notre page sécurisée, avec l'adresse e-mail de votre préinscription. Vous revenez ensuite ici pour constituer votre dossier.</p>
+<div class="mt-5 gap-y-4 gap-x-5 flex retour ai-centre">
+<a id="sso-creer" href="../api/sso/connexion?creer=1&amp;suite=inscription" class="btn btn-terre"><span>Créer mon accès</span><span aria-hidden="true">→</span></a>
+<p class="t-3 m-0">Déjà un accès&nbsp;? <a class="gras c-terre" id="sso-entrer" href="../api/sso/connexion?suite=inscription">Me connecter</a></p>
+</div>
+</div>
+<form class="pas base-l pousse-2 min-0" id="f-inscription" novalidate>
+<p class="note-pre t-3 lh-dense m-0 mb-5 p-0 py-3 px-4 trait-terre" hidden><b class="cap-s c-terre">Préinscription <span data-t="pre.reference"></span> reprise.</b> Vos informations sont déjà renseignées. Il vous reste à <span data-sso="hors">choisir un mot de passe et à </span>préciser votre justificatif. Votre référence et votre tarif demeurent inchangés.</p>
 <p role="alert" class="form-msg"></p>
 
-<fieldset class="groupe mb-e3">
-<legend class="titre-xs p-0 pb-3 mb-4 large bordure-incluse trait-b"><span class="c-terre">01</span> · Toi</legend>
-<div class="gap-y-4 gap-x-5 grid cols-m">
-<div><label for="prenom" class="etq-champ">Prénom</label><input id="prenom" name="prenom" type="text" autocomplete="given-name" class="champ"><span aria-live="polite" data-t="e.prenom" class="champ-err"></span></div>
-<div><label for="nom" class="etq-champ">Nom</label><input id="nom" name="nom" type="text" autocomplete="family-name" class="champ"><span aria-live="polite" data-t="e.nom" class="champ-err"></span></div>
-<div><label for="email" class="etq-champ">E-mail</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" class="champ"><span aria-live="polite" data-t="e.email" class="champ-err"></span></div>
-<div><label for="mdp" class="etq-champ">Mot de passe</label><input id="mdp" name="mdp" type="password" autocomplete="new-password" class="champ"><span aria-live="polite" data-t="e.mdp" class="champ-err"></span><span class="t-3 lh-dense bloc-ligne">Huit caractères au minimum. Il donne accès à ton espace.</span></div>
+<ol class="pre-etapes liste-nue mt-0" aria-label="Les quatre étapes de votre dossier">
+<li aria-current="step"><b>01</b>Vous</li>
+<li><b>02</b>Votre profil</li>
+<li><b>03</b>Votre course</li>
+<li><b>04</b>Votre formule</li>
+</ol>
+
+<div class="pre-pile">
+<fieldset class="pre-groupe actif">
+<legend class="pre-legende"><b>01</b>Vous</legend>
+<div class="pre-champs">
+<div><label for="prenom" class="etq-champ">Prénom</label><input id="prenom" name="prenom" type="text" autocomplete="given-name" autocapitalize="words" maxlength="60" aria-describedby="prenom-err" class="champ"><span id="prenom-err" data-t="e.prenom" class="champ-err"></span></div>
+<div><label for="nom" class="etq-champ">Nom</label><input id="nom" name="nom" type="text" autocomplete="family-name" autocapitalize="words" maxlength="60" aria-describedby="nom-err" class="champ"><span id="nom-err" data-t="e.nom" class="champ-err"></span></div>
+<div class="pre-large"><label for="email" class="etq-champ">E-mail professionnel</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" aria-describedby="email-err email-aide" class="champ"><span id="email-err" data-t="e.email" class="champ-err"></span><span id="email-aide" class="champ-aide">Votre identifiant. Il n'est jamais communiqué aux autres participants.</span></div>
+<div class="pre-large" data-sso="hors"><label for="mdp" class="etq-champ">Mot de passe</label><input id="mdp" name="mdp" type="password" autocomplete="new-password" aria-describedby="mdp-err mdp-aide" class="champ"><span id="mdp-err" data-t="e.mdp" class="champ-err"></span><span id="mdp-aide" class="champ-aide">Huit caractères au minimum. Il ouvre l'accès à votre espace.</span></div>
 </div>
 </fieldset>
 
-<fieldset class="groupe mb-e3">
-<legend class="titre-xs p-0 pb-3 mb-4 large bordure-incluse trait-b"><span class="c-terre">02</span> · Ton dossard et ton profil</legend>
-<div class="gap-y-4 gap-x-5 grid cols-m">
-<div><label for="fonction" class="etq-champ">Ton métier</label><input id="fonction" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG, directeur commercial…" class="champ"><span aria-live="polite" data-t="e.fonction" class="champ-err"></span><span class="t-3 lh-dense bloc-ligne">Imprimé sur ton dossard, sous ton prénom.</span></div>
-<div><label for="entreprise" class="etq-champ">Entreprise</label><input id="entreprise" name="entreprise" type="text" autocomplete="organization" class="champ"><span aria-live="polite" data-t="e.entreprise" class="champ-err"></span><span class="t-3 lh-dense bloc-ligne">Visible sur ton profil dans l'app.</span></div>
-<div class="toute-ligne"><label for="objectif" class="etq-champ">Ce que tu viens chercher</label><select class="champ p-0 px-3" id="objectif" name="objectif"><option value="recruter">Recruter</option><option value="financer">Lever des fonds</option><option value="vendre">Trouver des clients</option><option value="associer">S'associer</option><option value="pairs" selected>Échanger entre pairs</option></select><span class="t-3 lh-dense mt-2 bloc-ligne">Affiché sur ton profil dans l'app, pour que les autres sachent pourquoi te proposer un rendez-vous. Modifiable depuis ton espace.</span></div>
-<div><label for="profil" class="etq-champ">Ton profil</label><select class="champ p-0 px-3" id="profil" name="profil"><option value="entrepreneur" selected>Entrepreneur, fondateur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial, business developer</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre, à préciser par courriel</option></select></div>
-<div><label for="voie" class="etq-champ">Ton justificatif</label><select class="champ p-0 px-3" id="voie" name="voie"><option value="kbis" selected>Dirigeant ou associé : extrait Kbis</option><option value="sirene">Indépendant : avis de situation SIRENE</option><option value="cooptation">Salarié : attestation employeur ou parrainage</option></select><span class="t-3 lh-dense mt-2 bloc-ligne">Un seul suffit. Il se transmet ensuite depuis ton espace. <a class="c-terre" href="../pour-qui/#acces">Comment on vérifie</a>.</span></div>
-<div class="toute-ligne"><label for="siren" class="etq-champ">SIREN · facultatif</label><input id="siren" name="siren" type="text" inputmode="numeric" placeholder="9 chiffres. Il accélère l'examen de ton dossier." class="champ"></div>
+<fieldset class="pre-groupe">
+<legend class="pre-legende"><b>02</b>Votre profil</legend>
+<div class="pre-champs">
+<div><label for="fonction" class="etq-champ">Fonction</label><input id="fonction" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG…" maxlength="80" aria-describedby="fonction-err fonction-aide" class="champ"><span id="fonction-err" data-t="e.fonction" class="champ-err"></span><span id="fonction-aide" class="champ-aide">Imprimée sur votre dossard.</span></div>
+<div><label for="entreprise" class="etq-champ">Entreprise</label><input id="entreprise" name="entreprise" type="text" autocomplete="organization" maxlength="80" aria-describedby="entreprise-err entreprise-aide" class="champ"><span id="entreprise-err" data-t="e.entreprise" class="champ-err"></span><span id="entreprise-aide" class="champ-aide">Visible sur votre profil.</span></div>
+<div class="pre-demi"><label for="profil" class="etq-champ">Votre profil</label><select id="profil" name="profil" class="champ"><option value="entrepreneur" selected>Entrepreneur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
+<div class="pre-demi"><label for="objectif" class="etq-champ">Votre objectif</label><select id="objectif" name="objectif" aria-describedby="objectif-aide" class="champ"><option value="vendre">Développer ma clientèle</option><option value="financer">Lever des fonds</option><option value="associer">Trouver un associé</option><option value="recruter">Recruter des talents</option><option value="pairs" selected>Échanger entre pairs</option></select></div>
+<p class="champ-aide pre-large" id="objectif-aide">Votre objectif oriente les rendez-vous d'affaires qui vous seront proposés. Il reste modifiable depuis votre espace.</p>
+<div class="pre-demi"><label for="voie" class="etq-champ">Votre justificatif</label><select id="voie" name="voie" aria-describedby="voie-aide" class="champ"><option value="kbis" selected>Extrait Kbis</option><option value="sirene">Avis de situation SIRENE</option><option value="cooptation">Attestation ou parrainage</option></select></div>
+<div class="pre-demi"><label for="siren" class="etq-champ">SIREN · facultatif</label><input id="siren" name="siren" type="text" inputmode="numeric" maxlength="14" placeholder="9 chiffres" aria-describedby="voie-aide" class="champ"></div>
+<p class="champ-aide pre-large" id="voie-aide">Une seule pièce suffit, à transmettre ensuite depuis votre espace&nbsp;; le SIREN accélère l'instruction. <a class="c-terre" href="../pour-qui/#acces">Les modalités d'admission</a>.</p>
 </div>
 </fieldset>
 
-<fieldset class="groupe mb-e3">
-<legend class="titre-xs p-0 pb-3 mb-4 large bordure-incluse trait-b"><span class="c-terre">03</span> · Ta course</legend>
-<p class="t-3 m-0 mb-3" id="lbl-distance">Distance. Le tarif et l'après-midi sont les mêmes pour les trois.</p>
+<fieldset class="pre-groupe">
+<legend class="pre-legende"><b>03</b>Votre course</legend>
+<p class="champ-aide m-0 mb-4" id="lbl-distance">Le tarif, l'heure de départ et l'après-midi sont identiques pour les deux distances.</p>
 <div class="gap-3 grid cols-m" role="radiogroup" aria-labelledby="lbl-distance">
-<label class="choix p-4 gap-2 flex col trait"><span class="flex entre ai-debut"><span class="chiffre">5<small class="cap-s ml-2">KM</small></span><input type="radio" name="distance" value="5"></span><span class="t-3 lh-dense">Sans temps minimum, course ou marche rapide. Départs à 10&nbsp;h&nbsp;30 ou 10&nbsp;h&nbsp;45.</span></label>
-<label class="choix p-4 gap-2 flex col trait"><span class="flex entre ai-debut"><span class="chiffre">10<small class="cap-s ml-2">KM</small></span><input type="radio" name="distance" value="10" checked></span><span class="t-3 lh-dense">Le format principal, entre les tours. Départs de 9&nbsp;h&nbsp;55 à 10&nbsp;h&nbsp;25.</span></label>
-<label class="choix p-4 gap-2 flex col trait"><span class="flex entre ai-debut"><span class="chiffre">21,1<small class="cap-s ml-2">KM</small></span><input type="radio" name="distance" value="21"></span><span class="t-3 lh-dense">Semi-marathon, distance officielle. Départs de 8&nbsp;h&nbsp;45 à 9&nbsp;h&nbsp;35.</span></label>
+<label class="choix p-4 gap-2 flex col main trait"><span class="flex entre ai-debut"><span class="chiffre">5<small class="cap-s ml-2">KM</small></span><input type="radio" name="distance" value="5" class="coche"></span><span class="t-3 lh-dense">À courir ou à marcher d'un bon pas, sans exigence de chrono.</span></label>
+<label class="choix p-4 gap-2 flex col main trait"><span class="flex entre ai-debut"><span class="chiffre">10<small class="cap-s ml-2">KM</small></span><input type="radio" name="distance" value="10" checked class="coche"></span><span class="t-3 lh-dense">Le parcours de référence, au cœur des tours.</span></label>
 </div>
-<div class="mt-5"><label for="sas" class="etq-champ">Temps visé</label><select class="champ p-0 px-3" id="sas" name="sas"><option value="S1" data-distance="21">2 h 15 à 2 h 40 · sas S1, départ 8 h 45</option><option value="S2" data-distance="21">1 h 50 à 2 h 15 · sas S2, départ 9 h 10</option><option value="S3" data-distance="21">Moins de 1 h 50 · sas S3, départ 9 h 35</option><option value="D1" data-distance="10">1 h 05 à 1 h 25 · sas D1, départ 9 h 55</option><option value="D2" data-distance="10" selected>45 min à 1 h 05 · sas D2, départ 10 h 15</option><option value="D3" data-distance="10">Moins de 45 min · sas D3, départ 10 h 25</option><option value="C1" data-distance="5">30 à 50 min, marche rapide comprise · sas C1, départ 10 h 30</option><option value="C2" data-distance="5">Moins de 30 min · sas C2, départ 10 h 45</option></select><span class="t-3 lh-dense mt-2 bloc-ligne">Un temps récent ou réaliste sur cette distance. Il fixe ton sas et ton heure de départ, pour une arrivée dans l'Arena entre 11&nbsp;h et 11&nbsp;h&nbsp;30. Modifiable depuis ton espace. <a class="c-terre" href="../#comment">La journée heure par heure →</a></span></div>
+<p class="champ-aide mt-4">Départ commun à 10&nbsp;h au pied de la Grande Arche&nbsp;; arrivée dans l'Arena. Horaire indicatif. <a class="c-terre" href="../#comment">La journée, heure par heure →</a></p>
 </fieldset>
 
-<fieldset class="groupe mb-g">
-<legend class="titre-xs p-0 pb-3 mb-4 large bordure-incluse trait-b"><span class="c-terre">04</span> · Ta formule</legend>
-<p class="t-3 m-0 mb-3" id="lbl-formule">La course est la même pour tous. Les formules changent ce qui se passe avant l'événement et à table.</p>
+<fieldset class="pre-groupe">
+<legend class="pre-legende"><b>04</b>Votre formule</legend>
+<p class="champ-aide m-0 mb-4" id="lbl-formule">La course est la même pour tous. La formule reste modifiable depuis votre espace. <a class="c-terre" href="../#formules">Le détail des formules →</a></p>
 <div class="gap-3 grid cols-m" role="radiogroup" aria-labelledby="lbl-formule">
-<label class="choix p-4 gap-2 flex col trait"><span class="gap-2 flex entre ai-debut"><span class="titre-xs">Dossard</span><input type="radio" name="formule" value="dossard" checked></span><span class="t-3 lh-dense">La journée complète&nbsp;: course, Arena, déjeuner, rendez-vous de l'après-midi, cocktail du soir et app.</span><span class="cap-s mt-auto">Tarif de la vague</span></label>
-<label class="choix p-4 gap-2 flex col trait"><span class="gap-2 flex entre ai-debut"><span class="titre-xs">Premium</span><input type="radio" name="formule" value="premium"></span><span class="t-3 lh-dense">L'annuaire ouvert dès la validation de ton dossier, la prise de rendez-vous avant le jour J et le dîner assis du soir.</span><span class="cap-s mt-auto">Sur demande</span></label>
-<label class="choix p-4 gap-2 flex col trait"><span class="gap-2 flex entre ai-debut"><span class="titre-xs">Cercle</span><input type="radio" name="formule" value="cercle"></span><span class="t-3 lh-dense">40 places, sur cooptation. Tout le Premium, la table des investisseurs au déjeuner et des dossards invités.</span><span class="cap-s mt-auto">Sur cooptation</span></label>
+<label class="choix p-4 gap-2 flex col main trait"><span class="gap-2 flex entre ai-debut"><span class="titre-xs">Dossard</span><input type="radio" name="formule" value="dossard" checked class="coche"></span><span class="t-3 lh-dense">La journée dans son intégralité&nbsp;: course, Arena, déjeuner, rendez-vous d'affaires, cocktail du soir et application.</span><span class="cap-s mt-auto">Tarif de la vague</span></label>
+<label class="choix p-4 gap-2 flex col main trait"><span class="gap-2 flex entre ai-debut"><span class="titre-xs">Premium</span><input type="radio" name="formule" value="premium" class="coche"></span><span class="t-3 lh-dense">L'annuaire ouvert dès la validation de votre dossier, la prise de rendez-vous en amont de l'événement et le dîner assis du soir.</span><span class="cap-s mt-auto">Sur demande</span></label>
+<label class="choix p-4 gap-2 flex col main trait"><span class="gap-2 flex entre ai-debut"><span class="titre-xs">Cercle</span><input type="radio" name="formule" value="cercle" class="coche"></span><span class="t-3 lh-dense">40 places, sur cooptation. L'ensemble du Premium, la table des investisseurs au déjeuner et des dossards à offrir à vos invités.</span><span class="cap-s mt-auto">Sur cooptation</span></label>
 </div>
-<span class="t-3 lh-dense mt-3 bloc-ligne">La formule reste modifiable depuis ton espace, jusqu'au jour de l'événement. <a class="c-terre" href="../#formules">Le détail des formules →</a></span>
-</fieldset>
-
-<label class="consent p-4 gap-4 flex ai-debut"><input class="m-0 mt-1 fixe" type="checkbox" name="consent"><span class="texte">J'exerce une activité professionnelle et je fournirai l'un des trois justificatifs. Mes justificatifs servent uniquement à valider mon accès et sont <a class="c-terre" href="../pour-qui/#acces">supprimés une fois le dossard confirmé</a>. Seuls mon prénom et mon métier figurent sur mon dossard.</span></label>
+<label class="consent p-4 mt-5 gap-4 flex ai-debut main"><input class="m-0 mt-1 fixe" type="checkbox" name="consent"><span class="texte">J'exerce une activité professionnelle et m'engage à fournir l'un des trois justificatifs. Mes justificatifs servent exclusivement à valider mon accès et sont <a class="c-terre" href="../pour-qui/#acces">supprimés une fois le dossard confirmé</a>. Seuls mon prénom et mon métier figurent sur mon dossard.</span></label>
 <span aria-live="polite" data-t="e.consent" class="champ-err"></span>
-<p class="t-3 lh-dense m-0 mt-4">Ton dossard apparaît dans l'app R.O.I. dès la création du compte. Tes coordonnées n'y sont jamais visibles des autres participants.</p>
-<div class="mt-6 gap-y-4 gap-x-5 flex retour ai-centre">
-<button type="submit" class="btn btn-terre"><span>Envoyer ma demande</span><span aria-hidden="true">→</span></button>
-<p class="t-3 m-0">Déjà un compte&nbsp;? <a class="gras c-terre" href="../connexion/">Se connecter</a></p>
+</fieldset>
 </div>
+
+<div class="pre-actions">
+<button type="button" class="btn btn-contour pre-retour" hidden><span aria-hidden="true">←</span><span>Retour</span></button>
+<button type="submit" class="btn btn-terre pre-envoi"><span data-libelle>Soumettre mon dossier</span><span aria-hidden="true">→</span></button>
+</div>
+<p class="t-3 m-0 mt-5">Déjà inscrit&nbsp;? <a class="gras c-terre" href="../connexion/">Accéder à mon espace</a></p>
 </form>
 
 <aside class="colle base-s min-0 max-s" aria-label="Aperçu du dossard">
 <div class="bg-terre p-e2">
-<div class="dossard fond-craie p-0 py-e3 px-g bordure-incluse rel" role="img" aria-label="Dossard : Prénom, Ton métier. Édition 01, Paris La Défense.">
+<div class="dossard fond-craie p-0 py-e3 px-g bordure-incluse rel" role="img" aria-label="Dossard : Prénom, Votre métier. Édition 01, Paris La Défense.">
 <i class="oeillet"></i><i class="oeillet"></i><i class="oeillet"></i><i class="oeillet"></i>
 <div class="gap-3 flex entre ai-fin"><span class="logo logo-s"></span><span class="cap-s sans-retour">Éd. 01 · <span data-t="dist">10 km</span></span></div>
-<p class="titre-m coupe m-0 mt-5" data-t="prenom">Prénom</p>
-<p class="t-5 lh-serre coupe m-0 mt-3" data-t="metier">Ton métier</p>
+<p class="dossard-nom m-0 mt-5" data-t="prenom">Prénom</p>
+<p class="t-5 lh-serre coupe m-0 mt-3" data-t="metier">Votre métier</p>
 <p class="cap-s m-0 mt-5 pt-3 trait-h">Paris La Défense</p>
 </div>
 </div>
-<p class="texte m-0 mt-4"><b>Ton dossard se remplit pendant la saisie.</b> En grand, ton prénom et ton métier&nbsp;; le numéro et la puce de chronométrage restent discrets.</p>
+<p class="texte m-0 mt-4"><b>Votre dossard se compose au fil de la saisie.</b> Votre prénom et votre métier y figurent en grand&nbsp;; le numéro et la puce de chronométrage s'y font discrets.</p>
 <dl class="m-0 mt-4 trait-h">
-<div class="p-0 py-3 gap-4 flex entre filet-b"><dt class="cap-s lh-texte">Sur ton profil</dt><dd class="t-3 a-droite coupe m-0" data-t="apEntreprise">Ton entreprise</dd></div>
-<div class="p-0 py-3 gap-4 flex entre filet-b"><dt class="cap-s lh-texte">Tu cherches</dt><dd class="t-3 a-droite m-0" data-t="apObjectif">Échanger entre pairs</dd></div>
-<div class="p-0 py-3 gap-4 flex entre filet-b"><dt class="cap-s lh-texte">Départ</dt><dd class="t-3 a-droite m-0" data-t="apDepart">Sas D2 · 10 h 15</dd></div>
-<div class="p-0 py-3 gap-4 flex entre"><dt class="cap-s lh-texte">Tarif réservé</dt><dd class="t-3 a-droite m-0" data-t="apTarif">400 € · Régulier</dd></div>
+<div class="p-0 py-3 gap-4 flex entre filet-b"><dt class="cap-s lh-texte">Sur votre profil</dt><dd class="t-3 a-droite coupe m-0" data-t="apEntreprise">Votre entreprise</dd></div>
+<div class="p-0 py-3 gap-4 flex entre filet-b"><dt class="cap-s lh-texte">Votre objectif</dt><dd class="t-3 a-droite m-0" data-t="apObjectif">Échanger entre pairs</dd></div>
+<div class="p-0 py-3 gap-4 flex entre filet-b"><dt class="cap-s lh-texte">Départ</dt><dd class="t-3 a-droite m-0">Départ commun · 10 h</dd></div>
+<div class="p-0 py-3 gap-4 flex entre"><dt class="cap-s lh-texte">Tarif garanti</dt><dd class="t-3 a-droite m-0" data-t="apTarif">400 € · Régulier</dd></div>
 </dl>
 </aside>
 </div>
@@ -132,7 +150,7 @@
 <div class="wrap">
 
 <div class="cap-s lh-texte c-gris pt-0 gap-y-3 gap-x-6 flex retour entre">
-<span>© R.O.I. · Run On Invest · Édition 01 · 2027</span>
+<span>© R.O.I. · Run On Investment · Édition 01 · 2027</span>
 
 <a href="mailto:contact@runoninvestment.com" class="lien-gris">contact@runoninvestment.com</a>
 <span>La Défense · Grande Arche</span>
@@ -140,7 +158,7 @@
 </div>
 </footer>
 
-<script src="../assets/roi.js"></script>
-<script src="../assets/compte.js"></script>
+<script src="../assets/roi.js?v=7"></script>
+<script src="../assets/compte.js?v=7"></script>
 </body>
 </html>

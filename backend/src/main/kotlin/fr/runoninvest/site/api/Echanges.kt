@@ -89,7 +89,7 @@ data class Parrain(val prenom: String, val nom: String, val fonction: String, va
 }
 
 /** Une réponse d'erreur de l'API : `{ erreur, champs?, … }` avec son statut. */
-class ErreurApi(val statut: HttpStatus, val corps: Map<String, Any?>) : RuntimeException(corps["erreur"]?.toString()) {
+class ErreurApi(val statut: HttpStatus, val corps: Map<String, Any?>, val entetes: Map<String, String> = emptyMap()) : RuntimeException(corps["erreur"]?.toString()) {
     constructor(statut: HttpStatus, message: String) : this(statut, mapOf("erreur" to message))
 }
 
@@ -110,18 +110,18 @@ data class Profil(val email: String, val prenom: String, val nom: String, val fo
         texte(s.email, 160).lowercase(), texte(s.prenom, 60), texte(s.nom, 60), texte(s.fonction, 80), texte(s.entreprise, 80),
     )
 
-    /** Les messages par champ, au tutoiement, identiques à ceux du navigateur (dossier assets). */
+    /** Les messages par champ, au vouvoiement, identiques à ceux du navigateur (dossier assets). */
     fun erreurs(s: Saisie, consentement: String): MutableMap<String, String> {
         val e = linkedMapOf<String, String>()
-        if (prenom.isEmpty()) e["prenom"] = "Ton prénom."
-        if (nom.isEmpty()) e["nom"] = "Ton nom."
-        if (!emailValide(email)) e["email"] = "Une adresse e-mail valide."
-        if (fonction.isEmpty()) e["fonction"] = "Ton métier, tel qu'il figurera sur le dossard."
-        if (entreprise.isEmpty()) e["entreprise"] = "Ton entreprise, ou ton nom si tu exerces en propre."
+        if (prenom.isEmpty()) e["prenom"] = "Veuillez indiquer votre prénom."
+        if (nom.isEmpty()) e["nom"] = "Veuillez indiquer votre nom."
+        if (!emailValide(email)) e["email"] = "Veuillez saisir une adresse e-mail valide."
+        if (fonction.isEmpty()) e["fonction"] = "Veuillez indiquer votre fonction, telle qu'elle figurera sur le dossard."
+        if (entreprise.isEmpty()) e["entreprise"] = "Veuillez indiquer votre entreprise, ou votre nom si vous exercez en nom propre."
         if (!vrai(s.consent)) e["consent"] = consentement
         return e
     }
 }
 
 fun champsARevoir(erreurs: Map<String, String>) =
-    ErreurApi(HttpStatus.UNPROCESSABLE_ENTITY, mapOf("erreur" to "Quelques champs à revoir.", "champs" to erreurs))
+    ErreurApi(HttpStatus.UNPROCESSABLE_ENTITY, mapOf("erreur" to "Certains champs appellent une correction.", "champs" to erreurs))
