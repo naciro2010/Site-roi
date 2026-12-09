@@ -18,12 +18,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 
 /* Le CORS : seules les routes que l'app utilise s'ouvrent à une autre origine.
    Aucun cookie n'y entre en jeu (la session du site reste SameSite=Lax) : l'app
-   s'identifie par le jeton du membre, jamais par la session du site. */
+   s'identifie par son jeton d'accès (Authorization: Bearer) ou, sans connexion
+   unique, par le jeton du membre — jamais par la session du site. */
 @Configuration
 class SiteConfig : WebMvcConfigurer {
     override fun addCorsMappings(registre: CorsRegistry) {
         registre.addMapping("/api/onboarding").allowedOrigins("*")
-            .allowedMethods("GET", "HEAD", "POST", "OPTIONS").allowedHeaders("Content-Type").maxAge(86400)
+            .allowedMethods("GET", "HEAD", "POST", "OPTIONS").allowedHeaders("Content-Type", "Authorization").maxAge(86400)
         registre.addMapping("/api/dossier").allowedOrigins("*")
             .allowedMethods("GET", "HEAD", "OPTIONS").allowedHeaders("Content-Type").maxAge(86400)
         registre.addMapping("/api/invitation").allowedOrigins("*")
@@ -32,7 +33,7 @@ class SiteConfig : WebMvcConfigurer {
         registre.addMapping("/api/preinscription").allowedOrigins("*")
             .allowedMethods("POST", "OPTIONS").allowedHeaders("Content-Type").maxAge(86400)
         registre.addMapping("/api/app/**").allowedOrigins("*")
-            .allowedMethods("GET", "HEAD", "POST", "PATCH", "OPTIONS").allowedHeaders("Content-Type").maxAge(86400)
+            .allowedMethods("GET", "HEAD", "POST", "PATCH", "OPTIONS").allowedHeaders("Content-Type", "Authorization").maxAge(86400)
         registre.addMapping("/api/sante").allowedOrigins("*").allowedMethods("GET", "HEAD", "OPTIONS").maxAge(86400)
     }
 }
@@ -48,8 +49,9 @@ class Manifeste {
    Ce filtre ajoute ce que Spring ne fait pas seul :
    - /pour-qui  → 301 /pour-qui/ (les liens relatifs des pages en dépendent) ;
    - /pour-qui/ → pour-qui/index.html ;
-   - le cache : jamais pour l'API, à revalider pour le HTML, un an pour les
-     fontes et les affiches, une heure pour le reste ;
+   - le cache : jamais pour l'API, à revalider pour le HTML, les feuilles de
+     style et les scripts, un an pour les fontes et les affiches, une heure
+     pour le reste ;
    - un corps d'API limité à 64 Ko. */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
@@ -92,7 +94,9 @@ class SiteFiltre(private val app: AppRelais) : OncePerRequestFilter() {
                 reponse.setHeader(
                     HttpHeaders.CACHE_CONTROL,
                     when (dernier.substringAfterLast('.').lowercase()) {
-                        "html" -> "no-cache"
+                        // Feuilles et scripts changent avec les pages : toujours revalidés,
+                        // sinon une page neuve tourne une heure avec un script périmé.
+                        "html", "css", "js" -> "no-cache"
                         "woff2", "jpg" -> "public, max-age=31536000, immutable"
                         else -> "public, max-age=3600"
                     },

@@ -1,6 +1,6 @@
-# R.O.I. · Run On Invest
+# R.O.I. · Run On Investment
 
-Site officiel de **R.O.I — Run On Investment** : un événement de networking pour entrepreneurs, dirigeants, commerciaux et investisseurs. Le matin, une course de 5, 10 ou 21,1 km entre les tours de Paris La Défense. L'après-midi, des rencontres d'affaires dans Paris La Défense Arena, avec celles et ceux qui viennent de courir. Un seul dossard pour les deux. Première édition en septembre 2027.
+Site officiel de **R.O.I — Run On Investment** : un événement de networking pour entrepreneurs, dirigeants, commerciaux et investisseurs. Le matin, une course de 5 ou 10 km entre les tours de Paris La Défense, départ commun à tous les participants. L'après-midi, des rencontres d'affaires dans Paris La Défense Arena, avec celles et ceux qui viennent de courir. Un seul dossard pour les deux. Première édition en septembre 2027.
 
 > **R.O.I — Une course le matin. Des affaires l'après-midi.**
 
@@ -14,7 +14,7 @@ Le site applique la charte graphique V3, portée depuis le projet de design (éc
 - **Typographie** : une seule famille, Archivo variable, auto-hébergée (`fonts/`). 900 étendu en capitales pour les titres, 600 en capitales espacées pour les mentions, 400 pour le texte. JetBrains Mono n'est plus utilisée par ces pages.
 - **Logotype** : `ROI`, sans points. R et I en Archivo 900 étendu, O en piste d'athlétisme à trois couloirs. Deux fichiers : `assets/logo.svg` (le dessin de référence, pour les grandes tailles) et `assets/logo-s.svg` (mêmes couloirs, intervalles élargis, pour la nav et le dossard, où le premier se boucherait). Les deux se posent en masque CSS par la classe `.logo` : le logo prend la couleur du texte, sa hauteur se règle par `height`. Le texte courant continue d'écrire « R.O.I. ».
 - **Le dossard** : un prénom, un métier, une distance. Il se remplit pendant la saisie à l'inscription et se retrouve dans l'espace.
-- **Nom** : le site dit « Run On Invest » et signe « We run. We talk. We invest. ».
+- **Nom** : le site dit « Run On Investment » partout (titres, métadonnées, pied de page, manifeste, image de partage) et signe « We run. We talk. We invest. ». Le compte Instagram garde son identifiant `runoninvest`.
 
 **Le rythme (03/12/2026).** Le site était tassé : textes courants à 14–15 px dans un cadre de 1 320 px, blocs collés, moitié droite vide. Trois règles tiennent maintenant la page :
 
@@ -24,7 +24,13 @@ Le site applique la charte graphique V3, portée depuis le projet de design (éc
 
 Sur petit écran, les pastilles de la frise défilent sur une ligne (`.puces`) au lieu de s'empiler : la barre de défilement reste visible (fine), et un fondu aux bords indique qu'il y a une suite là où le navigateur sait l'animer au défilement. Le rappel fixe ne recouvre plus le pied de page. Le bloc de préinscription est un conteneur (`container-type`) : son titre et sa grille suivent sa largeur, pas celle de l'écran. Les sections sous la ligne de flottaison sont différées (`content-visibility:auto`, classe `.differee`).
 
-**Où vit le style.** `assets/roi.css` porte les primitives (titres `t-*`, mentions `cap-*`, boutons `btn-*`, champs, nav) et tous les états (survol, focus, sélection, erreur). Le placement propre à chaque bloc (marges, grilles, tailles ponctuelles) est en ligne dans le HTML, tel qu'il sort du projet de design. Une propriété qui change au survol ou selon l'état ne doit jamais rester en ligne : elle passe dans une classe.
+**Où vit le style (08/12/2026).** Tout est dans `assets/roi.css`, et **le HTML ne porte plus aucun `style="…"`** (760 retirés). La feuille a trois couches (`@layer base, composants, utilitaires`) :
+
+- **Jetons**, en tête de fichier. Espacement : `--p-1` à `--p-8` (4, 8, 12, 16, 24, 32, 48, 64 px) à l'intérieur d'un bloc, `--e-1` à `--e-5` entre les blocs. Texte : `--t-1` (12 px, le plancher) à `--t-9` (titre de page), plus `--t-chiffre` — dix tailles, contre vingt-neuf avant. Interlignes `--lh-*`, traits `--trait` / `--filet`, hauteurs de bouton `--h-btn` (52 px) et `--h-btn-s` (44 px). `--gris` ne sert plus qu'aux filets et au texte sur fond encre ; sur fond clair, le texte gris prend `--gris-texte` (`#66615A`, contraste 5,3:1).
+- **Composants.** Titres nommés par rôle, sans trou : `titre-xl`, `titre-l`, `titre-m`, `titre-s`, `titre-xs`, et `chiffre` ; toute balise de titre en porte un. Mentions en capitales : `cap` et `cap-s`. Texte : `chapo`, `texte`, `note`. **Une seule famille de boutons** : `btn` + une couleur (`btn-terre`, `btn-craie`, `btn-contour`, `btn-contour-craie`, `btn-bascule`) + `btn-s` pour la petite taille ; `btn-lien` pour un bouton qui se lit comme un lien. Cases à cocher et boutons radio sont dessinés (`appearance:none`), avec leurs états. `onglet` ne désigne plus que les gros onglets 01/02/03 ; ceux de la maquette du téléphone sont `tel-onglet`.
+- **Utilitaires** : une classe, une déclaration, toujours sur un jeton (`mt-3`, `gap-4`, `t-2`, `c-terre`, `trait-h`, `cols-l`…). Pour placer un bloc, on compose ces classes ; on n'ajoute ni style en ligne ni valeur en pixels.
+
+Les seuls styles posés à l'exécution sont des largeurs calculées par le script (barre de progression de la nav, remplissage de la frise). Les créneaux de la frise ne sont plus des boutons sans nom : ce sont des décors cliquables, doublés par les pastilles, qui restent les vrais boutons. `v2/` (ancienne page) n'est pas concerné.
 
 ## Le positionnement : un événement de networking, pas une course avec afterwork
 
@@ -154,6 +160,14 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 
 > **Reste à renseigner** : le lien LinkedIn du footer pointe encore sur `#` (marqué en commentaire dans les deux pages). Instagram est branché sur [@runoninvest](https://www.instagram.com/runoninvest/).
 
+## La connexion unique : Keycloak
+
+Le dossier `keycloak/` contient un Keycloak prêt à déployer sur Railway, avec sa propre base : image, royaume `roi`, pages et e-mails à la charte. Le guide complet est dans [`keycloak/README.md`](keycloak/README.md).
+
+Le site et l'application partagent ce système : un seul accès pour les deux. Le backend vérifie les jetons d'accès de l'application selon OAuth 2.1 (signature, émetteur, audience, échéance).
+
+Le site s'y branche par trois variables (`SSO_ISSUER`, `SSO_CLIENT_SECRET`, `ROI_SITE_URL`). Dès qu'elles sont posées, l'accès se crée et s'ouvre chez Keycloak, et le dossier ne peut être constitué que par la personne dont l'adresse e-mail a été vérifiée ; le site ne demande ni ne garde plus de mot de passe. Sans elles, le site fonctionne comme avant, avec ses propres mots de passe.
+
 ## Le pont vers l'app
 
 À côté du site vit **l'app R.O.I** — une application React séparée, sur sa propre origine, où le réseau continue toute l'année : l'annuaire de celles et ceux qui courent, les rendez-vous acceptés des deux côtés, la messagerie sans échange de coordonnées, les sorties entre deux éditions. Le site ne la contient pas ; il lui tend un pont dans les deux sens. **L'app lit et écrit la même base, sous le jeton du membre** : la fin de son introduction, son profil, la préinscription d'un invité. Ce qui engage le dossier (formule, distance, justificatif, mot de passe) passe toujours par `/espace/` et la session du site.
@@ -195,9 +209,20 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 - **JSON-LD** : `url`, `image`, `inLanguage` sur l'événement, `url` sur les offres.
 - **Robustesse** : contenu visible sans JavaScript (`.no-js`), `.sr-only` pour le `<h1>` d'accueil, ancres décalées sous le header sticky.
 
-## Le registre : direct, concret, sans tics
+## La course : deux distances, un seul départ (04/12/2026)
 
-Tout le contenu visible est au **tutoiement** : accueil, `/pour-qui`, les trois pages de compte, l'app, et les messages de validation (`assets/*.js` et backend), identiques de part et d'autre. Le texte a été repris en entier le 03/12/2026 après un audit de lecture. Les règles qui en sortent :
+Le semi-marathon est retiré et les départs ne sont plus échelonnés. **5 km et 10 km partent ensemble, à 10 h** (horaire indicatif), au pied de la Grande Arche : l'idée est de se rencontrer et de se parler pendant la course. Il n'y a donc plus de sas ni de « temps visé ».
+
+- Le backend n'accepte plus que `5` et `10` (`Referentiel.DISTANCES`) ; une autre valeur garde la distance en place. La colonne `sas` et le champ `sas` des réponses restent (toujours `null`) pour ne pas casser le contrat lu par l'app.
+- La frise de l'accueil : village à 8 h, départ commun à 10 h, premières arrivées vers 10 h 25, dernières vers 11 h 30. Le reste de la journée ne change pas.
+- **Les vagues tarifaires restent** (350 / 400 / 500 €) : ce sont des périodes de prix, sans lien avec le départ.
+- ⚠️ La contrainte SQL accepte encore `'21'` : un dossier ouvert avant ce retrait garde sa distance en base, et l'espace l'invite à choisir 5 ou 10 km. À trancher : prévenir ces inscrits, puis migrer.
+
+Les sections plus bas qui décrivent des sas, un temps visé ou un semi-marathon racontent l'état antérieur.
+
+## Le registre : vouvoiement, soutenu, sans tics
+
+Tout le contenu visible est au **vouvoiement** depuis le 04/12/2026 : accueil, `/pour-qui`, les trois pages de compte et les messages de validation (`assets/*.js` et backend), identiques de part et d'autre. Le registre est soutenu et met en avant les affaires et la rencontre : rendez-vous d'affaires, mise en relation, objet de votre venue. On écrit « l'application » (plus « l'app ») et « le jour de l'événement » (plus « le jour J »). L'app, dans son propre dépôt, et les messages que le backend lui adresse (`AppController`, `AppRelais`) sont restés au tutoiement : à aligner. Les règles :
 
 1. **Une promesse faite en haut de page tient jusqu'en bas.** Ce que comprend le dossard, ce que débloque le Premium, ce qui se passe le soir : dit une fois, de la même façon partout (accueil, `/inscription/`, `/espace/`, `/pour-qui/`, app).
    - Le dossard comprend la course, l'Arena, le déjeuner, les rendez-vous de l'après-midi, le **cocktail du soir** et l'app.
@@ -206,7 +231,7 @@ Tout le contenu visible est au **tutoiement** : accueil, `/pour-qui`, les trois 
    - Le dossard porte le prénom et le métier en grand ; **le numéro et la puce restent discrets** (on ne dit pas « pas de numéro »).
    - Les trois justificatifs se nomment par le statut : **Dirigeant ou associé · Indépendant · Salarié** (attestation employeur ou parrainage ; « cooptation » ne désigne plus que l'entrée au Cercle).
 2. **Une antithèse par page, pas dix.** Les formules « Pas de X : Y » et « Trois X, un Y » sont à éviter en série : une phrase qui dit ce qui se passe les remplace.
-3. **Du français qui se dit.** Un rendez-vous se *confirme* (il ne « s'ouvre » pas), un tarif se *bloque* et un dossard se *réserve* (on ne les « garde » pas), on *franchit la ligne* (les arrivées ne « tombent » pas).
+3. **Du français qui se dit.** Un rendez-vous se *confirme* (il ne « s'ouvre » pas), un tarif se *garantit* et un dossard se *réserve*, on *franchit la ligne* (les arrivées ne « tombent » pas).
 4. **Pas de vocabulaire de formulaire.** « Le paiement est demandé une fois ton dossier validé », pas « n'intervient qu'après » ; « la personne qui te remplace », pas « son nouveau titulaire » ; « objectif : 10 000 participants », pas « jauge visée ».
 5. **Pas de superlatif invérifiable, pas de chiffre inventé.** Pour une première édition, on décrit ce qui est prévu.
 6. **Pas de points médians**, pas d'anglais dans le texte courant. « We run. We talk. We invest. » ne reste qu'en signature de pied de page.
@@ -267,10 +292,10 @@ Pilotées par `assets/roi.js`. L'animation ne tourne que lorsqu'elle est à l'é
 
 | Où | Ce qu'elle explique |
 |---|---|
-| `#anim-journee` (section `02`) | La journée de 7 h à 20 h en 24 s : l'heure, le lieu, une phrase par moment. Cliquer un segment ou une puce y amène. |
+| `#anim-journee` (section `02`) | La journée de 7 h à 20 h en 24 s (village à 8 h, départ commun à 10 h) : l'heure, le lieu, une phrase par moment. Cliquer un segment ou une puce y amène. |
 | Le téléphone (section `04`) | Trois onglets et quelques gestes : proposer un rendez-vous, s'inscrire à une sortie, accepter ou décliner, laisser expirer une demande. Les noms sont fictifs, et la page le dit. |
 
-**Les horaires vivent à deux endroits** : les libellés et les positions des barres dans `index.html`, et le tableau `SEGS` de `roi.js` (en minutes depuis minuit, 525 = 8 h 45). À garder alignés, ainsi qu'avec les listes de sas de `Referentiel.kt`, `assets/compte.js` et `inscription/index.html`. **Les dates des vagues vivent à trois endroits** : `index.html`, `Referentiel.vagueCourante()` dans le backend et `roiVague()` dans `roi.js` (pour l'aperçu sans serveur).
+**Les horaires vivent à deux endroits** : les libellés et les positions des barres dans `index.html`, et le tableau `SEGS` de `roi.js` (en minutes depuis minuit, 600 = 10 h). À garder alignés, ainsi qu'avec les listes de sas de `Referentiel.kt`, `assets/compte.js` et `inscription/index.html`. **Les dates des vagues vivent à trois endroits** : `index.html`, `Referentiel.vagueCourante()` dans le backend et `roiVague()` dans `roi.js` (pour l'aperçu sans serveur).
 
 > ⚠️ **Plan indicatif** : horaires et programme restent à valider avec l'organisateur et le lieu.
 
@@ -319,6 +344,9 @@ Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les donn
 | `ROI_APP_URL` | L'adresse publique de l'app, pour les `lien_app` de l'export | `https://roi-mvp.up.railway.app` |
 | `ROI_APP_ORIGINE` | Le service qui sert l'app web (dépôt `roi`) : le site le relaie sous `/app`. Sur Railway : son adresse privée, ex. `http://roi.railway.internal:8080`, ou son adresse publique `https://….up.railway.app`. Vide : `/app` répond 503 | vide |
 | `ROI_REPRISE_JSON` | Chemin d'un ancien `comptes.json` à reprendre | vide |
+| `SSO_ISSUER` | L'émetteur Keycloak, ex. `https://auth.…/realms/roi`. Vide : pas de connexion unique, le site garde ses mots de passe | vide |
+| `SSO_CLIENT_SECRET` | Le secret du client `roi-site` (le `ROI_SITE_CLIENT_SECRET` de Keycloak) | vide |
+| `ROI_SITE_URL` | L'adresse publique du site, pour les retours de la connexion unique | celle de la requête |
 
 > ⚠️ L'image Docker n'a pas pu être construite dans la session qui a écrit ce backend (pas de démon Docker) : le jar, lui, a été construit, lancé et testé. Vérifier le premier déploiement.
 
@@ -334,6 +362,6 @@ Il faut un JDK 21 et un PostgreSQL avec un rôle `roi` (mot de passe `roi`) et d
 docker compose up -d          # PostgreSQL : bases roi et roi_test
 cd backend
 ./gradlew bootRun             # → http://localhost:3000 (site + API)
-./gradlew test                # 35 cas contre le vrai serveur et la base roi_test
+./gradlew test                # 43 cas contre le vrai serveur et la base roi_test
 ./gradlew bootJar             # → build/libs/roi-site.jar
 ```

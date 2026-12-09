@@ -42,7 +42,8 @@ data class Dossier(
     /** Quelques lignes de présentation, écrites dans l'app. */
     val bio: String,
 ) {
-    val aUnCompte: Boolean get() = mdp != null
+    /** Le dossier est constitué : par mot de passe, ou par la connexion unique (pas de mot de passe ici). */
+    val aUnCompte: Boolean get() = mdp != null || inscritLe != null
 }
 
 /** Ce qu'il faut pour créer une ligne ; l'id, la référence et le jeton sont attribués par le dépôt. */

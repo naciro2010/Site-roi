@@ -27,6 +27,8 @@ dependencies {
     implementation("tools.jackson.module:jackson-module-kotlin")
     // scrypt : le format des mots de passe de l'ancien serveur Node, gardé tel quel.
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    // Les jetons d'accès de Keycloak (JWT) : signature, émetteur, audience, échéance.
+    implementation("com.nimbusds:nimbus-jose-jwt:10.11")
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")

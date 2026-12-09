@@ -1,0 +1,122 @@
+{
+  "realm": "roi",
+  "enabled": true,
+  "displayName": "R.O.I. · Run On Investment",
+  "sslRequired": "external",
+
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "editUsernameAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "verifyEmail": "${ROI_VERIFY_EMAIL:true}",
+
+  "passwordPolicy": "length(10) and notUsername and notEmail",
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 8,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "maxDeltaTimeSeconds": 43200,
+
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "ssoSessionIdleTimeoutRememberMe": 2592000,
+  "ssoSessionMaxLifespanRememberMe": 2592000,
+  "accessTokenLifespan": 300,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en"],
+  "defaultLocale": "fr",
+  "loginTheme": "roi",
+  "emailTheme": "roi",
+
+  "smtpServer": {
+    "host": "${SMTP_HOST:}",
+    "port": "${SMTP_PORT:587}",
+    "from": "${SMTP_FROM:contact@runoninvestment.com}",
+    "fromDisplayName": "R.O.I. · Run On Investment",
+    "starttls": "true",
+    "auth": "true",
+    "user": "${SMTP_USER:}",
+    "password": "${SMTP_PASSWORD:}"
+  },
+
+  "clients": [
+    {
+      "clientId": "roi-site",
+      "name": "Site R.O.I.",
+      "description": "Le site et l'espace personnel. Client confidentiel : code d'autorisation + PKCE.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${ROI_SITE_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "basic", "email"],
+      "optionalClientScopes": ["kc-admin-api"],
+      "frontchannelLogout": false,
+      "rootUrl": "${ROI_SITE_URL}",
+      "baseUrl": "/espace/",
+      "redirectUris": ["${ROI_SITE_URL}/api/sso/retour"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${ROI_SITE_URL}/*"
+      }
+    },
+    {
+      "clientId": "roi-app",
+      "name": "Application R.O.I.",
+      "description": "L'application web et mobile. Client public OAuth 2.1 : code d'autorisation + PKCE, sans secret, retours exacts.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "rootUrl": "${ROI_APP_URL}",
+      "baseUrl": "/",
+      "redirectUris": ["${ROI_APP_URL}/", "roi://entrer"],
+      "webOrigins": ["+", "capacitor://localhost", "https://localhost"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${ROI_APP_URL}/##roi://entrer"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-roi-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "roi-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+
+  "clientScopeMappings": {
+    "realm-management": [{ "client": "roi-site", "roles": ["manage-users"] }]
+  },
+
+  "users": [
+    {
+      "username": "service-account-roi-site",
+      "enabled": true,
+      "serviceAccountClientId": "roi-site",
+      "clientRoles": { "realm-management": ["manage-users"] }
+    }
+  ]
+}

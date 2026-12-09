@@ -5,6 +5,7 @@ import fr.runoninvest.site.dossier.NouveauDossier
 import fr.runoninvest.site.dossier.Referentiel
 import fr.runoninvest.site.dossier.Referentiel.dansListe
 import fr.runoninvest.site.securite.GardeFou
+import fr.runoninvest.site.securite.Sso
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.dao.DuplicateKeyException
 import org.springframework.http.HttpStatus
@@ -20,9 +21,15 @@ class PreinscriptionController(
     private val dossiers: DossierRepository,
     private val gardeFou: GardeFou,
     private val horloge: Clock,
+    private val sso: Sso,
 ) {
     @GetMapping("/api/sante")
-    fun sante() = mapOf("ok" to true, "vague" to Referentiel.vagueCourante(horloge))
+    fun sante(): Map<String, Any> {
+        val sante = mutableMapOf<String, Any>("ok" to true, "vague" to Referentiel.vagueCourante(horloge), "sso" to sso.actif)
+        // Rien de secret : où l'application doit envoyer se connecter, et sous quel client public.
+        if (sso.actif) sante["oidc"] = mapOf("issuer" to sso.issuer, "client" to sso.clientApp)
+        return sante
+    }
 
     /* La préinscription : une minute, sans mot de passe ni paiement. Elle crée la
        ligne en base, attribue la référence et garde la vague du jour. La réponse
@@ -30,10 +37,10 @@ class PreinscriptionController(
     @PostMapping("/api/preinscription")
     @ResponseStatus(HttpStatus.CREATED)
     fun preinscrit(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
-        if (gardeFou.tropDEssais(requete, "ecriture", 20)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop d'envois. Réessaie dans une minute.")
+        if (gardeFou.tropDEssais(requete, "ecriture", 20)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop de tentatives. Veuillez réessayer dans une minute.")
         val s = corps ?: Saisie()
         val p = Profil(s)
-        val erreurs = p.erreurs(s, "Il faut accepter pour continuer.")
+        val erreurs = p.erreurs(s, "Votre accord est nécessaire pour poursuivre.")
         if (erreurs.isNotEmpty()) throw champsARevoir(erreurs)
 
         // Sur invitation : le code doit être celui d'un membre. L'invitation vaut cooptation.
@@ -68,7 +75,7 @@ class PreinscriptionController(
     // Rien n'est modifié ni renvoyé : seule la personne qui a le jeton relit sa préinscription.
     private fun dejaLa(compte: Boolean) = ErreurApi(
         HttpStatus.CONFLICT,
-        if (compte) mapOf("erreur" to "Un dossier existe déjà avec cette adresse.", "champs" to mapOf("email" to "Adresse déjà inscrite. Connecte-toi."), "compte" to true)
-        else mapOf("erreur" to "Cette adresse est déjà préinscrite.", "champs" to mapOf("email" to "Adresse déjà préinscrite : ton tarif est bloqué."), "compte" to false),
+        if (compte) mapOf("erreur" to "Un dossier existe déjà avec cette adresse.", "champs" to mapOf("email" to "Adresse déjà inscrite. Veuillez vous connecter."), "compte" to true)
+        else mapOf("erreur" to "Cette adresse est déjà préinscrite.", "champs" to mapOf("email" to "Adresse déjà préinscrite : votre tarif est garanti."), "compte" to false),
     )
 }
