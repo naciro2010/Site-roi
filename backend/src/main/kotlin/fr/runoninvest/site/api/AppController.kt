@@ -1,5 +1,6 @@
 package fr.runoninvest.site.api
 
+import fr.runoninvest.site.billet.Billetterie
 import fr.runoninvest.site.dossier.Dossier
 import fr.runoninvest.site.dossier.DossierRepository
 import fr.runoninvest.site.dossier.Referentiel
@@ -42,6 +43,7 @@ class AppController(
     private val motsDePasse: MotsDePasse,
     private val horloge: Clock,
     private val sso: Sso,
+    private val billetterie: Billetterie,
 ) {
     @GetMapping("/api/onboarding")
     fun onboarding(@RequestParam(required = false) jeton: String?, requete: HttpServletRequest): Map<String, Any> =
@@ -128,6 +130,8 @@ class AppController(
                 throw ErreurApi(HttpStatus.BAD_GATEWAY, "La suppression n'a pas pu être confirmée. Réessaie dans un instant.")
             }
         }
+        // Son billet est clos d'abord : le numéro de dossard n'est pas réattribué, le règlement reste en comptabilité.
+        billetterie.libere(d.id)
         dossiers.supprime(d.id)
         return mapOf("ok" to true)
     }
@@ -160,7 +164,7 @@ class AppController(
         // Même message que la référence ou l'e-mail soit faux : on n'énumère pas.
         val d = dossiers.parReference(ref, mail)
             ?: throw ErreurApi(HttpStatus.NOT_FOUND, "Aucun dossier avec cette référence et cet e-mail.")
-        return mapOf("dossier" to DossierPublic(d))
+        return mapOf("dossier" to DossierPublic(d, billetterie.enCours(d.id)?.numero))
     }
 
     private val journal = LoggerFactory.getLogger(javaClass)

@@ -31,6 +31,12 @@ data class Proprietes(
     val appOrigine: String = "",
     /** Chemin d'un ancien `comptes.json` (serveur Node) à reprendre au démarrage. */
     val repriseJson: String = "",
+    /** Le secret qui scelle les codes des billets. Vide : le serveur en tire un et le garde en base. */
+    val billetSecret: String = "",
+    /** Jeton des postes de retrait des dossards : il ne donne accès qu'au contrôle des billets. Vide : seul le jeton d'administration contrôle. */
+    val controleToken: String = "",
+    /** Le nombre de dossards de l'édition. 0 : pas de limite. */
+    val jauge: Int = 10_000,
 )
 
 fun main(args: Array<String>) {

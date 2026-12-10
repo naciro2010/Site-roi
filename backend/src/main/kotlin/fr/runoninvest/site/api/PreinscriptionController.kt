@@ -2,6 +2,7 @@ package fr.runoninvest.site.api
 
 import fr.runoninvest.site.dossier.DossierRepository
 import fr.runoninvest.site.dossier.NouveauDossier
+import fr.runoninvest.site.dossier.Pieces
 import fr.runoninvest.site.dossier.Referentiel
 import fr.runoninvest.site.dossier.Referentiel.dansListe
 import fr.runoninvest.site.securite.GardeFou
@@ -22,6 +23,7 @@ class PreinscriptionController(
     private val gardeFou: GardeFou,
     private val horloge: Clock,
     private val sso: Sso,
+    private val pieces: Pieces,
 ) {
     @GetMapping("/api/sante")
     fun sante(): Map<String, Any> {
@@ -69,6 +71,7 @@ class PreinscriptionController(
             // Deux envois au même instant : la contrainte UNIQUE a tranché.
             throw dejaLa(false)
         }
+        pieces.note(d.id, "preinscription", "Tarif garanti : ${d.vague.prix} € · vague ${d.vague.nom}" + (if (parrain != null) " · sur invitation" else ""))
         return mapOf("preinscription" to OnboardingPublic(d, parrain), "jeton" to d.jeton)
     }
 

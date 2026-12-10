@@ -9,7 +9,12 @@ import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.HttpMediaTypeNotSupportedException
 import org.springframework.web.HttpRequestMethodNotSupportedException
+import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import org.springframework.web.multipart.MaxUploadSizeExceededException
+import org.springframework.web.multipart.MultipartException
+import org.springframework.web.multipart.support.MissingServletRequestPartException
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.servlet.NoHandlerFoundException
 import org.springframework.web.servlet.resource.NoResourceFoundException
@@ -26,6 +31,15 @@ class Erreurs {
 
     @ExceptionHandler(HttpMessageNotReadableException::class, HttpMediaTypeNotSupportedException::class)
     fun illisible(): ResponseEntity<Any> = json(HttpStatus.BAD_REQUEST, mapOf("erreur" to "Requête illisible."))
+
+    @ExceptionHandler(MaxUploadSizeExceededException::class, MultipartException::class)
+    fun fichier(): ResponseEntity<Any> = json(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        mapOf("erreur" to FICHIER, "champs" to mapOf("fichier" to FICHIER)),
+    )
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException::class, MissingServletRequestParameterException::class, MissingServletRequestPartException::class)
+    fun parametre(): ResponseEntity<Any> = json(HttpStatus.BAD_REQUEST, mapOf("erreur" to "Requête illisible."))
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException::class)
     fun methode(e: HttpRequestMethodNotSupportedException): ResponseEntity<Any> =
@@ -53,6 +67,7 @@ class Erreurs {
         ResponseEntity.status(statut).header(HttpHeaders.CACHE_CONTROL, "no-store").contentType(MediaType.APPLICATION_JSON).body(corps)
 
     private companion object {
+        const val FICHIER = "Fichier illisible ou trop lourd : 5 Mo au maximum, en PDF, JPEG ou PNG."
         const val PAGE_404 = "<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
             "<title>404 · R.O.I.</title><body style=\"margin:0;font-family:system-ui,sans-serif;background:#EFEDE8;color:#111111;padding:10vh 8vw\">" +
             "<p style=\"font:600 12px/1 system-ui,sans-serif;letter-spacing:.18em;color:#B5412B\">404</p>" +
