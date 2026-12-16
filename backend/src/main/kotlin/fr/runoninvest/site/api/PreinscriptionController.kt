@@ -22,12 +22,14 @@ class PreinscriptionController(
     private val gardeFou: GardeFou,
     private val horloge: Clock,
     private val sso: Sso,
+    private val strava: fr.runoninvest.site.strava.Strava,
 ) {
     @GetMapping("/api/sante")
     fun sante(): Map<String, Any> {
         val sante = mutableMapOf<String, Any>("ok" to true, "vague" to Referentiel.vagueCourante(horloge), "sso" to sso.actif)
         // Rien de secret : où l'application doit envoyer se connecter, et sous quel client public.
         if (sso.actif) sante["oidc"] = mapOf("issuer" to sso.issuer, "client" to sso.clientApp)
+        sante["strava"] = strava.actif
         return sante
     }
 

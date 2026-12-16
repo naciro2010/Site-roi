@@ -41,6 +41,11 @@ roi:
     email-verifie: ${SSO_EMAIL_VERIFIE:true}                     # n'accepter qu'une adresse vérifiée par Keycloak
     app-client-id: ${SSO_APP_CLIENT_ID:roi-app}                  # le client public de l'application
     audience: ${SSO_AUDIENCE:roi-api}                            # l'audience que portent les jetons d'accès de l'application
+  # Strava (https://www.strava.com/settings/api). Vide : l'app ne propose pas la connexion.
+  strava:
+    client-id: ${STRAVA_CLIENT_ID:}
+    client-secret: ${STRAVA_CLIENT_SECRET:}
+    base: ${STRAVA_BASE:https://www.strava.com}
 
 logging:
   level:

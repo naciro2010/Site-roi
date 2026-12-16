@@ -201,6 +201,17 @@ Le site s'y branche par trois variables (`SSO_ISSUER`, `SSO_CLIENT_SECRET`, `ROI
   - **Ce que la réponse ne contient jamais** : l'e-mail, l'`id`, le SIREN, la voie de justificatif, le hachage de mot de passe, les dates de création et de mise à jour.
 - **CORS.** L'endpoint est fait pour être appelé depuis une autre origine : `Access-Control-Allow-Origin: *` dès que la requête porte un en-tête `Origin` (ce que fait tout navigateur depuis une autre origine), et `Vary: Origin`. Le préflight (`OPTIONS` avec `Origin` et `Access-Control-Request-Method`) répond `200` avec `Access-Control-Allow-Methods` et `Access-Control-Max-Age: 86400` : `GET`, `HEAD` sur `/api/dossier`, plus `POST` et l'en-tête `Content-Type` sur `/api/onboarding`. Une méthode non prévue reçoit `403`. Aucun cookie n'entre en jeu : la session du site reste `SameSite=Lax`, hors de portée de l'app.
 
+## Strava et les montres
+
+Un membre peut relier son compte Strava depuis l'app (Profil → Strava et montre). Ses courses reviennent alors dans son plan d'entraînement : les séances courues se cochent seules. Les montres passent par là : Garmin, Apple Watch, Coros, Polar et Suunto envoient déjà leurs sorties à Strava.
+
+- **Ce qui est demandé à Strava** : la lecture des activités (`activity:read`), rien d'autre. Rien n'est publié.
+- **Ce que le backend garde** : les jetons du membre (table `strava`, une ligne par dossier, effacée avec lui). Aucune sortie n'est stockée : elles sont relues chez Strava à la demande, sur dix semaines.
+- **Ce que l'app reçoit** : pour chaque course, le jour, la distance, la durée, et à combien elle a été courue. Jamais un jeton Strava.
+- **Les routes** : `GET /api/app/strava` (proposé ? relié ?), `POST /api/app/strava/depart` (l'adresse de la page d'accord), `GET /api/strava/retour` (le retour de Strava, qui ramène à l'app avec `?strava=ok|refus|erreur`), `GET /api/app/strava/sorties`, `POST /api/app/strava/deconnexion` (retire l'accord chez Strava et efface les jetons). `/api/sante` annonce `strava: true|false`.
+
+**À faire une fois** : créer l'application sur strava.com/settings/api, y poser comme « domaine du rappel d'autorisation » le domaine du site (celui de `ROI_SITE_URL`), puis renseigner `STRAVA_CLIENT_ID` et `STRAVA_CLIENT_SECRET` sur le service. Sans elles, l'app n'affiche pas le bouton. Une application Strava neuve est limitée à un seul athlète : demander l'élargissement à Strava avant l'ouverture, et respecter sa charte (bouton « Se connecter avec Strava », mention « Fourni par Strava »).
+
 ## SEO, partage & confort
 
 - **Image de partage** `og.png` (1200 × 630, générée depuis le design system) branchée en `og:image` / `twitter:image` sur `/` et `/pour-qui`, avec `canonical` et `og:url`.
@@ -347,6 +358,7 @@ Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les donn
 | `SSO_ISSUER` | L'émetteur Keycloak, ex. `https://auth.…/realms/roi`. Vide : pas de connexion unique, le site garde ses mots de passe | vide |
 | `SSO_CLIENT_SECRET` | Le secret du client `roi-site` (le `ROI_SITE_CLIENT_SECRET` de Keycloak) | vide |
 | `ROI_SITE_URL` | L'adresse publique du site, pour les retours de la connexion unique | celle de la requête |
+| `STRAVA_CLIENT_ID` · `STRAVA_CLIENT_SECRET` | L'application Strava du projet (strava.com/settings/api). Vides : l'app ne propose pas Strava | vides |
 
 > ⚠️ L'image Docker n'a pas pu être construite dans la session qui a écrit ce backend (pas de démon Docker) : le jar, lui, a été construit, lancé et testé. Vérifier le premier déploiement.
 
