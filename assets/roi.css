@@ -278,7 +278,7 @@ select.champ{appearance:none;-webkit-appearance:none;padding-right:var(--p-7);te
 #pre-paie .encart b{font-weight:600}
 #pre-ok .grid>.btn{width:100%;box-sizing:border-box}
 .pre-etapes[hidden]{display:none}
-margin-top:var(--p-2);font-size:var(--t-3);font-weight:600;color:var(--terre)}
+.champ-err{display:block;margin-top:var(--p-2);font-size:var(--t-3);font-weight:600;color:var(--terre)}
 .champ-err:empty{display:none}
 .form-msg{margin:0;font-size:var(--t-3);font-weight:600;color:var(--terre)}
 .form-msg:not(:empty){margin-bottom:var(--p-4)}
