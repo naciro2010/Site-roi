@@ -193,6 +193,14 @@ span.logo,div.logo{color:inherit}
 .liste-nue{list-style:none;padding:0}
 .lien-craie{color:var(--craie);text-decoration:none}
 .lien-craie:hover{text-decoration:underline}
+/* Le pied de page : R.O.I. Tech, le studio qui fait le site et l'application. */
+.pied-tech{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--p-6);padding:var(--p-7) 0}
+.pied-tech-texte{max-width:34rem}
+.pied-tech-liste{display:flex;flex-direction:column;align-self:start;border-top:1px solid var(--gris)}
+.pied-tech-liste li{display:flex;align-items:baseline;gap:var(--p-4);padding:var(--p-3) 0;border-bottom:1px solid var(--gris);color:var(--craie);font-size:var(--t-3);line-height:var(--lh-texte)}
+.pied-tech-liste b{flex:none;font:600 var(--t-1)/1 Archivo,sans-serif;letter-spacing:var(--ls-cap);color:var(--terre-clair)}
+.pied-tech .btn-craie:hover{background:var(--terre);border-color:var(--terre);color:var(--craie)}
+@media (min-width:56rem){.pied-tech{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--p-8, 4rem);align-items:start}}
 .lien-gris{color:var(--gris);text-decoration:none}
 .lien-gris:hover{color:var(--craie)}
 .lien-terre{color:var(--terre);text-decoration:none}
