@@ -16,7 +16,7 @@
 <script>document.documentElement.classList.remove('no-js')</script>
 
 <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/roi.css?v=7">
+<link rel="stylesheet" href="../assets/roi.css?v=8">
 </head>
 <body data-racine="../" data-page="espace">
 
@@ -50,7 +50,7 @@
 <p class="cap-s lh-texte m-0">Dossier <span data-t="c.reference"></span><br>Vague <span data-t="vagueNom"></span> · Édition 01</p>
 </div>
 
-<p class="t-3 lh-texte c-encre bg-craie m-0 mt-e2 p-4 mesure-l" id="bienvenue" role="status" data-if="bienvenue" hidden>Votre dossier est enregistré. Votre tarif demeure garanti pendant l'instruction de votre dossier. Prochaine étape&nbsp;: nous transmettre votre justificatif (étape 02 ci-dessous). Votre dossard figure déjà dans l'application&nbsp;: <a class="gras c-terre" href="#app">l'ouvrir</a>.</p>
+<p class="t-3 lh-texte c-encre bg-craie m-0 mt-e2 p-4 mesure-l" id="bienvenue" role="status" data-if="bienvenue" hidden>Votre dossier est enregistré. Votre tarif demeure garanti pendant l'instruction de votre dossier. Prochaine étape&nbsp;: <a class="gras c-terre" href="#dossier">déposer votre justificatif</a> et compléter votre dossier. Votre profil figure déjà dans l'application&nbsp;: <a class="gras c-terre" href="#app">l'ouvrir</a>.</p>
 
 </div>
 </section>
@@ -61,13 +61,15 @@
 <h2 class="titre-m equilibre m-0 mt-e1">Quatre étapes, une semaine au plus.</h2>
 <ol class="liste-nue m-0 mt-e3 grid cols-m trait">
 <li class="etape chevauche p-g filet-b filet-d" aria-current="step"><span class="cap-s gap-3 flex entre"><span>01</span><span data-t="e1.l">En cours</span></span><h3 class="titre-xs m-0 mt-3 mb-2">Dossier reçu</h3><p class="texte m-0">Votre compte est créé et votre distance enregistrée. Votre tarif est garanti.</p></li>
-<li class="etape chevauche p-g filet-b filet-d"><span class="cap-s gap-3 flex entre"><span>02</span><span data-t="e2.l">À venir</span></span><h3 class="titre-xs m-0 mt-3 mb-2">Justificatif</h3><p class="texte m-0">Transmettez votre pièce par e-mail. La référence du dossier figure déjà dans l'objet&nbsp;: <a class="gras c-herite" id="es-justif" href="mailto:dossiers@runoninvestment.com">envoyer mon justificatif →</a></p></li>
+<li class="etape chevauche p-g filet-b filet-d"><span class="cap-s gap-3 flex entre"><span>02</span><span data-t="e2.l">À venir</span></span><h3 class="titre-xs m-0 mt-3 mb-2">Justificatif</h3><p class="texte m-0">Déposez votre pièce ici même, en PDF ou en photo&nbsp;: <a class="gras c-herite" href="#dossier">déposer mon justificatif →</a></p></li>
 <li class="etape chevauche p-g filet-b filet-d"><span class="cap-s gap-3 flex entre"><span>03</span><span data-t="e3.l">À venir</span></span><h3 class="titre-xs m-0 mt-3 mb-2">Validation</h3><p class="texte m-0">Réponse sous 48 heures ouvrées. Si une pièce fait défaut, nous vous précisons laquelle.</p></li>
-<li class="etape chevauche p-g"><span class="cap-s gap-3 flex entre"><span>04</span><span data-t="e4.l">À venir</span></span><h3 class="titre-xs m-0 mt-3 mb-2">Règlement</h3><p class="texte m-0">Votre dossier validé, le lien de règlement vous est adressé par e-mail. Votre dossard devient alors définitif.</p></li>
+<li class="etape chevauche p-g"><span class="cap-s gap-3 flex entre"><span>04</span><span data-t="e4.l">À venir</span></span><h3 class="titre-xs m-0 mt-3 mb-2">Règlement</h3><p class="texte m-0">Votre dossier validé, le lien de règlement vous est adressé par e-mail. Dès le règlement reçu, <a class="gras c-herite" href="#billet">votre billet</a> est émis avec votre numéro de dossard.</p></li>
 </ol>
+<p class="encart" id="es-decision" role="status" hidden><b class="cap-s c-terre" data-t="decisionTitre"></b> <span data-t="decisionMotif"></span></p>
 
 <div class="mt-e3 gap-y-7 gap-x-e4 flex retour ai-debut">
 <dl class="m-0 base-l pousse-2 min-0 trait-h">
+<div class="fiche-ligne"><dt class="fiche-dt">Dossard</dt><dd class="fiche-dd"><span data-t="numero">Attribué au règlement</span></dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Distance</dt><dd data-t="distance" class="fiche-dd">10 km</dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Départ</dt><dd class="fiche-dd"><span>Départ commun, 10 h</span><small class="t-3 lh-dense maigre bloc-ligne">Horaire indicatif, confirmé quinze jours avant la course. Départ au pied de la Grande Arche, arrivée dans l'Arena.</small></dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Votre objectif</dt><dd data-t="objectif" class="fiche-dd">À renseigner</dd></div>
@@ -83,7 +85,7 @@
 <div class="gap-3 flex entre ai-fin"><span class="logo logo-s"></span><span class="cap-s sans-retour">Éd. 01 · <span data-t="dist">10 km</span></span></div>
 <p class="dossard-nom m-0 mt-5" data-t="prenom">Prénom</p>
 <p class="t-5 lh-serre coupe m-0 mt-3" data-t="metier">Votre métier</p>
-<p class="cap-s m-0 mt-5 pt-3 trait-h">Paris La Défense</p>
+<p class="cap-s m-0 mt-5 pt-3 gap-3 flex entre trait-h"><span>Paris La Défense</span><span data-t="numeroCourt"></span></p>
 </div>
 </div>
 <p class="texte m-0 mt-4">En grand sur votre dossard&nbsp;: votre prénom et votre métier. C'est ce que liront les autres participants, sur le parcours comme dans l'Arena.</p>
@@ -92,9 +94,90 @@
 </div>
 </section>
 
+<section class="p-0 pb-e4" id="dossier" data-if="serveur" hidden>
+<div class="wrap">
+<div class="pt-e3 gap-y-7 gap-x-e4 flex retour ai-debut trait-h">
+<div class="base-l pousse-2 min-0">
+<p class="cap c-terre m-0">02 · Votre dossier</p>
+<h2 class="titre-m equilibre m-0 mt-e1">Vos pièces justificatives.</h2>
+<p class="t-5 lh-texte m-0 mt-5 mesure">Une seule pièce suffit&nbsp;: extrait Kbis, avis de situation SIRENE, ou attestation de votre employeur. Elle sert exclusivement à valider votre accès et elle est supprimée dès votre dossard confirmé.</p>
+<ul class="pieces liste-nue m-0 mt-5" id="es-pieces" aria-label="Les pièces de votre dossier"></ul>
+<p class="texte m-0 mt-4" id="es-pieces-vide" hidden>Aucune pièce déposée pour l'instant.</p>
+<form id="f-piece" class="pas mt-5" novalidate hidden>
+<div class="pre-champs">
+<div class="pre-demi"><label for="pi-type" class="etq-champ">Nature de la pièce</label><select id="pi-type" name="type" class="champ"><option value="kbis">Extrait Kbis</option><option value="sirene">Avis de situation SIRENE</option><option value="attestation">Attestation employeur ou parrainage</option><option value="autre">Autre pièce</option></select></div>
+<div class="pre-demi"><label for="pi-fichier" class="etq-champ">Fichier</label><input id="pi-fichier" name="fichier" type="file" accept="application/pdf,image/jpeg,image/png" aria-describedby="pi-err pi-aide" class="champ"><span id="pi-err" data-t="e.fichier" class="champ-err" aria-live="polite"></span><span id="pi-aide" class="champ-aide">PDF, JPEG ou PNG, 5&nbsp;Mo au maximum.</span></div>
+</div>
+<div class="mt-5 gap-y-4 gap-x-5 flex retour ai-centre">
+<button type="submit" class="btn btn-terre"><span>Déposer la pièce</span><span aria-hidden="true">→</span></button>
+<p class="form-msg m-0" role="status"></p>
+</div>
+</form>
+<p class="texte m-0 mt-5" id="es-depot-clos" hidden></p>
+</div>
+<aside class="filet-haut base-s min-0 max-s" aria-label="Ce qu'il reste à compléter">
+<p class="cap c-terre m-0">Complétude</p>
+<p class="chiffre m-0 mt-3"><span data-t="pourcent">0</span><small class="cap-s ml-2">%</small></p>
+<div class="jauge mt-3" id="es-jauge" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<ul class="rubriques liste-nue m-0 mt-4" id="es-rubriques"></ul>
+<p class="t-3 m-0 mt-4"><a class="gras c-terre" href="#profil">Compléter mes informations →</a></p>
+</aside>
+</div>
+</div>
+</section>
+
+<section class="p-0 pb-e4" id="billet" data-if="serveur" hidden>
+<div class="wrap">
+<div class="pt-e3 trait-h">
+<p class="cap c-terre m-0">03 · Votre billet</p>
+<h2 class="titre-m equilibre m-0 mt-e1" data-t="billetTitre">Votre billet est émis au règlement.</h2>
+<p class="t-5 lh-texte m-0 mt-5 mesure" data-t="billetTexte"></p>
+
+<div id="es-cessions-recues" class="mt-5" hidden></div>
+
+<div class="billet mt-e2" id="es-billet" hidden>
+<div class="billet-qr"><img id="es-qr" alt="Code de votre billet, à présenter au retrait des dossards" width="240" height="240"></div>
+<div class="min-0">
+<p class="cap-s c-terre m-0">Billet nominatif · Édition 01</p>
+<p class="chiffre m-0 mt-3">Nº <span data-t="b.numero"></span></p>
+<p class="titre-xs coupe m-0 mt-3" data-t="b.titulaire"></p>
+<dl class="m-0 mt-4 trait-h">
+<div class="fiche-ligne"><dt class="fiche-dt">Distance</dt><dd class="fiche-dd" data-t="b.distance"></dd></div>
+<div class="fiche-ligne"><dt class="fiche-dt">Dossier</dt><dd class="fiche-dd" data-t="c.reference"></dd></div>
+<div class="fiche-ligne"><dt class="fiche-dt">État</dt><dd class="fiche-dd" data-t="b.etat"></dd></div>
+<div class="fiche-ligne"><dt class="fiche-dt">Retrait</dt><dd class="fiche-dd"><span>Au village, à partir de 8&nbsp;h</span><small class="t-3 lh-dense maigre bloc-ligne">Présentez ce code et une pièce d'identité. Le dossard est remis une seule fois, à son titulaire.</small></dd></div>
+</dl>
+<ul class="rubriques liste-nue m-0 mt-4" id="es-alertes" aria-label="À régulariser avant le retrait"></ul>
+<div class="hors-impression mt-5 gap-3 flex retour ai-centre" id="es-billet-actions">
+<button type="button" class="btn btn-terre btn-s" id="es-imprimer"><span>Imprimer mon billet</span></button>
+<button type="button" class="btn btn-contour btn-s" id="es-renouveler"><span>Renouveler le code</span></button>
+<p class="form-msg m-0" role="status" id="es-billet-msg"></p>
+</div>
+<p class="champ-aide hors-impression" id="es-renouveler-aide">Votre code a circulé (capture d'écran, impression égarée)&nbsp;? Renouvelez-le&nbsp;: l'ancien est refusé aussitôt.</p>
+</div>
+</div>
+
+<div class="hors-impression mt-e2 mesure-l" id="es-cession" hidden>
+<h3 class="titre-xs m-0">Céder votre dossard</h3>
+<p class="texte m-0 mt-3">Votre dossard est nominatif. Il se cède à une personne dont le dossier a été validé&nbsp;: indiquez son adresse e-mail, elle accepte depuis son espace et reçoit son propre numéro. Votre billet cesse alors d'être valable.</p>
+<p class="encart" id="es-cession-encours" hidden><b class="cap-s c-terre">Proposition en attente.</b> <span data-t="cessionTexte"></span> <button type="button" class="btn-lien" id="es-cession-retirer">Retirer ma proposition</button></p>
+<form id="f-cession" class="pas mt-4" novalidate>
+<div class="pre-champs">
+<div class="pre-large"><label for="ce-email" class="etq-champ">E-mail de la personne qui vous remplace</label><input id="ce-email" name="email" type="email" autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" aria-describedby="ce-err" class="champ"><span id="ce-err" data-t="e.email" class="champ-err" aria-live="polite"></span></div>
+</div>
+<div class="mt-5 gap-y-4 gap-x-5 flex retour ai-centre">
+<button type="submit" class="btn btn-contour"><span>Proposer mon dossard</span><span aria-hidden="true">→</span></button>
+<p class="form-msg m-0" role="status"></p>
+</div>
+</form>
+</div>
+</div>
+</div>
+</section>
+
 <section class="fond-encre p-0 py-e4" id="app" data-if="pret" hidden>
 <div class="wrap">
-<p class="cap c-terre-clair m-0">02 · L'application R.O.I.</p>
+<p class="cap c-terre-clair m-0">04 · L'application R.O.I.</p>
 <h2 class="titre-m equilibre m-0 mt-e1">Votre course, vos rendez-vous et vos relations.</h2>
 <p class="chapo m-0 mt-e2 mesure">Votre profil figure déjà dans l'application, sans nouvelle saisie. Elle vous accompagne le jour de l'événement et au-delà&nbsp;: annuaire des participants, rendez-vous confirmés par les deux parties, messagerie préservant la confidentialité de vos coordonnées.</p>
 <div class="mt-e3 gap-y-e2 gap-x-g grid cols-l">
@@ -111,7 +194,7 @@
 
 <section class="p-0 py-e4" id="formule" data-if="pret" hidden>
 <div class="wrap">
-<p class="cap c-terre m-0">03 · Votre formule</p>
+<p class="cap c-terre m-0">05 · Votre formule</p>
 <h2 class="titre-m equilibre m-0 mt-e1">Les trois formules.</h2>
 <p class="chapo m-0 mt-e2 mesure">Vous pouvez changer de formule jusqu'au jour de l'événement&nbsp;; le tarif de votre vague demeure inchangé. Les conditions du Premium et du Cercle vous sont précisées à la validation de votre dossier. <a class="c-terre" href="../#formules">Le détail des formules →</a></p>
 <p role="status" id="es-formule-msg" class="form-msg haut"></p>
@@ -127,19 +210,19 @@
 <div class="wrap">
 <div class="pt-e3 gap-y-7 gap-x-e4 flex retour ai-debut trait-h">
 <div class="base-l pousse-2 min-0">
-<p class="cap c-terre m-0">04 · Votre dossard et votre profil</p>
+<p class="cap c-terre m-0">06 · Votre dossard et votre profil</p>
 <h2 class="titre-m equilibre m-0 mt-e1">Ce que liront les autres participants.</h2>
 <p class="t-5 lh-texte m-0 mt-5 mb-6 mesure">Votre prénom et votre métier sur le dossard&nbsp;; votre nom, votre entreprise et l'objet de votre venue dans l'application. Ces informations vous appartiennent et demeurent modifiables jusqu'à quinze jours avant la course.</p>
 <form id="f-profil" novalidate class="pas">
 <div class="pre-champs">
-<div><label for="p-prenom" class="etq-champ">Prénom</label><input id="p-prenom" name="prenom" type="text" autocomplete="given-name" class="champ"></div>
-<div><label for="p-nom" class="etq-champ">Nom</label><input id="p-nom" name="nom" type="text" autocomplete="family-name" class="champ"></div>
+<div><label for="p-prenom" class="etq-champ">Prénom</label><input id="p-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60" aria-describedby="p-prenom-err" class="champ"><span id="p-prenom-err" data-t="e.prenom" class="champ-err"></span></div>
+<div><label for="p-nom" class="etq-champ">Nom</label><input id="p-nom" name="nom" type="text" autocomplete="family-name" maxlength="60" aria-describedby="p-nom-err" class="champ"><span id="p-nom-err" data-t="e.nom" class="champ-err"></span></div>
 <div><label for="p-fonction" class="etq-champ">Fonction</label><input id="p-fonction" name="fonction" type="text" autocomplete="organization-title" class="champ"></div>
 <div><label for="p-entreprise" class="etq-champ">Entreprise</label><input id="p-entreprise" name="entreprise" type="text" autocomplete="organization" class="champ"></div>
 <div class="pre-demi"><label for="p-objectif" class="etq-champ">Votre objectif</label><select id="p-objectif" name="objectif" class="champ"><option value="vendre">Développer ma clientèle</option><option value="financer">Lever des fonds</option><option value="associer">Trouver un associé</option><option value="recruter">Recruter des talents</option><option value="pairs">Échanger entre pairs</option></select></div>
 <div class="pre-demi"><label for="p-profil" class="etq-champ">Votre profil</label><select id="p-profil" name="profil" class="champ"><option value="entrepreneur">Entrepreneur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
 <div class="pre-demi"><label for="p-voie" class="etq-champ">Votre justificatif</label><select id="p-voie" name="voie" class="champ"><option value="kbis">Extrait Kbis</option><option value="sirene">Avis de situation SIRENE</option><option value="cooptation">Attestation ou parrainage</option></select></div>
-<div class="pre-demi"><label for="p-siren" class="etq-champ">SIREN · facultatif</label><input id="p-siren" name="siren" type="text" inputmode="numeric" class="champ"></div>
+<div class="pre-demi"><label for="p-siren" class="etq-champ">SIREN · facultatif</label><input id="p-siren" name="siren" type="text" inputmode="numeric" maxlength="17" aria-describedby="p-siren-err" class="champ"><span id="p-siren-err" data-t="e.siren" class="champ-err"></span></div>
 <div class="pre-large" data-sso="hors"><label for="p-mdp" class="etq-champ">Nouveau mot de passe · facultatif</label><input id="p-mdp" name="mdp" type="password" autocomplete="new-password" placeholder="Laisser vide pour ne rien changer" class="champ"><span aria-live="polite" data-t="errMdp" class="champ-err"></span></div>
 <div class="toute-ligne">
 <p class="cap-s m-0 mb-2" id="lbl-p-distance">Distance</p>
@@ -147,8 +230,54 @@
 <label class="choix p-4 gap-3 flex entre ai-centre main trait"><span><span class="titre-s bloc-ligne">5 KM</span><span class="t-2">Départ commun · 10 h</span></span><input type="radio" name="distance" value="5" class="coche"></label>
 <label class="choix p-4 gap-3 flex entre ai-centre main trait"><span><span class="titre-s bloc-ligne">10 KM</span><span class="t-2">Départ commun · 10 h</span></span><input type="radio" name="distance" value="10" class="coche"></label>
 </div>
+<span data-t="e.distance" class="champ-err" aria-live="polite"></span>
 </div>
 </div>
+
+<fieldset class="bloc-champs" data-if="serveur" hidden>
+<legend class="pre-legende"><b>A</b>Identité</legend>
+<p class="champ-aide m-0 mb-4">Demandée par l'organisation de la course. Elle n'est jamais affichée aux autres participants.</p>
+<div class="pre-champs">
+<div class="pre-demi"><label for="d-naissance" class="etq-champ">Date de naissance</label><input id="d-naissance" name="naissance" type="date" autocomplete="bday" max="2009-09-01" aria-describedby="d-naissance-err" class="champ"><span id="d-naissance-err" data-t="e.naissance" class="champ-err"></span></div>
+<div class="pre-demi"><label for="d-genre" class="etq-champ">Catégorie de classement</label><select id="d-genre" name="genre" class="champ"><option value="">À préciser</option><option value="f">Femme</option><option value="h">Homme</option><option value="x">Ne souhaite pas préciser</option></select></div>
+<div class="pre-demi"><label for="d-nationalite" class="etq-champ">Nationalité</label><input id="d-nationalite" name="nationalite" type="text" maxlength="60" class="champ"></div>
+<div class="pre-demi"><label for="d-telephone" class="etq-champ">Téléphone mobile</label><input id="d-telephone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="+33 6 12 34 56 78" aria-describedby="d-telephone-err" class="champ"><span id="d-telephone-err" data-t="e.telephone" class="champ-err"></span></div>
+</div>
+</fieldset>
+
+<fieldset class="bloc-champs" data-if="serveur" hidden>
+<legend class="pre-legende"><b>B</b>Coordonnées et activité</legend>
+<div class="pre-champs">
+<div class="pre-large"><label for="d-adresse" class="etq-champ">Adresse · facultatif</label><input id="d-adresse" name="adresse" type="text" autocomplete="street-address" maxlength="160" class="champ"></div>
+<div class="pre-demi"><label for="d-cp" class="etq-champ">Code postal</label><input id="d-cp" name="codePostal" type="text" autocomplete="postal-code" maxlength="12" class="champ"></div>
+<div class="pre-demi"><label for="d-ville" class="etq-champ">Ville</label><input id="d-ville" name="ville" type="text" autocomplete="address-level2" maxlength="80" class="champ"></div>
+<div class="pre-demi"><label for="d-pays" class="etq-champ">Pays</label><input id="d-pays" name="pays" type="text" autocomplete="country-name" maxlength="60" class="champ"></div>
+<div class="pre-demi"><label for="d-secteur" class="etq-champ">Secteur d'activité</label><select id="d-secteur" name="secteur" class="champ"><option value="">À préciser</option><option value="tech">Technologies, numérique</option><option value="finance">Finance, investissement</option><option value="conseil">Conseil, services aux entreprises</option><option value="industrie">Industrie</option><option value="commerce">Commerce, distribution</option><option value="sante">Santé</option><option value="immobilier">Immobilier, construction</option><option value="energie">Énergie, environnement</option><option value="medias">Médias, communication</option><option value="juridique">Juridique</option><option value="education">Éducation, formation</option><option value="public">Secteur public, associatif</option><option value="autre">Autre</option></select></div>
+<div class="pre-large"><label for="d-linkedin" class="etq-champ">Profil LinkedIn · facultatif</label><input id="d-linkedin" name="linkedin" type="url" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="linkedin.com/in/…" aria-describedby="d-linkedin-err d-linkedin-aide" class="champ"><span id="d-linkedin-err" data-t="e.linkedin" class="champ-err"></span><span id="d-linkedin-aide" class="champ-aide">Il accélère l'instruction de votre dossier.</span></div>
+</div>
+</fieldset>
+
+<fieldset class="bloc-champs" data-if="serveur" hidden>
+<legend class="pre-legende"><b>C</b>Votre course</legend>
+<div class="pre-champs">
+<div class="pre-demi"><label for="d-urgence-nom" class="etq-champ">Contact d'urgence</label><input id="d-urgence-nom" name="urgenceNom" type="text" maxlength="120" placeholder="Prénom et nom" class="champ"></div>
+<div class="pre-demi"><label for="d-urgence-tel" class="etq-champ">Son téléphone</label><input id="d-urgence-tel" name="urgenceTel" type="tel" inputmode="tel" maxlength="30" aria-describedby="d-urgence-tel-err" class="champ"><span id="d-urgence-tel-err" data-t="e.urgenceTel" class="champ-err"></span></div>
+<div class="pre-demi"><label for="d-sante-type" class="etq-champ">Justificatif médical</label><select id="d-sante-type" name="santeType" aria-describedby="d-sante-aide" class="champ"><option value="">À fournir avant le retrait</option><option value="pps">Parcours Prévention Santé (PPS)</option><option value="licence">Licence FFA</option></select></div>
+<div class="pre-demi"><label for="d-sante-numero" class="etq-champ">Son numéro</label><input id="d-sante-numero" name="santeNumero" type="text" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="d-sante-err d-sante-aide" class="champ"><span id="d-sante-err" data-t="e.santeNumero" class="champ-err"></span></div>
+<p class="champ-aide pre-large" id="d-sante-aide">Le PPS s'obtient gratuitement en ligne, sur le site de la Fédération française d'athlétisme, dans les trois mois précédant la course. Il peut être renseigné plus tard&nbsp;; il est vérifié au retrait du dossard.</p>
+<div class="pre-large"><label for="d-regime" class="etq-champ">Déjeuner · régime alimentaire</label><select id="d-regime" name="regime" class="champ"><option value="">Aucun régime particulier</option><option value="vegetarien">Végétarien</option><option value="vegan">Végétalien</option><option value="sans-gluten">Sans gluten</option><option value="sans-porc">Sans porc</option><option value="autre">Autre, à préciser par e-mail</option></select></div>
+</div>
+</fieldset>
+
+<fieldset class="bloc-champs" data-if="serveur" hidden>
+<legend class="pre-legende"><b>D</b>Facturation · facultatif</legend>
+<p class="champ-aide m-0 mb-4">Si votre dossard est réglé par votre entreprise&nbsp;: ces mentions figureront sur la facture.</p>
+<div class="pre-champs">
+<div class="pre-demi"><label for="d-fact-nom" class="etq-champ">Raison sociale</label><input id="d-fact-nom" name="factNom" type="text" autocomplete="organization" maxlength="120" class="champ"></div>
+<div class="pre-demi"><label for="d-fact-tva" class="etq-champ">TVA intracommunautaire</label><input id="d-fact-tva" name="factTva" type="text" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="FR12345678901" aria-describedby="d-fact-tva-err" class="champ"><span id="d-fact-tva-err" data-t="e.factTva" class="champ-err"></span></div>
+<div class="pre-large"><label for="d-fact-adresse" class="etq-champ">Adresse de facturation</label><input id="d-fact-adresse" name="factAdresse" type="text" maxlength="240" class="champ"></div>
+</div>
+</fieldset>
 <div class="mt-6 gap-y-4 gap-x-5 flex retour ai-centre">
 <button type="submit" class="btn btn-terre"><span>Enregistrer</span><span aria-hidden="true">→</span></button>
 <p class="form-msg m-0" role="status"></p>
@@ -156,11 +285,15 @@
 </form>
 </div>
 <aside class="filet-haut base-s min-0 max-s">
-<p class="cap c-terre m-0">05 · Besoin d'aide</p>
+<p class="cap c-terre m-0">07 · Besoin d'aide</p>
 <h2 class="titre-s m-0 mt-3">Une question&nbsp;?</h2>
 <p class="t-3 lh-texte m-0 mt-4">Un doute sur votre justificatif, un dossard à céder, une équipe à inscrire&nbsp;: <a class="c-terre" href="mailto:dossiers@runoninvestment.com">dossiers@runoninvestment.com</a>. Réponse sous 48 heures ouvrées.</p>
 <p class="t-3 m-0 mt-3"><a class="gras c-terre" href="../pour-qui/#faq">Les questions fréquentes →</a></p>
 <button class="btn btn-contour btn-s deconnexion mt-6" type="button">Se déconnecter →</button>
+<div data-if="serveur" hidden>
+<p class="cap c-terre m-0 mt-e2">Historique</p>
+<ol class="journal liste-nue m-0 mt-3" id="es-journal" aria-label="L'historique de votre dossier"></ol>
+</div>
 </aside>
 </div>
 </div>
@@ -180,7 +313,7 @@
 </div>
 </footer>
 
-<script src="../assets/roi.js?v=7"></script>
-<script src="../assets/compte.js?v=7"></script>
+<script src="../assets/roi.js?v=8"></script>
+<script src="../assets/compte.js?v=8"></script>
 </body>
 </html>

@@ -45,7 +45,7 @@
   }]
 }
 </script>
-<link rel="stylesheet" href="./assets/roi.css?v=7">
+<link rel="stylesheet" href="./assets/roi.css?v=8">
 
 <script type="application/ld+json">
 {
@@ -204,6 +204,21 @@
 <li>Admission sur justificatif</li>
 </ul>
 <p class="t-3 m-0 mt-5">Déjà inscrit&nbsp;? <a class="gras c-terre" href="./connexion/">Accéder à mon espace</a></p>
+<p class="t-3 m-0 mt-2">Déjà préinscrit sur un autre appareil&nbsp;? <button type="button" data-action="preRetrouver" class="btn-lien gras" aria-expanded="false" aria-controls="f-retrouver">Retrouver ma préinscription</button></p>
+</form>
+
+<form id="f-retrouver" class="mt-5 pt-5 trait-h" novalidate hidden aria-labelledby="retrouver-titre">
+<p class="cap c-terre m-0" id="retrouver-titre">Retrouver ma préinscription</p>
+<p class="texte m-0 mt-3">Indiquez la référence reçue à la préinscription et l'adresse e-mail utilisée.</p>
+<div class="pre-champs mt-4">
+<div><label for="re-reference" class="etq-champ">Référence</label><input id="re-reference" name="reference" type="text" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="E01-001234" class="champ"></div>
+<div><label for="re-email" class="etq-champ">E-mail</label><input id="re-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" class="champ"></div>
+</div>
+<p role="alert" class="form-msg haut"></p>
+<div class="pre-actions">
+<button type="submit" class="btn btn-terre pre-envoi"><span>Retrouver</span><span aria-hidden="true">→</span></button>
+</div>
+<p class="champ-aide m-0 mt-3">Référence égarée&nbsp;? Constituez votre dossier avec la même adresse&nbsp;: votre préinscription et votre tarif sont repris. <a class="c-terre" href="./inscription/">Constituer mon dossier</a></p>
 </form>
 
 <div id="pre-ok" class="sans-contour" hidden tabindex="-1">
@@ -214,6 +229,7 @@
 <li><b>02</b>Dossier</li>
 <li><b>03</b>Validation</li>
 <li><b>04</b>Règlement</li>
+<li><b>05</b>Dossard</li>
 </ol>
 <p class="texte m-0 mt-4" role="status"><b data-t="pre.statut">Préinscription enregistrée.</b> <span data-t="pre.suite">Prochaine étape&nbsp;: constituer votre dossier.</span></p>
 <dl class="m-0 mt-4 trait-h">
@@ -595,7 +611,7 @@
 
 <a class="cta-fixe" href="#preinscription"><span>Se préinscrire</span><span aria-hidden="true">→</span></a>
 
-<script src="./assets/roi.js?v=7"></script>
-<script src="./assets/preinscription.js?v=7"></script>
+<script src="./assets/roi.js?v=8"></script>
+<script src="./assets/preinscription.js?v=8"></script>
 </body>
 </html>

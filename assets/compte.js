@@ -152,8 +152,26 @@
     formule: { dossard: 'Dossard', premium: 'Dossard Premium', cercle: 'Cercle R.O.I.' },
     voie: { kbis: 'Extrait Kbis', sirene: 'Avis de situation SIRENE', cooptation: 'Attestation employeur ou parrainage' },
     profil: { entrepreneur: 'Entrepreneur, fondateur, indépendant', intrapreneur: 'Intrapreneur', dirigeant: 'Cadre dirigeant', commercial: 'Commercial, business developer', investisseur: 'Investisseur, conseil', autre: 'Autre' },
-    etat: { demande: 1, justificatif: 2, valide: 3, paye: 4 }
+    etat: { demande: 1, justificatif: 2, valide: 3, paye: 4 },
+    piece: { kbis: 'Extrait Kbis', sirene: 'Avis de situation SIRENE', attestation: 'Attestation employeur ou parrainage', autre: 'Autre pièce' },
+    etatPiece: { recue: 'Reçue', acceptee: 'Acceptée', refusee: 'Refusée' },
+    etatBillet: { emis: 'Valable, dossard à retirer', retire: 'Dossard retiré' },
+    journal: {
+      preinscription: 'Préinscription enregistrée', dossier_ouvert: 'Dossier constitué', piece_deposee: 'Pièce déposée', piece_retiree: 'Pièce retirée',
+      piece_acceptee: 'Pièce acceptée', piece_refusee: 'Pièce refusée', complement_demande: 'Complément demandé', dossier_valide: 'Dossier validé',
+      dossier_refuse: 'Dossier non retenu', paiement: 'Règlement reçu', billet_emis: 'Billet émis', billet_annule: 'Billet annulé',
+      billet_reemis: 'Billet réémis', code_renouvele: 'Code du billet renouvelé', cession_proposee: 'Cession proposée', cession_retiree: 'Proposition de cession retirée',
+      cession_acceptee: 'Dossard cédé', cession_recue: 'Dossard reçu par cession', dossard_retire: 'Dossard retiré'
+    }
   };
+  /* Les champs du dossier complet (compte.details), les mêmes noms que ceux du serveur (Echanges.kt). */
+  var DETAILS = ['telephone', 'naissance', 'genre', 'nationalite', 'adresse', 'codePostal', 'ville', 'pays', 'secteur', 'linkedin', 'regime',
+    'urgenceNom', 'urgenceTel', 'santeType', 'santeNumero', 'factNom', 'factAdresse', 'factTva'];
+  var jour = function (iso) { try { return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+  var poids = function (o) { return o >= 1048576 ? (o / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(o / 1024)) + ' Ko'; };
+  // Un élément, sa classe, son texte : jamais de HTML composé à partir d'une saisie.
+  function cree(balise, classe, texte) { var e = document.createElement(balise); if (classe) { e.className = classe; } if (texte != null) { e.textContent = texte; } return e; }
+  function vide(e) { while (e && e.firstChild) { e.removeChild(e.firstChild); } }
 
   function marqueNav(compte) {
     try {
@@ -413,8 +431,13 @@
   /* ------------------------------------------------------------- Espace ---- */
   var fProfil = $('#f-profil');
   if (fProfil) {
-    var rend = function (c) {
+    var dernierDossier = null;
+    var rend = function (c, dossier) {
+      if (dossier !== undefined) { dernierDossier = dossier; }
+      dossier = dernierDossier;
       $$('[data-if="pret"]').forEach(function (s) { s.hidden = false; });
+      // Sans serveur (aperçu), ni pièces ni billet : ces blocs restent fermés.
+      $$('[data-if="serveur"]').forEach(function (s) { s.hidden = !dossier; });
       var nomFormule = LIBELLES.formule[c.formule] || c.formule, nomVoie = LIBELLES.voie[c.voie] || c.voie;
       pose('c.prenom', c.prenom);
       pose('c.reference', c.reference);
@@ -422,12 +445,14 @@
       dossard($('.dossard'), c.prenom, c.fonction, c.distance);
 
       // Les quatre étapes du dossier.
-      var n = LIBELLES.etat[c.etat] || 1;
+      // Un dossier réglé a franchi les quatre ; un dossier non retenu s'arrête à la validation.
+      var n = c.etat === 'paye' ? 5 : c.etat === 'refuse' ? 3 : (LIBELLES.etat[c.etat] || 1);
       $$('.etape').forEach(function (li, i) {
         var k = i + 1;
         if (k === n) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
-        pose('e' + k + '.l', k < n ? '✓ Fait' : k === n ? 'En cours' : 'À venir', li);
+        pose('e' + k + '.l', k < n ? '✓ Fait' : k === n ? (c.etat === 'refuse' ? 'Non retenu' : 'En cours') : 'À venir', li);
       });
+      rendDossier(c, dossier);
 
       // Un dossier ouvert avant le retrait du semi-marathon garde sa distance en base : on invite à en choisir une.
       pose('distance', LIBELLES.distance[c.distance] || 'À choisir : 5 km ou 10 km');
@@ -441,11 +466,6 @@
       pose('profil', LIBELLES.profil[c.profil] || c.profil);
       pose('voie', nomVoie);
 
-      var mailto = $('#es-justif');
-      if (mailto) {
-        mailto.href = 'mailto:dossiers@runoninvestment.com?subject=' + encodeURIComponent('Justificatif, dossier ' + c.reference) +
-          '&body=' + encodeURIComponent('Bonjour,\n\nCi-joint mon justificatif (' + nomVoie + ') pour le dossier ' + c.reference + '.\n\n' + c.prenom + ' ' + (c.nom || '') + '\n' + c.fonction + ', ' + (c.entreprise || ''));
-      }
       // Le pont vers l'app : le même dossard, sur une autre origine. Elle
       // relit le dossier avec la référence et l'e-mail (GET /api/dossier).
       var lienApp = $('#es-app');
@@ -463,9 +483,198 @@
 
       // Formulaire de profil pré-rempli.
       ['prenom', 'nom', 'fonction', 'entreprise', 'profil', 'voie', 'siren', 'objectif'].forEach(function (k) { if (fProfil.elements[k]) { fProfil.elements[k].value = c[k] || ''; } });
+      DETAILS.forEach(function (k) { if (fProfil.elements[k]) { fProfil.elements[k].value = (c.details && c.details[k]) || ''; } });
+      // Le dossier est validé au nom d'une personne : son identité ne se corrige plus seule.
+      var fige = c.etat === 'valide' || c.etat === 'paye';
+      ['prenom', 'nom'].forEach(function (k) { fProfil.elements[k].readOnly = fige; });
+      if (fProfil.elements.naissance) { fProfil.elements.naissance.readOnly = fige && !!(c.details && c.details.naissance); }
+      fProfil.elements.voie.disabled = fige;
       $$('input[name=distance]', fProfil).forEach(function (r) { r.checked = (r.value === c.distance); });
       marqueNav(c);
     };
+
+    /* Le dossier autour de la fiche : ce qu'il manque, les pièces, le billet, le journal. */
+    var fPiece = $('#f-piece'), fCession = $('#f-cession'), compteCourant = null;
+    var rendDossier = function (c, d) {
+      compteCourant = c;
+      var decision = $('#es-decision');
+      if (decision) {
+        decision.hidden = !(d && d.decisionMotif);
+        pose('decisionTitre', c.etat === 'refuse' ? 'Dossier non retenu.' : 'Complément demandé.');
+        pose('decisionMotif', d ? d.decisionMotif : '');
+      }
+      var billet = d && d.billet;
+      pose('numero', billet ? 'Nº ' + billet.numero : c.etat === 'valide' ? 'Attribué dès votre règlement reçu' : 'Attribué au règlement');
+      pose('numeroCourt', billet ? 'Nº ' + billet.numero : '');
+      if (!d) { return; }
+
+      // Ce qu'il reste à compléter.
+      var pc = d.completude.pourcent;
+      pose('pourcent', pc);
+      $$('#es-jauge i').forEach(function (i, n) { i.classList.toggle('fait', n < Math.round(pc / 10)); });
+      var rubriques = $('#es-rubriques'); vide(rubriques);
+      d.completude.rubriques.forEach(function (r) {
+        var li = cree('li', r.faite ? 'fait' : '');
+        li.appendChild(cree('b', '', r.titre));
+        li.appendChild(cree('span', '', r.faite ? '✓ Complet' : r.manque.join(', ')));
+        rubriques.appendChild(li);
+      });
+
+      // Les pièces.
+      var liste = $('#es-pieces'); vide(liste);
+      d.pieces.forEach(function (p) {
+        var li = cree('li'), nom = cree('span');
+        nom.appendChild(cree('b', 'bloc-ligne', LIBELLES.piece[p.type] || p.type));
+        nom.appendChild(document.createTextNode(p.nom + ' · ' + poids(p.taille) + ' · déposée le ' + jour(p.deposeeLe)));
+        if (p.motif) { nom.appendChild(cree('span', 'bloc-ligne gras c-terre', 'Motif : ' + p.motif)); }
+        li.appendChild(nom);
+        var actions = cree('span', 'gap-3 flex ai-centre');
+        actions.appendChild(cree('span', 'pastille' + (p.etat === 'acceptee' ? ' ok' : p.etat === 'refusee' ? ' non' : ''), p.supprimee ? 'Supprimée' : LIBELLES.etatPiece[p.etat]));
+        if (!p.supprimee) {
+          var voir = cree('a', 'gras c-terre', 'Voir'); voir.href = '/api/moi/pieces/' + p.id; voir.target = '_blank'; voir.rel = 'noopener';
+          actions.appendChild(voir);
+        }
+        if (d.depotOuvert && p.etat !== 'acceptee') {
+          var retirer = cree('button', 'btn-lien', 'Retirer'); retirer.type = 'button';
+          retirer.setAttribute('aria-label', 'Retirer la pièce ' + p.nom);
+          retirer.addEventListener('click', function () {
+            retirer.disabled = true;
+            api.appel('DELETE', '/api/moi/pieces/' + p.id).then(function (rep) {
+              if (rep._status >= 400) { retirer.disabled = false; $('.form-msg', fPiece).textContent = rep.erreur || ''; return; }
+              rend(rep.compte, rep.dossier);
+            }).catch(function () { retirer.disabled = false; });
+          });
+          actions.appendChild(retirer);
+        }
+        li.appendChild(actions);
+        liste.appendChild(li);
+      });
+      $('#es-pieces-vide').hidden = d.pieces.length > 0;
+      fPiece.hidden = !d.depotOuvert;
+      var clos = $('#es-depot-clos');
+      clos.hidden = d.depotOuvert;
+      clos.textContent = c.etat === 'refuse' ? 'Votre dossier n\'a pas été retenu. Pour toute question : dossiers@runoninvestment.com.'
+        : c.etat === 'paye' ? 'Votre dossard est confirmé : vos pièces ont été supprimées, comme annoncé.'
+        : 'Votre dossier est validé : il n\'attend plus de pièce.';
+
+      // Le billet.
+      var bloc = $('#es-billet');
+      bloc.hidden = !billet;
+      $('#es-cession').hidden = !(billet && billet.etat === 'emis');
+      pose('billetTitre', billet ? (billet.etat === 'retire' ? 'Votre dossard est retiré.' : 'Votre billet est émis.')
+        : c.etat === 'valide' ? 'Votre dossier est validé.' : 'Votre billet est émis au règlement.');
+      pose('billetTexte', billet ? (billet.etat === 'retire' ? 'Rendez-vous sur la ligne de départ, au pied de la Grande Arche.' : 'Il porte votre numéro de dossard. Présentez son code au retrait des dossards, sur votre téléphone ou imprimé, avec une pièce d\'identité.')
+        : c.etat === 'valide' ? 'Le lien de règlement vous est adressé par e-mail. Dès le règlement reçu, votre billet apparaît ici avec votre numéro de dossard.'
+        : 'Une fois votre dossier validé puis réglé, votre billet apparaît ici : un numéro de dossard, et le code à présenter au retrait.');
+      if (billet) {
+        bloc.classList.toggle('retire', billet.etat === 'retire');
+        pose('b.numero', billet.numero);
+        pose('b.titulaire', billet.prenom + ' ' + billet.nom);
+        pose('b.distance', (LIBELLES.distance[billet.distance] || billet.distance) + ' · départ commun');
+        pose('b.etat', LIBELLES.etatBillet[billet.etat] || billet.etat);
+        // Le code du billet change quand il est renouvelé : l'image suit.
+        if (billet.etat === 'emis') { $('#es-qr').src = '/api/moi/billet/qr.svg?c=' + encodeURIComponent(String(billet.code).slice(-8)); }
+        $('#es-billet-actions').hidden = billet.etat !== 'emis';
+        $('#es-renouveler-aide').hidden = billet.etat !== 'emis';
+        var alertes = $('#es-alertes'); vide(alertes);
+        (billet.alertes || []).forEach(function (a) { alertes.appendChild(cree('li', 'alerte', 'À renseigner avant le retrait : ' + a)); });
+      }
+      $('#es-cession-encours').hidden = !d.cession;
+      fCession.hidden = !!d.cession;
+      if (d.cession) { pose('cessionTexte', 'Votre dossard est proposé à ' + d.cession.email + ' jusqu\'au ' + jour(d.cession.expireLe) + '. Il reste le vôtre tant que cette personne ne l\'a pas accepté.'); }
+
+      // Un dossard qu'on me propose.
+      var recues = $('#es-cessions-recues'); vide(recues);
+      recues.hidden = !d.cessionsRecues.length;
+      d.cessionsRecues.forEach(function (x) {
+        var p = cree('p', 'encart');
+        p.appendChild(cree('b', 'cap-s c-terre', 'Un dossard vous est proposé. '));
+        p.appendChild(document.createTextNode(x.de + ' vous cède son dossard, jusqu\'au ' + jour(x.expireLe) + '. '));
+        if (x.possible) {
+          var b = cree('button', 'btn-lien gras', 'Accepter ce dossard'); b.type = 'button';
+          b.addEventListener('click', function () {
+            b.disabled = true;
+            api.appel('POST', '/api/moi/cessions/' + x.id + '/acceptation').then(function (rep) {
+              if (rep._status >= 400) { b.disabled = false; p.appendChild(cree('span', 'bloc-ligne gras c-terre', rep.erreur || '')); return; }
+              rend(rep.compte, rep.dossier);
+              $('#billet').scrollIntoView();
+            }).catch(function () { b.disabled = false; });
+          });
+          p.appendChild(b);
+        } else {
+          p.appendChild(document.createTextNode(c.etat === 'paye' ? 'Vous avez déjà le vôtre.' : 'Vous pourrez l\'accepter dès que votre dossier sera validé.'));
+        }
+        recues.appendChild(p);
+      });
+
+      // Le journal.
+      var journal = $('#es-journal'); vide(journal);
+      d.historique.slice(0, 12).forEach(function (h) {
+        var li = cree('li');
+        li.appendChild(cree('time', '', jour(h.le)));
+        li.appendChild(cree('b', 'gras', LIBELLES.journal[h.type] || h.type));
+        if (h.detail) { li.appendChild(document.createTextNode(' · ' + h.detail)); }
+        journal.appendChild(li);
+      });
+    };
+
+    // Déposer une pièce : le fichier part tel quel (multipart), le serveur vérifie ce qu'il est vraiment.
+    if (fPiece) {
+      fPiece.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var champ = fPiece.elements.fichier, f = champ.files && champ.files[0], msg = $('.form-msg', fPiece);
+        var dit = function (m) { $('[data-t="e.fichier"]', fPiece).textContent = m || ''; if (m) { champ.setAttribute('aria-invalid', 'true'); champ.focus(); } else { champ.removeAttribute('aria-invalid'); } };
+        msg.textContent = '';
+        if (!f) { dit('Choisissez le fichier à déposer.'); return; }
+        if (f.size > 5 * 1024 * 1024) { dit('Ce fichier dépasse 5 Mo.'); return; }
+        dit('');
+        var corps = new FormData(); corps.append('type', fPiece.elements.type.value); corps.append('fichier', f);
+        enCours(fPiece, true);
+        fetch('/api/moi/pieces', { method: 'POST', body: corps, credentials: 'same-origin' })
+          .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); })
+          .then(function (rep) {
+            enCours(fPiece, false);
+            if (rep._status >= 400) { dit((rep.champs && rep.champs.fichier) || rep.erreur || 'Le dépôt n\'a pas abouti.'); return; }
+            fPiece.reset();
+            rend(rep.compte, rep.dossier);
+            $('.form-msg', fPiece).textContent = 'Pièce déposée. Votre dossier est transmis pour validation.';
+          })
+          .catch(function () { enCours(fPiece, false); dit('Le dépôt n\'a pas abouti. Veuillez réessayer dans un instant.'); });
+      });
+      fPiece.elements.fichier.addEventListener('change', function () { $('[data-t="e.fichier"]', fPiece).textContent = ''; fPiece.elements.fichier.removeAttribute('aria-invalid'); });
+    }
+
+    // Le billet : imprimer, renouveler le code, céder.
+    var bImprimer = $('#es-imprimer'), bRenouveler = $('#es-renouveler');
+    if (bImprimer) { bImprimer.addEventListener('click', function () { window.print(); }); }
+    if (bRenouveler) {
+      bRenouveler.addEventListener('click', function () {
+        if (!window.confirm('Renouveler le code de votre billet ? L\'ancien code, y compris imprimé, sera refusé au retrait.')) { return; }
+        bRenouveler.disabled = true;
+        api.appel('POST', '/api/moi/billet/code').then(function (rep) {
+          bRenouveler.disabled = false;
+          if (rep._status >= 400) { $('#es-billet-msg').textContent = rep.erreur || ''; return; }
+          rend(rep.compte, rep.dossier);
+          $('#es-billet-msg').textContent = 'Nouveau code émis. L\'ancien n\'est plus valable.';
+        }).catch(function () { bRenouveler.disabled = false; });
+      });
+    }
+    if (fCession) {
+      ecouteCorrections(fCession);
+      fCession.addEventListener('submit', function (e) {
+        e.preventDefault();
+        enCours(fCession, true);
+        api.appel('POST', '/api/moi/billet/cession', { email: fCession.elements.email.value }).then(function (rep) {
+          enCours(fCession, false);
+          if (rep._status >= 400) { afficheErreurs(fCession, rep.champs ? { champs: rep.champs } : { erreur: rep.erreur }); return; }
+          fCession.reset();
+          rend(rep.compte, rep.dossier);
+        }).catch(function () { enCours(fCession, false); });
+      });
+      $('#es-cession-retirer').addEventListener('click', function () {
+        api.appel('DELETE', '/api/moi/billet/cession').then(function (rep) { if (rep._status < 400) { rend(rep.compte, rep.dossier); } });
+      });
+    }
 
     var versConnexion = function () { location.replace(racine() + 'connexion/?suite=espace/'); };
     api.appel('GET', '/api/sante').then(function (rep) { modeSso(rep.sso); }).catch(function () { /* le dernier mode connu reste */ });
@@ -474,7 +683,7 @@
       if (rep._status >= 400) { marqueNav(null); versConnexion(); return; }
       // Une préinscription connectée n'a pas encore de dossier : elle le constitue d'abord.
       if (rep.compte.etat === 'preinscrit') { location.replace(racine() + 'inscription/'); return; }
-      rend(rep.compte);
+      rend(rep.compte, rep.dossier || null);
       if (location.hash === '#bienvenue') { $$('[data-if="bienvenue"]').forEach(function (b) { b.hidden = false; }); }
     }).catch(versConnexion);
 
@@ -487,7 +696,7 @@
         b.disabled = true;
         api.appel('PATCH', '/api/moi', { formule: f }).then(function (rep) {
           if (rep._status >= 400) { b.disabled = false; return; }
-          rend(rep.compte);
+          rend(rep.compte, rep.dossier);
           var m = $('#es-formule-msg');
           if (m) { m.textContent = f === 'cercle' ? 'Demande transmise. Le Cercle se rejoint sur cooptation ; une réponse vous sera apportée sous 48 heures ouvrées.' : 'Formule mise à jour.'; }
         }).catch(function () { b.disabled = false; });
@@ -508,10 +717,11 @@
           // Dans l'espace, l'erreur se lit sous le champ concerné, pas à côté du bouton.
           var champs = rep.champs || { mdp: rep.erreur };
           afficheErreurs(fProfil, { champs: champs });
+          $('.form-msg', fProfil).textContent = 'Certains champs appellent une correction.';
           return;
         }
         afficheErreurs(fProfil, {});
-        rend(rep.compte);
+        rend(rep.compte, rep.dossier);
         fProfil.elements.mdp.value = '';
         $('.form-msg', fProfil).textContent = 'Modifications enregistrées. Votre dossard est à jour.';
       }).catch(function () { enCours(fProfil, false); });

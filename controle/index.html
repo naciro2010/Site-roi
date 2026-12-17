@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="text-scale" content="scale">
+<title>Retrait des dossards · R.O.I. · Run On Investment</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#EFEDE8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<script>document.documentElement.classList.remove('no-js')</script>
+<link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/roi.css?v=8">
+</head>
+<body data-racine="../" data-page="controle">
+<a class="skip" href="#top">Aller au contenu</a>
+<header class="nav" id="nav">
+<div class="nav-in">
+<a class="logo" href="../" aria-label="R.O.I. Run On Investment, retour à l'accueil"></a>
+<span class="cap-s">Retrait des dossards</span>
+<button type="button" class="btn btn-contour btn-s" id="sortir" hidden>Fermer la session</button>
+</div>
+</header>
+<main id="top" class="page-courte">
+<noscript><p class="wrap pt-7 pb-7">Cette page requiert JavaScript.</p></noscript>
+<section class="p-0 py-e4" id="porte">
+<div class="wrap max-m">
+<p class="cap c-terre m-0">Accès réservé</p>
+<h1 class="titre-m m-0 mt-e1">Remettre les dossards.</h1>
+<form id="f-porte" class="pas mt-5" novalidate>
+<label for="jeton" class="etq-champ">Jeton d'accès</label>
+<input id="jeton" name="jeton" type="password" autocomplete="off" spellcheck="false" aria-describedby="jeton-aide" class="champ">
+<span id="jeton-aide" class="champ-aide">Le jeton des postes de retrait. Il ne donne accès qu'au contrôle des billets.</span>
+<div class="mt-5 gap-y-4 gap-x-5 flex retour ai-centre">
+<button type="submit" class="btn btn-terre"><span>Entrer</span><span aria-hidden="true">→</span></button>
+<p class="form-msg m-0" role="alert"></p>
+</div>
+</form>
+</div>
+</section>
+
+<section class="p-0 py-e3" id="poste" hidden>
+<div class="wrap max-l">
+<div class="gap-y-3 gap-x-7 flex retour entre ai-fin">
+<h1 class="titre-m m-0">Retrait des dossards.</h1>
+<p class="cap-s lh-texte m-0" role="status"><span data-t="retires">0</span> remis · <span data-t="enCours">0</span> billets en cours</p>
+</div>
+
+<form id="f-lecture" class="pas mt-e2" novalidate>
+<div class="pre-champs">
+<div class="pre-large"><label for="code" class="etq-champ">Code du billet, ou numéro de dossard</label><input id="code" name="code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-describedby="code-aide" class="champ"><span id="code-aide" class="champ-aide">Une douchette saisit le code et valide seule. Sans billet à présenter&nbsp;: tapez le numéro de dossard, puis vérifiez la pièce d'identité.</span></div>
+<div class="pre-demi"><label for="nom-poste" class="etq-champ">Ce poste</label><input id="nom-poste" name="poste" type="text" maxlength="40" placeholder="Poste 1" class="champ"></div>
+</div>
+<div class="mt-4 gap-3 flex retour ai-centre">
+<button type="submit" class="btn btn-terre"><span>Vérifier</span><span aria-hidden="true">→</span></button>
+<button type="button" class="btn btn-contour" id="camera" hidden><span>Lire avec la caméra</span></button>
+</div>
+</form>
+<video id="video" class="camera mt-4" playsinline muted hidden></video>
+
+<div class="verdict mt-e2" id="verdict" role="status" aria-live="assertive" tabindex="-1" hidden>
+<p class="cap m-0" data-t="v.etat"></p>
+<p class="titre-m coupe m-0 mt-3" data-t="v.titre"></p>
+<p class="t-5 lh-texte m-0 mt-3" data-t="v.message"></p>
+<dl class="m-0 mt-4" id="v-fiche"></dl>
+<ul class="liste-nue m-0 mt-4" id="v-alertes"></ul>
+<div class="mt-5 gap-3 flex retour">
+<button type="button" class="btn btn-craie" id="remettre" hidden><span>Pièce d'identité vérifiée : remettre le dossard</span><span aria-hidden="true">→</span></button>
+<button type="button" class="btn btn-contour-craie" id="suivant"><span>Billet suivant</span></button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script src="../assets/controle.js?v=8"></script>
+</body>
+</html>
