@@ -46,6 +46,9 @@ roi:
     client-id: ${STRAVA_CLIENT_ID:}
     client-secret: ${STRAVA_CLIENT_SECRET:}
     base: ${STRAVA_BASE:https://www.strava.com}
+  # L'annuaire public des entreprises, pour l'aide à la saisie. Vide : pas de propositions.
+  entreprises:
+    base: ${ENTREPRISES_API:https://recherche-entreprises.api.gouv.fr}
 
 logging:
   level:

@@ -65,6 +65,8 @@ class PreinscriptionController(
                     preinscritLe = maintenant,
                     parrainId = parrain?.id,
                     voie = if (parrain != null) "cooptation" else null,
+                    // Choisie dans l'annuaire : son SIREN suit, et accélérera l'instruction du dossier.
+                    siren = texte(s.siren, 20).replace(Regex("\\s+"), "").takeIf { fr.runoninvest.site.entreprises.Entreprises.SIREN.matches(it) } ?: "",
                 ),
             )
         } catch (e: DuplicateKeyException) {

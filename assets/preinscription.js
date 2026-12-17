@@ -172,6 +172,74 @@
     });
   }
 
+  /* ---- L'entreprise : les propositions de l'annuaire public ----
+     On tape un nom ou un SIREN, le site propose (GET api/entreprises, qui
+     interroge l'annuaire de l'État). En choisir une pose le nom exact et garde
+     son SIREN. Rien n'oblige à choisir : le champ se remplit aussi à la main,
+     et sans réponse de l'annuaire il reste un champ ordinaire. */
+  (function () {
+    var champ = form.elements.entreprise, siren = form.elements.siren;
+    var liste = $('#pre-entreprise-liste'), aide = $('#pre-entreprise-aide');
+    if (!champ || !siren || !liste || !window.fetch) { return; }
+    var trouvees = [], actif = -1, minuteur = null, tour = 0;
+    champ.setAttribute('role', 'combobox');
+    champ.setAttribute('aria-autocomplete', 'list');
+    champ.setAttribute('aria-controls', liste.id);
+    champ.setAttribute('aria-expanded', 'false');
+
+    function ferme() {
+      liste.hidden = true; liste.textContent = ''; trouvees = []; actif = -1;
+      champ.setAttribute('aria-expanded', 'false'); champ.removeAttribute('aria-activedescendant');
+    }
+    function marque(i) {
+      actif = i;
+      $$('li', liste).forEach(function (li, n) { li.setAttribute('aria-selected', n === i ? 'true' : 'false'); });
+      if (i >= 0) { champ.setAttribute('aria-activedescendant', 'pre-entreprise-' + i); } else { champ.removeAttribute('aria-activedescendant'); }
+    }
+    function choisit(e) {
+      champ.value = e.nom.slice(0, 80); siren.value = e.siren;
+      ferme();
+      if (aide) { aide.textContent = 'SIREN ' + e.siren.replace(/(\d{3})(?=\d)/g, '$1 ') + (e.ville ? ' · ' + e.ville : '') + '. Il accélérera la validation de votre dossier.'; }
+    }
+    function montre(l) {
+      ferme(); trouvees = l;
+      l.forEach(function (e, i) {
+        var li = d.createElement('li'), nom = d.createElement('b'), lieu = d.createElement('span');
+        li.id = 'pre-entreprise-' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+        nom.textContent = e.nom;
+        lieu.textContent = [e.cp, e.ville].filter(Boolean).join(' ') + ' · SIREN ' + e.siren;
+        li.appendChild(nom); li.appendChild(lieu);
+        // mousedown : avant que le champ ne perde le focus.
+        li.addEventListener('mousedown', function (ev) { ev.preventDefault(); choisit(e); });
+        liste.appendChild(li);
+      });
+      liste.hidden = !l.length;
+      champ.setAttribute('aria-expanded', l.length ? 'true' : 'false');
+    }
+    function cherche() {
+      var q = champ.value.trim(), moi = ++tour;
+      if (q.length < 3) { ferme(); return; }
+      fetch(racine + 'api/entreprises?q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('application/json') >= 0 ? r.json() : { entreprises: [] }; })
+        // Une réponse arrivée après une frappe plus récente ne s'affiche pas.
+        .then(function (j) { if (moi === tour && d.activeElement === champ) { montre(j.entreprises || []); } })
+        .catch(function () { /* sans annuaire, le champ reste un champ */ });
+    }
+    champ.addEventListener('input', function () {
+      // Le nom a changé : le SIREN choisi ne vaut plus.
+      siren.value = ''; if (aide) { aide.textContent = ''; }
+      clearTimeout(minuteur); minuteur = setTimeout(cherche, 300);
+    });
+    champ.addEventListener('keydown', function (ev) {
+      if (liste.hidden) { return; }
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); marque((actif + 1) % trouvees.length); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); marque(actif <= 0 ? trouvees.length - 1 : actif - 1); }
+      else if (ev.key === 'Enter' && actif >= 0) { ev.preventDefault(); ev.stopPropagation(); choisit(trouvees[actif]); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); ferme(); }
+    });
+    champ.addEventListener('blur', function () { tour++; clearTimeout(minuteur); ferme(); });
+  })();
+
   /* ---- Les erreurs, champ par champ ---- */
   function erreurs(rep) {
     $$('[aria-invalid]', form).forEach(function (e) { e.removeAttribute('aria-invalid'); });
@@ -227,6 +295,8 @@
       if (rep._status >= 400) { erreurs(rep); return; }
       var pre = rep.preinscription;
       pre.jeton = rep.jeton || '';
+      // Le SIREN choisi dans l'annuaire : il pré-remplira le dossier.
+      pre.siren = corps.siren || '';
       ecrit(CLE, pre);
       affiche(pre, true);
     }).catch(function () {

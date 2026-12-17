@@ -201,6 +201,15 @@ Le site s'y branche par trois variables (`SSO_ISSUER`, `SSO_CLIENT_SECRET`, `ROI
   - **Ce que la réponse ne contient jamais** : l'e-mail, l'`id`, le SIREN, la voie de justificatif, le hachage de mot de passe, les dates de création et de mise à jour.
 - **CORS.** L'endpoint est fait pour être appelé depuis une autre origine : `Access-Control-Allow-Origin: *` dès que la requête porte un en-tête `Origin` (ce que fait tout navigateur depuis une autre origine), et `Vary: Origin`. Le préflight (`OPTIONS` avec `Origin` et `Access-Control-Request-Method`) répond `200` avec `Access-Control-Allow-Methods` et `Access-Control-Max-Age: 86400` : `GET`, `HEAD` sur `/api/dossier`, plus `POST` et l'en-tête `Content-Type` sur `/api/onboarding`. Une méthode non prévue reçoit `403`. Aucun cookie n'entre en jeu : la session du site reste `SameSite=Lax`, hors de portée de l'app.
 
+## L'entreprise : les propositions de l'annuaire public
+
+À la préinscription, le champ « Entreprise » propose les entreprises qui correspondent à ce qui est tapé (un nom, un SIREN ou un SIRET). En choisir une pose le nom exact et garde son **SIREN**, qui pré-remplit ensuite le dossier et accélère son instruction. Rien n'oblige à choisir : le champ se remplit aussi à la main.
+
+- **La source** : l'[API Recherche d'entreprises](https://recherche-entreprises.api.gouv.fr) de l'État. Ouverte, gratuite, sans clé ni compte, limitée à 7 appels par seconde. Elle ne rend que des données publiques (répertoire Sirene) et ne couvre que les entreprises françaises.
+- **La route** : `GET /api/entreprises?q=` rend `{ entreprises: [{ siren, nom, ville, cp, naf }] }`, cinq au plus, en activité seulement. Le site interroge l'annuaire lui-même (`Entreprises.kt`) : réponses gardées dix minutes, 60 recherches par minute et par adresse.
+- **Jamais bloquant** : si l'annuaire ne répond pas, la liste est vide et la préinscription continue comme avant.
+- **Où** : le formulaire de l'accueil (`assets/preinscription.js`) et la préinscription sur invitation dans l'app.
+
 ## Strava et les montres
 
 Un membre peut relier son compte Strava depuis l'app (Profil → Strava et montre). Ses courses reviennent alors dans son plan d'entraînement : les séances courues se cochent seules. Les montres passent par là : Garmin, Apple Watch, Coros, Polar et Suunto envoient déjà leurs sorties à Strava.
@@ -358,6 +367,7 @@ Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les donn
 | `SSO_ISSUER` | L'émetteur Keycloak, ex. `https://auth.…/realms/roi`. Vide : pas de connexion unique, le site garde ses mots de passe | vide |
 | `SSO_CLIENT_SECRET` | Le secret du client `roi-site` (le `ROI_SITE_CLIENT_SECRET` de Keycloak) | vide |
 | `ROI_SITE_URL` | L'adresse publique du site, pour les retours de la connexion unique | celle de la requête |
+| `ENTREPRISES_API` | L'annuaire public interrogé pour proposer les entreprises. Vide : pas de propositions | `https://recherche-entreprises.api.gouv.fr` |
 | `STRAVA_CLIENT_ID` · `STRAVA_CLIENT_SECRET` | L'application Strava du projet (strava.com/settings/api). Vides : l'app ne propose pas Strava | vides |
 
 > ⚠️ L'image Docker n'a pas pu être construite dans la session qui a écrit ce backend (pas de démon Docker) : le jar, lui, a été construit, lancé et testé. Vérifier le premier déploiement.
