@@ -160,6 +160,29 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 
 > **Reste à renseigner** : le lien LinkedIn du footer pointe encore sur `#` (marqué en commentaire dans les deux pages). Instagram est branché sur [@runoninvest](https://www.instagram.com/runoninvest/).
 
+## Le dossier complet, les pièces et la billetterie des dossards (17/12/2026)
+
+**Le dossier.** L'espace ne s'arrête plus au profil : identité (naissance, catégorie de classement, nationalité), coordonnées, activité, contact d'urgence, régime alimentaire, facturation. `GET /api/moi` rend `{ compte, dossier }` : la complétude rubrique par rubrique, les pièces, le billet, le journal du dossier. Après la validation, le prénom, le nom et la date de naissance ne se corrigent plus seuls : le dossard est nominatif.
+
+**Les pièces.** Le justificatif se dépose dans l'espace (`POST /api/moi/pieces`, PDF, JPEG ou PNG reconnus à leurs premiers octets, 5 Mo, six pièces au plus). Elles sont gardées en base, relues par leur titulaire et par l'administration seulement, et **supprimées dès que le billet est émis** : il n'en reste que le nom et l'empreinte.
+
+**L'entreprise : le répertoire public.** Le champ « Entreprise » de la préinscription, de l'inscription et de l'espace cherche dans l'API publique de l'État, [recherche-entreprises.api.gouv.fr](https://recherche-entreprises.api.gouv.fr) (SIRENE et RNE, ouverte, sans clé). Le navigateur n'appelle que `GET /api/entreprises?q=` ; c'est le serveur qui interroge le répertoire (3 s au plus, réponses gardées dix minutes, 40 recherches par minute et par IP) et n'en rend que le SIREN, la dénomination, la commune, le code NAF et l'état. Choisir une entreprise pose son SIREN ; le serveur le relit lui-même au répertoire et garde la date et la fiche publiée (`siren_verifie_le`, `entreprise_officiel`, migration V5), que l'administration lit dans la fiche et dans l'export. **Ce n'est jamais un passage obligé** : répertoire muet, entreprise étrangère ou en cours de création, la saisie reste libre et rien n'est bloqué. `ROI_ENTREPRISES_URL` vide coupe la recherche. Le script : `assets/entreprise.js`.
+
+**Le PPS est obligatoire.** Le Parcours Prévention Santé ([pps.athle.fr](https://pps.athle.fr)) ou, à défaut, la licence FFA : son numéro se renseigne dans l'espace. Il compte dans la complétude, il est rappelé sur le billet, et **le poste de retrait ne remet pas le dossard sans lui** (résultat `incomplet`) : le titulaire le saisit depuis son téléphone, puis le billet se relit. Le serveur ne vérifie pas le numéro auprès de la FFA : le poste peut demander à le voir.
+
+**La billetterie.** Les règles qu'elle tient (`billet/Billetterie.kt`), chacune couverte par `BilletterieTest` :
+
+- un billet n'est émis que pour un dossier validé, contre un règlement enregistré par l'administration ; un même règlement (sa clé d'idempotence) n'émet qu'un billet ;
+- un dossier n'a jamais deux billets en cours (index unique), un numéro de dossard n'est jamais réattribué (séquences : 10001… pour le 10 km, 50001… pour le 5 km) ;
+- la jauge (`ROI_JAUGE`) n'est jamais dépassée, même quand deux règlements arrivent ensemble ;
+- le code du billet (QR) est scellé par HMAC (`ROI_BILLET_SECRET`) ; le titulaire peut le renouveler, l'ancien est alors refusé ;
+- un dossard ne se retire qu'une fois, même lu à huit postes au même instant ; chaque lecture est consignée ;
+- le dossard ne change de mains que par une cession, vers une personne dont le dossier est validé et qui l'accepte ; un changement de distance passe par l'organisation et donne un nouveau numéro.
+
+**Deux pages de service**, hors référencement : `/admin/` (instruction des dossiers, pièces, décisions, règlements, billets, exports ; jeton `ROI_ADMIN_TOKEN`) et `/controle/` (retrait des dossards au téléphone ou à la douchette ; jeton `ROI_CONTROLE_TOKEN`, qui ne donne accès qu'au contrôle).
+
+**Ce qui reste à arbitrer.** Aucun prestataire de paiement n'est branché : le règlement est enregistré à la main dans `/admin/`. Le serveur n'envoie aucun e-mail (lien de règlement, cession, décision : à adresser à la main). La date qui fonde la majorité (1er septembre 2027, `JOUR_EVENEMENT`) et les plages de numéros sont des hypothèses à confirmer.
+
 ## La connexion unique : Keycloak
 
 Le dossier `keycloak/` contient un Keycloak prêt à déployer sur Railway, avec sa propre base : image, royaume `roi`, pages et e-mails à la charte. Le guide complet est dans [`keycloak/README.md`](keycloak/README.md).
@@ -207,12 +230,12 @@ Le formulaire de l'accueil tient en trois écrans courts : **vous** (prénom, no
 
 Vient ensuite le **règlement du dossard, en simulation** : Apple Pay, Google Pay, PayPal ou carte bancaire, un bouton, un reçu.
 
-> ⚠️ **Aucun prestataire de paiement n'est branché.** Rien n'est débité, aucune coordonnée bancaire n'est demandée, reçue ni stockée, et l'écran le dit en toutes lettres. Tant que `ROI_PAIEMENT` vaut `simulation`, **un dossard se confirme sans payer** : à passer à `ferme` avant l'ouverture réelle, ou à remplacer par un vrai encaissement.
+> ⚠️ **Aucun prestataire de paiement n'est branché.** Rien n'est débité, aucune coordonnée bancaire n'est demandée, reçue ni stockée, et l'écran le dit en toutes lettres. Un règlement simulé **ne confirme pas le dossard** : il ne change pas l'état du dossier et n'émet aucun billet. Le dossard ne se confirme que par la billetterie (dossier validé, règlement enregistré par l'organisation). `ROI_PAIEMENT` se passe à `ferme` avant l'ouverture réelle, ou se remplace par un vrai encaissement.
 
-- **Ce que fait le règlement simulé** : `POST /api/paiement { jeton, moyen }` enregistre une ligne dans `paiements` (mode `simulation`, reçu `SIM-…`, montant de la vague gardée, état d'avant), passe le dossier à l'état `paye` et rend le reçu. Régler deux fois rend le même reçu. `GET /api/paiement?jeton=` le relit.
-- **Ce que voit la personne** : « Votre dossard est confirmé », le reçu marqué « simulation, aucun débit », et le bouton vers l'application (son lien personnel l'y identifie). Les étapes de l'admission ne sont pas cochées par un règlement simulé.
+- **Ce que fait le règlement simulé** : `POST /api/paiement { jeton, moyen }` enregistre une ligne dans `paiements_simules` (mode `simulation`, reçu `SIM-…`, montant de la vague gardée) et rend le reçu. La table `paiements`, elle, ne porte que les règlements encaissés de la billetterie. Régler deux fois rend le même reçu. `GET /api/paiement?jeton=` le relit.
+- **Ce que voit la personne** : « Votre place est réservée », le reçu marqué « simulation, aucun débit », et le bouton vers l'application (son lien personnel l'y identifie). Les étapes de l'admission restent celles du dossier : un règlement simulé n'en coche aucune.
 - **« Régler plus tard »** garde la préinscription ; le bouton « Régler mon dossard » reste dans la confirmation.
-- **L'export d'administration** porte une colonne `paiement` : `simulation` pour ces dossiers, vide sinon. Un `paye` simulé ne se confond pas avec un encaissement.
+- **L'export d'administration** porte une colonne `paiement` : `simulation` pour ces dossiers, vide sinon ; la colonne `dossard` porte le numéro du billet émis.
 - `/api/sante` annonce `paiement: simulation | ferme` ; en `ferme`, le formulaire s'arrête à la préinscription, comme avant.
 
 ## L'entreprise : les propositions de l'annuaire public
@@ -220,7 +243,7 @@ Vient ensuite le **règlement du dossard, en simulation** : Apple Pay, Google Pa
 À la préinscription, le champ « Entreprise » propose les entreprises qui correspondent à ce qui est tapé (un nom, un SIREN ou un SIRET). En choisir une pose le nom exact et garde son **SIREN**, qui pré-remplit ensuite le dossier et accélère son instruction. Rien n'oblige à choisir : le champ se remplit aussi à la main.
 
 - **La source** : l'[API Recherche d'entreprises](https://recherche-entreprises.api.gouv.fr) de l'État. Ouverte, gratuite, sans clé ni compte, limitée à 7 appels par seconde. Elle ne rend que des données publiques (répertoire Sirene) et ne couvre que les entreprises françaises.
-- **La route** : `GET /api/entreprises?q=` rend `{ entreprises: [{ siren, nom, ville, cp, naf }] }`, cinq au plus, en activité seulement. Le site interroge l'annuaire lui-même (`Entreprises.kt`) : réponses gardées dix minutes, 60 recherches par minute et par adresse.
+- **La route** : `GET /api/entreprises?q=` rend `{ disponible, entreprises: [{ siren, nom, ville, codePostal, cp, activite, naf, active }] }`, six au plus ; une entreprise cessée reste trouvable et le dit. Le site interroge l'annuaire lui-même (`dossier/Entreprises.kt`) : réponses gardées dix minutes, 40 recherches par minute et par adresse. Une seule recherche sert l'accueil, l'inscription, l'espace et l'application.
 - **Jamais bloquant** : si l'annuaire ne répond pas, la liste est vide et la préinscription continue comme avant.
 - **Où** : le formulaire de l'accueil (`assets/preinscription.js`) et la préinscription sur invitation dans l'app.
 
@@ -375,14 +398,17 @@ Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les donn
 | `PGHOST` · `PGPORT` · `PGDATABASE` · `PGUSER` · `PGPASSWORD` | La base, variable par variable | `localhost` · `5432` · `roi` · `roi` · `roi` |
 | `PORT` | Le port d'écoute | `3000` |
 | `ROI_ADMIN_TOKEN` | Ouvre l'export d'administration | vide : fermé |
+| `ROI_CONTROLE_TOKEN` | Ouvre le retrait des dossards (`/controle/`), et rien d'autre | vide : seul le jeton d'administration contrôle |
+| `ROI_BILLET_SECRET` | Scelle les codes des billets | vide : tiré une fois et gardé en base |
+| `ROI_JAUGE` | Le nombre de dossards de l'édition | `10000` (0 : sans limite) |
+| `ROI_ENTREPRISES_URL` | Le répertoire public des entreprises | `https://recherche-entreprises.api.gouv.fr` (vide : saisie libre) |
 | `ROI_APP_URL` | L'adresse publique de l'app, pour les `lien_app` de l'export | `https://roi-mvp.up.railway.app` |
 | `ROI_APP_ORIGINE` | Le service qui sert l'app web (dépôt `roi`) : le site le relaie sous `/app`. Sur Railway : son adresse privée, ex. `http://roi.railway.internal:8080`, ou son adresse publique `https://….up.railway.app`. Vide : `/app` répond 503 | vide |
 | `ROI_REPRISE_JSON` | Chemin d'un ancien `comptes.json` à reprendre | vide |
 | `SSO_ISSUER` | L'émetteur Keycloak, ex. `https://auth.…/realms/roi`. Vide : pas de connexion unique, le site garde ses mots de passe | vide |
 | `SSO_CLIENT_SECRET` | Le secret du client `roi-site` (le `ROI_SITE_CLIENT_SECRET` de Keycloak) | vide |
 | `ROI_SITE_URL` | L'adresse publique du site, pour les retours de la connexion unique | celle de la requête |
-| `ROI_PAIEMENT` | `simulation` : le règlement est simulé, rien n'est débité et le dossard se confirme. `ferme` : pas de règlement en ligne | `simulation` |
-| `ENTREPRISES_API` | L'annuaire public interrogé pour proposer les entreprises. Vide : pas de propositions | `https://recherche-entreprises.api.gouv.fr` |
+| `ROI_PAIEMENT` | `simulation` : le règlement est simulé, rien n'est débité, un reçu `SIM-` est remis (le dossard reste à confirmer par la billetterie). `ferme` : pas de règlement en ligne | `simulation` |
 | `STRAVA_CLIENT_ID` · `STRAVA_CLIENT_SECRET` | L'application Strava du projet (strava.com/settings/api). Vides : l'app ne propose pas Strava | vides |
 
 > ⚠️ L'image Docker n'a pas pu être construite dans la session qui a écrit ce backend (pas de démon Docker) : le jar, lui, a été construit, lancé et testé. Vérifier le premier déploiement.

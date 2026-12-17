@@ -29,6 +29,8 @@ dependencies {
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     // Les jetons d'accès de Keycloak (JWT) : signature, émetteur, audience, échéance.
     implementation("com.nimbusds:nimbus-jose-jwt:10.11")
+    // Le QR des billets, rendu en SVG par le serveur.
+    implementation("com.google.zxing:core:3.5.3")
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
@@ -39,7 +41,7 @@ dependencies {
 /* Le site statique vit à la racine du dépôt. Il est embarqué dans le jar,
    sous static/, par liste blanche : rien d'autre que ces fichiers n'est servi. */
 val site = listOf(
-    "index.html", "assets/**", "fonts/**", "connexion/**", "espace/**", "inscription/**", "pour-qui/**",
+    "index.html", "assets/**", "fonts/**", "connexion/**", "espace/**", "inscription/**", "pour-qui/**", "admin/**", "controle/**",
     "cv/**", "v2/**", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-512.png", "og.png",
     "robots.txt", "sitemap.xml", "site.webmanifest",
 )

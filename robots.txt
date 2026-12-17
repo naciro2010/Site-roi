@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /v2/
+Disallow: /admin/
+Disallow: /controle/
 
 Sitemap: https://www.runoninvestment.com/sitemap.xml

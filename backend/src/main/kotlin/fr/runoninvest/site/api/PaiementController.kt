@@ -24,16 +24,18 @@ import java.util.UUID
 
    Aucun prestataire de paiement n'est branché : rien n'est débité, aucune
    donnée de carte n'est demandée, reçue ni stockée. Le règlement simulé
-   confirme le dossard (état « paye ») pour dérouler le parcours de bout en
-   bout — préinscription, règlement, accès à l'application.
+   déroule le parcours de bout en bout — préinscription, règlement, accès à
+   l'application — et donne un reçu « SIM- ». Il ne change pas l'état du
+   dossier et n'émet aucun billet : un dossard ne se confirme que par la
+   billetterie (dossier validé, règlement enregistré par l'organisation).
+   Ses lignes vivent à part, dans `paiements_simules`.
 
      GET  /api/paiement?jeton=            { mode, paiement }   où en est-on ?
      POST /api/paiement { jeton, moyen }  { preinscription, paiement }
 
    `roi.paiement.mode` (ROI_PAIEMENT) : « simulation » ou « ferme ». À passer à
-   « ferme » le jour où un vrai encaissement est branché : tant qu'il vaut
-   « simulation », un dossard se confirme sans payer. Chaque ligne garde son
-   mode, et l'export d'administration le montre. */
+   « ferme » le jour où un vrai encaissement est branché. Chaque ligne garde
+   son mode, et l'export d'administration le montre. */
 @Component
 class Paiements(
     @Value("\${roi.paiement.mode:simulation}") mode: String,
@@ -49,7 +51,7 @@ class Paiements(
     }
 
     fun parDossier(id: UUID): Recu? =
-        jdbc.sql("SELECT reference, mode, moyen, montant, cree FROM paiements WHERE dossier_id = ?").param(id)
+        jdbc.sql("SELECT reference, mode, moyen, montant, cree FROM paiements_simules WHERE dossier_id = ?").param(id)
             .query { rs, _ ->
                 Recu(
                     rs.getString("reference"), rs.getString("mode"), rs.getString("moyen"), rs.getInt("montant"),
@@ -59,23 +61,22 @@ class Paiements(
 
     /** Les dossiers réglés, et sous quel mode : pour l'export d'administration. */
     fun modes(): Map<UUID, String> =
-        jdbc.sql("SELECT dossier_id, mode FROM paiements").query { rs, _ -> rs.getObject("dossier_id", UUID::class.java) to rs.getString("mode") }
+        jdbc.sql("SELECT dossier_id, mode FROM paiements_simules").query { rs, _ -> rs.getObject("dossier_id", UUID::class.java) to rs.getString("mode") }
             .list().toMap()
 
-    /** Enregistre le règlement simulé et confirme le dossard. Régler deux fois rend le premier reçu. */
+    /** Enregistre le règlement simulé. Régler deux fois rend le premier reçu. */
     @Transactional
     fun simule(d: Dossier, moyen: String): Recu {
         parDossier(d.id)?.let { return it }
         val reference = "SIM-" + (1..8).map { ALPHABET[hasard.nextInt(ALPHABET.length)] }.joinToString("")
         try {
-            jdbc.sql("INSERT INTO paiements (dossier_id, reference, mode, moyen, montant, etat_avant, cree) VALUES (?, ?, 'simulation', ?, ?, ?, ?)")
+            jdbc.sql("INSERT INTO paiements_simules (dossier_id, reference, mode, moyen, montant, etat_avant, cree) VALUES (?, ?, 'simulation', ?, ?, ?, ?)")
                 .param(d.id).param(reference).param(moyen).param(d.vague.prix).param(d.etat)
                 .param(horloge.instant().atOffset(ZoneOffset.UTC)).update()
         } catch (e: DuplicateKeyException) {
             // Deux envois au même instant : le premier a gagné.
             return parDossier(d.id)!!
         }
-        dossiers.maj(d.id, mapOf("etat" to "paye"))
         return parDossier(d.id)!!
     }
 
@@ -115,6 +116,7 @@ class PaiementController(
             val moyen = texte(corps?.moyen, 20).lowercase()
             if (moyen !in Paiements.MOYENS) throw champsARevoir(mapOf("moyen" to "Veuillez choisir un moyen de règlement."))
             if (d.etat == "paye") throw ErreurApi(HttpStatus.CONFLICT, "Ce dossard est déjà réglé.")
+            if (d.etat == "refuse") throw ErreurApi(HttpStatus.CONFLICT, "Ce dossier n'a pas été retenu.")
             paiements.simule(d, moyen)
         }
         return mapOf("preinscription" to OnboardingPublic(dossiers.parId(d.id)!!), "paiement" to recu)

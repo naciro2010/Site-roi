@@ -1,6 +1,9 @@
 package fr.runoninvest.site.api
 
+import fr.runoninvest.site.dossier.Details
 import fr.runoninvest.site.dossier.Dossier
+import fr.runoninvest.site.dossier.Referentiel
+import java.time.LocalDate
 import fr.runoninvest.site.dossier.Vague
 import org.springframework.http.HttpStatus
 
@@ -36,8 +39,36 @@ data class Saisie(
     val detail: String? = null,
     /** Strava : où ramener le membre après son accord ("app" pour l'app installée, sinon une adresse de l'app web). */
     val retour: String? = null,
-    /** Le moyen de règlement choisi : applepay, googlepay, paypal, carte. */
+    /* Le dossier complet. Ici, un champ vidé est vidé ; un champ absent n'est pas modifié. */
+    val telephone: String? = null,
+    val naissance: String? = null,
+    val genre: String? = null,
+    val nationalite: String? = null,
+    val adresse: String? = null,
+    val codePostal: String? = null,
+    val ville: String? = null,
+    val pays: String? = null,
+    val secteur: String? = null,
+    val linkedin: String? = null,
+    val regime: String? = null,
+    val urgenceNom: String? = null,
+    val urgenceTel: String? = null,
+    val santeType: String? = null,
+    val santeNumero: String? = null,
+    val factNom: String? = null,
+    val factAdresse: String? = null,
+    val factTva: String? = null,
+    /* L'administration et le contrôle des billets. */
+    val decision: String? = null,
+    val montant: Any? = null,
     val moyen: String? = null,
+    val cle: String? = null,
+    val note: String? = null,
+    val rembourse: Any? = null,
+    val code: String? = null,
+    val numero: Any? = null,
+    val poste: String? = null,
+    val retrait: Any? = null,
 )
 
 /** Ce que le navigateur a le droit de voir d'un compte : jamais le hachage ni le jeton d'onboarding. */
@@ -46,21 +77,38 @@ data class ComptePublic(
     val fonction: String, val entreprise: String, val profil: String, val voie: String?, val siren: String,
     val objectif: String, val distance: String, val sas: String?, val formule: String, val vague: Vague,
     val etat: String, val cree: String, val maj: String,
+    /** Le dossier complet : coordonnées, course, facturation. */
+    val details: Map<String, String>,
+    /** Ce que le répertoire public dit du SIREN ; vide s'il n'y a pas été retrouvé. */
+    val entrepriseVerifiee: String = "",
 ) {
     constructor(d: Dossier) : this(
         d.id.toString(), d.reference, d.prenom, d.nom, d.email, d.fonction, d.entreprise, d.profil, d.voie, d.siren,
-        d.objectif, d.distance, d.sas, d.formule, d.vague, d.etat, d.cree.toString(), d.maj.toString(),
+        d.objectif, d.distance, d.sas, d.formule, d.vague, d.etat, d.cree.toString(), d.maj.toString(), detailsPublics(d.details),
+        if (d.sirenVerifieLe != null) d.entrepriseOfficiel else "",
     )
 }
+
+/** Les détails du dossier, tels que le formulaire de l'espace les relit : des chaînes, vides si non renseignées. */
+fun detailsPublics(x: Details): Map<String, String> = linkedMapOf(
+    "telephone" to x.telephone, "naissance" to (x.naissance?.toString() ?: ""), "genre" to x.genre, "nationalite" to x.nationalite,
+    "adresse" to x.adresse, "codePostal" to x.codePostal, "ville" to x.ville, "pays" to x.pays, "secteur" to x.secteur,
+    "linkedin" to x.linkedin, "regime" to x.regime, "urgenceNom" to x.urgenceNom, "urgenceTel" to x.urgenceTel,
+    "santeType" to x.santeType, "santeNumero" to x.santeNumero, "factNom" to x.factNom, "factAdresse" to x.factAdresse,
+    "factTva" to x.factTva,
+)
 
 /** Ce que l'app a le droit de voir d'un dossier : ni e-mail, ni id, ni SIREN, ni hachage, ni dates. */
 data class DossierPublic(
     val reference: String, val prenom: String, val nom: String, val fonction: String, val entreprise: String,
     val profil: String, val objectif: String, val distance: String, val sas: String?, val formule: String,
     val vague: Vague, val etat: String, val edition: String = "01",
+    /** Le numéro de dossard, une fois le billet émis. */
+    val dossard: Int? = null,
 ) {
-    constructor(d: Dossier) : this(
+    constructor(d: Dossier, dossard: Int? = null) : this(
         d.reference, d.prenom, d.nom, d.fonction, d.entreprise, d.profil, d.objectif, d.distance, d.sas, d.formule, d.vague, d.etat,
+        dossard = dossard,
     )
 }
 
@@ -129,3 +177,77 @@ data class Profil(val email: String, val prenom: String, val nom: String, val fo
 
 fun champsARevoir(erreurs: Map<String, String>) =
     ErreurApi(HttpStatus.UNPROCESSABLE_ENTITY, mapOf("erreur" to "Certains champs appellent une correction.", "champs" to erreurs))
+
+/* ---- Le dossier complet : ce que le titulaire saisit depuis son espace ---- */
+
+private val TELEPHONE = Regex("^\\+?[0-9]{6,15}$")
+private val LINKEDIN = Regex("^https://([a-z]{2,3}\\.)?linkedin\\.com/[^\\s]+$")
+private val TVA = Regex("^[A-Z]{2}[A-Z0-9]{2,13}$")
+
+/** Un numéro tel qu'on le tape (espaces, points, tirets, parenthèses) → +33612345678. `null` s'il n'en est pas un. */
+fun telephone(valeur: String): String? =
+    valeur.replace(Regex("[\\s.()\\-]"), "").let { if (it.startsWith("00")) "+" + it.drop(2) else it }.takeIf(TELEPHONE::matches)
+
+/** Les neuf chiffres d'un SIREN (ou les quatorze d'un SIRET), contrôlés par leur clé. */
+fun sirenValide(valeur: String): Boolean {
+    if (!Regex("^(\\d{9}|\\d{14})$").matches(valeur)) return false
+    val siren = valeur.take(9)
+    val somme = siren.reversed().mapIndexed { i, c -> (c - '0').let { if (i % 2 == 1) (it * 2).let { d -> if (d > 9) d - 9 else d } else it } }.sum()
+    return somme % 10 == 0
+}
+
+/** Le premier jour du mois de l'événement : les participants sont majeurs ce jour-là. */
+val JOUR_EVENEMENT: LocalDate = LocalDate.of(2027, 9, 1)
+
+/** Lit les champs du dossier complet présents dans la saisie : les colonnes à écrire, et les erreurs par champ. */
+fun detailsSaisis(s: Saisie): Pair<Map<String, Any?>, Map<String, String>> {
+    val m = linkedMapOf<String, Any?>()
+    val e = linkedMapOf<String, String>()
+    fun tel(valeur: String?, colonne: String, champ: String) {
+        val v = texte(valeur ?: return, 30)
+        if (v.isEmpty()) { m[colonne] = ""; return }
+        telephone(v)?.let { m[colonne] = it } ?: run { e[champ] = "Numéro de téléphone invalide. Exemple : +33 6 12 34 56 78." }
+    }
+    tel(s.telephone, "telephone", "telephone")
+    tel(s.urgenceTel, "urgence_tel", "urgenceTel")
+    s.naissance?.let {
+        val v = texte(it, 10)
+        if (v.isEmpty()) { m["naissance"] = null; return@let }
+        val jour = try { LocalDate.parse(v) } catch (x: Exception) { null }
+        when {
+            jour == null || jour.isBefore(JOUR_EVENEMENT.minusYears(100)) -> e["naissance"] = "Date de naissance invalide."
+            jour.isAfter(JOUR_EVENEMENT.minusYears(18)) -> e["naissance"] = "Les participants doivent être majeurs le jour de l'événement."
+            else -> m["naissance"] = jour
+        }
+    }
+    s.genre?.let { m["genre"] = Referentiel.dansListe(it, Referentiel.GENRES, "") }
+    s.regime?.let { m["regime"] = Referentiel.dansListe(it, Referentiel.REGIMES, "") }
+    s.secteur?.let { m["secteur"] = Referentiel.dansListe(it, Referentiel.SECTEURS, "") }
+    s.santeType?.let { m["sante_type"] = Referentiel.dansListe(it, Referentiel.SANTE, "") }
+    s.santeNumero?.let { m["sante_numero"] = texte(it, 40).uppercase().replace(Regex("\\s+"), "") }
+    s.nationalite?.let { m["nationalite"] = texte(it, 60) }
+    s.adresse?.let { m["adresse"] = texte(it, 160) }
+    s.codePostal?.let { m["code_postal"] = texte(it, 12) }
+    s.ville?.let { m["ville"] = texte(it, 80) }
+    s.pays?.let { m["pays"] = texte(it, 60) }
+    s.urgenceNom?.let { m["urgence_nom"] = texte(it, 120) }
+    s.factNom?.let { m["fact_nom"] = texte(it, 120) }
+    s.factAdresse?.let { m["fact_adresse"] = texte(it, 240) }
+    s.linkedin?.let {
+        var v = texte(it, 200)
+        if (v.isEmpty()) { m["linkedin"] = ""; return@let }
+        v = "https://" + v.replaceFirst(Regex("^https?://", RegexOption.IGNORE_CASE), "").replaceFirst(Regex("^www\\.", RegexOption.IGNORE_CASE), "")
+        if (LINKEDIN.matches(v)) m["linkedin"] = v else e["linkedin"] = "Indiquez l'adresse de votre profil LinkedIn (linkedin.com/in/…)."
+    }
+    s.factTva?.let {
+        val v = texte(it, 20).uppercase().replace(Regex("[\\s.]"), "")
+        if (v.isEmpty() || TVA.matches(v)) m["fact_tva"] = v else e["factTva"] = "Numéro de TVA intracommunautaire invalide. Exemple : FR12345678901."
+    }
+    // Un justificatif médical se donne en entier : son type et son numéro.
+    val type = m["sante_type"] as String?
+    val numero = m["sante_numero"] as String?
+    if (type != null && numero != null && type.isEmpty() != numero.isEmpty()) {
+        e["santeNumero"] = "Indiquez le type du justificatif médical et son numéro."
+    }
+    return m to e
+}

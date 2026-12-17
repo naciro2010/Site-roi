@@ -76,12 +76,14 @@ class PaiementTest {
         assertEquals(true, recu.path("simulation").asBoolean())
         assertEquals("applepay", recu.path("moyen").asString())
         assertEquals(pre.prix, recu.path("montant").asInt())
-        assertEquals("paye", corps(r).path("preinscription").path("etat").asString())
-        // L'app et le site relisent le même état.
-        assertEquals("paye", corps(appel("GET", "/api/onboarding?jeton=${pre.jeton}")).path("onboarding").path("etat").asString())
+        // Un règlement simulé ne confirme pas le dossard : l'état du dossier ne bouge pas, aucun billet n'est émis.
+        assertEquals("preinscrit", corps(r).path("preinscription").path("etat").asString())
+        assertEquals("preinscrit", corps(appel("GET", "/api/onboarding?jeton=${pre.jeton}")).path("onboarding").path("etat").asString())
+        assertEquals(0, jdbc.sql("SELECT count(*) FROM billets b JOIN dossiers d ON d.id = b.dossier_id WHERE d.reference = ?").param(pre.reference).query(Int::class.java).single())
+        assertEquals(0, jdbc.sql("SELECT count(*) FROM paiements p JOIN dossiers d ON d.id = p.dossier_id WHERE d.reference = ?").param(pre.reference).query(Int::class.java).single())
         assertEquals(recu.path("reference").asString(), corps(appel("GET", "/api/paiement?jeton=${pre.jeton}")).path("paiement").path("reference").asString())
         // L'état d'avant est gardé : on sait d'où venait le dossier.
-        assertEquals("preinscrit", jdbc.sql("SELECT etat_avant FROM paiements WHERE reference = ?").param(recu.path("reference").asString()).query(String::class.java).single())
+        assertEquals("preinscrit", jdbc.sql("SELECT etat_avant FROM paiements_simules WHERE reference = ?").param(recu.path("reference").asString()).query(String::class.java).single())
     }
 
     @Test
@@ -92,7 +94,7 @@ class PaiementTest {
         assertEquals(200, deux.statusCode())
         assertEquals(un.path("reference").asString(), corps(deux).path("paiement").path("reference").asString())
         assertEquals("paypal", corps(deux).path("paiement").path("moyen").asString())
-        assertEquals(1, jdbc.sql("SELECT count(*) FROM paiements p JOIN dossiers d ON d.id = p.dossier_id WHERE d.reference = ?").param(pre.reference).query(Int::class.java).single())
+        assertEquals(1, jdbc.sql("SELECT count(*) FROM paiements_simules p JOIN dossiers d ON d.id = p.dossier_id WHERE d.reference = ?").param(pre.reference).query(Int::class.java).single())
     }
 
     @Test
@@ -114,7 +116,7 @@ class PaiementTest {
         val r = appel("POST", "/api/paiement", mapOf("jeton" to pre.jeton, "moyen" to "carte", "numero" to "4242424242424242", "cvc" to "123"))
         assertEquals(200, r.statusCode(), r.body())
         assertFalse("4242" in r.body())
-        val colonnes = jdbc.sql("SELECT column_name FROM information_schema.columns WHERE table_name = 'paiements'").query(String::class.java).list()
+        val colonnes = jdbc.sql("SELECT column_name FROM information_schema.columns WHERE table_name = 'paiements_simules'").query(String::class.java).list()
         assertEquals(setOf("id", "dossier_id", "reference", "mode", "moyen", "montant", "etat_avant", "cree"), colonnes.toSet())
     }
 
@@ -126,10 +128,10 @@ class PaiementTest {
         val lignes = corps(appel("GET", "/api/admin/dossiers", porteur = "jeton-admin-paiement")).path("dossiers")
         fun ligne(ref: String) = lignes.first { it.path("reference").asString() == ref }
         assertEquals("simulation", ligne(regle.reference).path("paiement").asString())
-        assertEquals("paye", ligne(regle.reference).path("etat").asString())
+        assertEquals("preinscrit", ligne(regle.reference).path("etat").asString())
         assertEquals("", ligne(pas.reference).path("paiement").asString())
         val csv = appel("GET", "/api/admin/dossiers?format=csv", porteur = "jeton-admin-paiement").body()
-        assertTrue(csv.lineSequence().first().endsWith("lien_app;paiement"), csv.lineSequence().first())
+        assertTrue(csv.lineSequence().first().endsWith(";paiement"), csv.lineSequence().first())
     }
 }
 

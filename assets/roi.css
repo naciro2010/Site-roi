@@ -280,6 +280,14 @@ select.champ{appearance:none;-webkit-appearance:none;padding-right:var(--p-7);te
 .pre-etapes[hidden]{display:none}
 .champ-err{display:block;margin-top:var(--p-2);font-size:var(--t-3);font-weight:600;color:var(--terre)}
 .champ-err:empty{display:none}
+/* La recherche d'entreprise : les propositions du répertoire public, sous le champ. */
+.recherche{position:relative}
+.suggestions{position:absolute;z-index:5;inset:100% 0 auto 0;margin:calc(-1 * var(--trait-w)) 0 0;padding:0;list-style:none;max-height:18rem;overflow-y:auto;background:var(--craie);color:var(--encre);border:var(--trait);box-shadow:var(--ombre)}
+.suggestions li{display:grid;gap:var(--p-1);padding:var(--p-3);border-bottom:var(--filet);cursor:pointer;font-size:var(--t-3);line-height:var(--lh-dense)}
+.suggestions li:last-child{border-bottom:0}
+.suggestions li span{color:var(--gris-texte);font-size:var(--t-2)}
+.suggestions li:hover,.suggestions li[aria-selected=true]{background:var(--encre);color:var(--craie)}
+.suggestions li:hover span,.suggestions li[aria-selected=true] span{color:var(--craie)}
 .form-msg{margin:0;font-size:var(--t-3);font-weight:600;color:var(--terre)}
 .form-msg:not(:empty){margin-bottom:var(--p-4)}
 .form-msg.haut:not(:empty){margin:var(--p-4) 0}
@@ -362,6 +370,9 @@ select.champ{appearance:none;-webkit-appearance:none;padding-right:var(--p-7);te
 .pre-etapes b{display:block;font-weight:600}
 .pre-etapes li[aria-current]{color:var(--terre);box-shadow:0 calc(-2 * var(--trait-w)) 0 var(--terre)}
 .pre-etapes li.fait b::after{content:" ✓"}
+/* Cinq étapes ne tiennent pas en une ligne sur un téléphone : trois colonnes, deux rangs, sans couper les mots. */
+@media (max-width:519px){.pre-statut{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:var(--p-3)}.pre-statut li{letter-spacing:0;font-size:.6875rem;overflow-wrap:break-word}}
+@media (max-width:379px){.pre-statut{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Pas à pas : un seul groupe à l'écran, les trois empilés dans la même case :
    la carte garde la même hauteur d'une étape à l'autre, à la mesure du hero.
    Sans JavaScript, les groupes s'enchaînent et leurs intitulés restent visibles. */
@@ -487,6 +498,47 @@ html:not(.no-js) .pre-legende{position:absolute;width:1px;height:1px;overflow:hi
   /* Le logotype est un masque : la zone tactile s'étend par la marge intérieure, le dessin reste à sa taille. */
   .nav a.logo{box-sizing:content-box;padding:var(--p-3) 0;background-clip:content-box;-webkit-mask-origin:content-box;mask-origin:content-box;-webkit-mask-clip:content-box;mask-clip:content-box}
 }
+
+/* ---- Le dossier dans l'espace : pièces, complétude, journal, billet ---- */
+.bloc-champs{margin:var(--e-2) 0 0;padding:var(--p-5) 0 0;border:0;border-top:var(--filet);min-width:0}
+.pieces li,.journal li,.rubriques li{padding:var(--p-3) 0;border-bottom:var(--filet);font-size:var(--t-3);line-height:var(--lh-texte)}
+.pieces li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--p-2) var(--p-4)}
+.pieces li>span:first-child{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}
+.pieces .btn-lien{min-height:0}
+.pastille{display:inline-block;padding:var(--p-1) var(--p-2);border:var(--trait-w) solid currentColor;font:600 var(--t-1)/1 Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase;white-space:nowrap}
+.pastille.ok{background:var(--encre);border-color:var(--encre);color:var(--craie)}
+.pastille.non{color:var(--terre)}
+.rubriques li{display:flex;justify-content:space-between;gap:var(--p-3)}
+.rubriques li b{font-weight:600}
+.rubriques li span{text-align:right;color:var(--gris-texte)}
+.rubriques li.fait span{color:var(--encre)}
+.rubriques li.alerte{display:block;color:var(--terre);font-weight:600}
+.journal time{display:block;font:600 var(--t-1)/var(--lh-corps) Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase;color:var(--gris-texte)}
+.billet{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gouttiere);align-items:start;border:var(--trait);padding:var(--gouttiere)}
+@media (min-width:44em){.billet{grid-template-columns:minmax(12rem,17rem) minmax(0,1fr)}}
+.billet-qr{background:#fff;border:var(--trait);padding:var(--p-3);max-width:17rem}
+.billet-qr img{display:block;width:100%;height:auto}
+.billet.retire .billet-qr{display:none}
+
+/* ---- L'administration et le retrait des dossards ---- */
+.compteurs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:var(--p-3)}
+.compteurs div{border:var(--trait);padding:var(--p-3) var(--p-4)}
+.compteurs dt{font:600 var(--t-1)/var(--lh-corps) Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase;color:var(--terre)}
+.compteurs dd{margin:var(--p-1) 0 0;font:900 expanded var(--t-6)/1 Archivo,sans-serif}
+.admin-grille{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-3)}
+@media (min-width:62em){.admin-grille{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.fiche-admin{position:sticky;top:5rem;max-height:calc(100vh - 6rem);overflow:auto}}
+.admin-liste{border-top:var(--trait)}
+.admin-liste button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--p-2) var(--p-4);width:100%;padding:var(--p-3) var(--p-2);border:0;border-bottom:var(--filet);background:none;color:var(--encre);font:inherit;font-size:var(--t-3);line-height:var(--lh-texte);text-align:left;cursor:pointer}
+.admin-liste button:hover,.admin-liste button[aria-current=true]{background:var(--encre);color:var(--craie)}
+.admin-liste button>span:first-child{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
+.fiche-admin{border:var(--trait);padding:var(--gouttiere)}
+.camera{display:block;width:100%;max-width:26rem;border:var(--trait);background:var(--encre)}
+.verdict{padding:var(--gouttiere);background:var(--encre);color:var(--craie)}
+.verdict.ok{background:var(--terre)}
+.verdict dl div{display:flex;flex-wrap:wrap;gap:var(--p-1) var(--p-5);padding:var(--p-2) 0;border-top:1px solid currentColor}
+.verdict dt{flex:0 0 8rem;font:600 var(--t-1)/var(--lh-corps) Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase}
+.verdict dd{margin:0;font-weight:600}
+.verdict li{padding:var(--p-2) 0;border-top:1px solid currentColor;font-weight:600}
 }
 
 /* ------------------------------------------------------------ Utilitaires --
@@ -653,6 +705,10 @@ html:not(.no-js) .pre-legende{position:absolute;width:1px;height:1px;overflow:hi
 }
 
 @media print{
-  .nav,.skip,.cta-fixe{display:none}
+  .nav,.skip,.cta-fixe,.hors-impression{display:none!important}
   body{background:#fff}
+  /* Dans l'espace, ce qui s'imprime est le billet, et lui seul. */
+  body[data-page=espace] main>section:not(#billet),body[data-page=espace] footer{display:none!important}
+  body[data-page=espace] #billet{padding:0}
+  .billet{break-inside:avoid}
 }

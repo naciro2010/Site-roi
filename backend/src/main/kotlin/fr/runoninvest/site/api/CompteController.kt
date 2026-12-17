@@ -1,6 +1,10 @@
 package fr.runoninvest.site.api
 
+import fr.runoninvest.site.billet.Billetterie
+import fr.runoninvest.site.dossier.Dossier
 import fr.runoninvest.site.dossier.DossierRepository
+import fr.runoninvest.site.dossier.Entreprises
+import fr.runoninvest.site.dossier.Pieces
 import fr.runoninvest.site.dossier.NouveauDossier
 import fr.runoninvest.site.dossier.Referentiel
 import fr.runoninvest.site.dossier.Referentiel.dansListe
@@ -29,6 +33,10 @@ class CompteController(
     private val gardeFou: GardeFou,
     private val horloge: Clock,
     private val sso: Sso,
+    private val vues: Vues,
+    private val pieces: Pieces,
+    private val billetterie: Billetterie,
+    private val entreprises: Entreprises,
 ) {
     @PostMapping("/api/inscription")
     @ResponseStatus(HttpStatus.CREATED)
@@ -52,6 +60,7 @@ class CompteController(
         val profil = dansListe(s.profil, Referentiel.PROFILS, "autre")
         val voie = dansListe(s.voie, Referentiel.VOIES, "kbis")
         val siren = texte(s.siren, 20).replace(Regex("\\s+"), "")
+        if (siren.isNotEmpty() && !sirenValide(siren)) throw champsARevoir(mapOf("siren" to SIREN))
         val objectif = dansListe(s.objectif, Referentiel.OBJECTIFS, "pairs")
         val formule = dansListe(s.formule, Referentiel.FORMULES, "dossard")
         val maintenant = horloge.instant()
@@ -81,8 +90,11 @@ class CompteController(
                 throw dejaInscrit()
             }
         }
+        pieces.note(d.id, "dossier_ouvert", "Référence ${d.reference} · vague ${d.vague.nom}")
         sessions.ouvre(requete, reponse, d.id)
-        return mapOf("compte" to ComptePublic(d))
+        // Le SIREN est cherché au répertoire public, sauf s'il l'a déjà été à la préinscription.
+        val suite = if (siren.isEmpty() || (deja != null && deja.siren == siren && deja.sirenVerifieLe != null)) d else constate(d, siren)
+        return vue(suite)
     }
 
     @PostMapping("/api/connexion")
@@ -105,32 +117,59 @@ class CompteController(
     }
 
     @GetMapping("/api/moi")
-    fun moi(requete: HttpServletRequest): Map<String, Any> =
-        mapOf("compte" to ComptePublic(sessions.courant(requete) ?: throw pasDeSession()))
+    fun moi(requete: HttpServletRequest): Map<String, Any> = vue(sessions.courant(requete) ?: throw pasDeSession())
 
     @PatchMapping("/api/moi")
     fun modifie(@RequestBody(required = false) corps: Saisie?, requete: HttpServletRequest): Map<String, Any> {
         val c = sessions.courant(requete) ?: throw pasDeSession()
         val s = corps ?: Saisie()
-        val m = linkedMapOf<String, Any?>()
-        // Un champ vidé garde sa valeur ; une valeur hors liste est ignorée.
-        s.prenom?.let { m["prenom"] = texte(it, 60).ifEmpty { c.prenom } }
-        s.nom?.let { m["nom"] = texte(it, 60).ifEmpty { c.nom } }
+        val (m, erreurs) = detailsSaisis(s).let { LinkedHashMap(it.first) to LinkedHashMap(it.second) }
+        // Un champ du profil vidé garde sa valeur ; une valeur hors liste est ignorée.
+        val prenom = s.prenom?.let { texte(it, 60).ifEmpty { c.prenom } }
+        val nom = s.nom?.let { texte(it, 60).ifEmpty { c.nom } }
+        // Le dossier est validé au nom d'une personne, et le dossard est nominatif :
+        // après la validation, l'identité ne se corrige plus seule. Un dossard change de mains par une cession.
+        val fige = c.etat == "valide" || c.etat == "paye"
+        if (fige) {
+            if (prenom != null && prenom != c.prenom) erreurs["prenom"] = IDENTITE_FIGEE
+            if (nom != null && nom != c.nom) erreurs["nom"] = IDENTITE_FIGEE
+            if (m.containsKey("naissance") && m["naissance"] != c.details.naissance && c.details.naissance != null) erreurs["naissance"] = IDENTITE_FIGEE
+        } else {
+            prenom?.let { m["prenom"] = it }
+            nom?.let { m["nom"] = it }
+            s.voie?.let { m["voie"] = dansListe(it, Referentiel.VOIES, c.voie ?: "kbis") }
+        }
         s.fonction?.let { m["fonction"] = texte(it, 80).ifEmpty { c.fonction } }
         s.entreprise?.let { m["entreprise"] = texte(it, 80).ifEmpty { c.entreprise } }
         s.profil?.let { m["profil"] = dansListe(it, Referentiel.PROFILS, c.profil) }
-        s.voie?.let { m["voie"] = dansListe(it, Referentiel.VOIES, c.voie ?: "kbis") }
-        s.siren?.let { m["siren"] = texte(it, 20).replace(Regex("\\s+"), "") }
+        s.siren?.let {
+            val siren = texte(it, 20).replace(Regex("\\s+"), "")
+            if (siren.isEmpty() || sirenValide(siren)) m["siren"] = siren else erreurs["siren"] = SIREN
+        }
         s.objectif?.let { m["objectif"] = dansListe(it, Referentiel.OBJECTIFS, c.objectif) }
-        val distance = s.distance?.let { dansListe(texte(it), Referentiel.DISTANCES, c.distance) }
-        distance?.let { m["distance"] = it }
+        s.distance?.let { dansListe(texte(it), Referentiel.DISTANCES, c.distance) }?.let { distance ->
+            // Le numéro de dossard dit la distance : une fois le billet émis, elle se change avec l'organisation.
+            if (distance != c.distance && billetterie.enCours(c.id) != null) erreurs["distance"] = "Votre dossard est émis pour le ${c.distance} km. Pour changer de distance, écrivez à dossiers@runoninvestment.com."
+            else m["distance"] = distance
+        }
         s.formule?.let { m["formule"] = dansListe(it, Referentiel.FORMULES, c.formule) }
         if (!s.mdp.isNullOrEmpty()) {
-            if (s.mdp.length < 8) throw ErreurApi(HttpStatus.UNPROCESSABLE_ENTITY, mapOf("erreur" to MDP_COURT, "champs" to mapOf("mdp" to MDP_COURT)))
-            m["mdp"] = motsDePasse.hache(s.mdp)
+            if (s.mdp.length < 8) erreurs["mdp"] = MDP_COURT else m["mdp"] = motsDePasse.hache(s.mdp)
         }
-        return mapOf("compte" to ComptePublic(dossiers.maj(c.id, m)))
+        if (erreurs.isNotEmpty()) throw champsARevoir(erreurs)
+        val d = dossiers.maj(c.id, m)
+        return vue(if (d.siren != c.siren) constate(d, d.siren) else d)
     }
+
+    /** Le SIREN change : ce que le répertoire public en dit est relu, et l'ancien constat ne reste pas. */
+    private fun constate(d: Dossier, siren: String): Dossier {
+        val constat = entreprises.constat(siren, horloge.instant())
+        (constat["entreprise_officiel"] as String).takeIf { it.isNotEmpty() }?.let { pieces.note(d.id, "entreprise_verifiee", "SIREN $siren · $it") }
+        return dossiers.maj(d.id, constat)
+    }
+
+    /** La fiche, et tout ce que l'espace affiche autour : complétude, pièces, billet, journal. */
+    private fun vue(d: Dossier): Map<String, Any> = mapOf("compte" to ComptePublic(d), "dossier" to vues.dossier(d))
 
     private fun pasDeSession() = ErreurApi(HttpStatus.UNAUTHORIZED, "Pas de session.")
 
@@ -141,5 +180,7 @@ class CompteController(
 
     private companion object {
         const val MDP_COURT = "Huit caractères au minimum."
+        const val SIREN = "Ce SIREN n'est pas valide : neuf chiffres, tels qu'ils figurent sur votre Kbis."
+        const val IDENTITE_FIGEE = "Votre dossier est validé à ce nom. Pour une correction, écrivez à dossiers@runoninvestment.com."
     }
 }

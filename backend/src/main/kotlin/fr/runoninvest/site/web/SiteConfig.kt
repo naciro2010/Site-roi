@@ -56,7 +56,7 @@ class Manifeste {
    - le cache : jamais pour l'API, à revalider pour le HTML, les feuilles de
      style et les scripts, un an pour les fontes et les affiches, une heure
      pour le reste ;
-   - un corps d'API limité à 64 Ko. */
+   - un corps d'API limité à 64 Ko (6 Mo pour le dépôt d'une pièce). */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 class SiteFiltre(private val app: AppRelais) : OncePerRequestFilter() {
@@ -70,7 +70,8 @@ class SiteFiltre(private val app: AppRelais) : OncePerRequestFilter() {
 
         if (chemin.startsWith("/api/")) {
             reponse.setHeader(HttpHeaders.CACHE_CONTROL, "no-store")
-            if (requete.contentLengthLong > CORPS_MAX) {
+            // Seul le dépôt d'une pièce justificative porte un fichier ; tout le reste est du JSON court.
+            if (requete.contentLengthLong > (if (chemin == "/api/moi/pieces") PIECE_MAX else CORPS_MAX)) {
                 reponse.status = HttpServletResponse.SC_BAD_REQUEST
                 reponse.contentType = "application/json;charset=UTF-8"
                 reponse.writer.write("{\"erreur\":\"Requête illisible.\"}")
@@ -112,5 +113,6 @@ class SiteFiltre(private val app: AppRelais) : OncePerRequestFilter() {
 
     private companion object {
         const val CORPS_MAX = 64 * 1024L
+        const val PIECE_MAX = 6 * 1024 * 1024L
     }
 }

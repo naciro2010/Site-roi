@@ -16,7 +16,7 @@
 <script>document.documentElement.classList.remove('no-js')</script>
 
 <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/roi.css?v=12">
+<link rel="stylesheet" href="../assets/roi.css?v=13">
 </head>
 <body data-racine="../" data-page="inscription">
 
@@ -83,13 +83,14 @@
 <legend class="pre-legende"><b>02</b>Votre profil</legend>
 <div class="pre-champs">
 <div><label for="fonction" class="etq-champ">Fonction</label><input id="fonction" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG…" maxlength="80" aria-describedby="fonction-err fonction-aide" class="champ"><span id="fonction-err" data-t="e.fonction" class="champ-err"></span><span id="fonction-aide" class="champ-aide">Imprimée sur votre dossard.</span></div>
-<div><label for="entreprise" class="etq-champ">Entreprise</label><input id="entreprise" name="entreprise" type="text" autocomplete="organization" maxlength="80" aria-describedby="entreprise-err entreprise-aide" class="champ"><span id="entreprise-err" data-t="e.entreprise" class="champ-err"></span><span id="entreprise-aide" class="champ-aide">Visible sur votre profil.</span></div>
+<div><label for="entreprise" class="etq-champ">Entreprise</label><div class="recherche"><input id="entreprise" name="entreprise" type="text" autocomplete="organization" maxlength="80" placeholder="Nom ou SIREN" aria-describedby="entreprise-err entreprise-aide" data-entreprise data-siren="siren" class="champ"></div><span id="entreprise-err" data-t="e.entreprise" class="champ-err"></span><span id="entreprise-aide" class="champ-aide">Visible sur votre profil. Recherchée dans le répertoire public des entreprises.</span></div>
+<p class="champ-aide pre-large gras" data-entreprise-note="entreprise" role="status" hidden></p>
 <div class="pre-demi"><label for="profil" class="etq-champ">Votre profil</label><select id="profil" name="profil" class="champ"><option value="entrepreneur" selected>Entrepreneur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
 <div class="pre-demi"><label for="objectif" class="etq-champ">Votre objectif</label><select id="objectif" name="objectif" aria-describedby="objectif-aide" class="champ"><option value="vendre">Développer ma clientèle</option><option value="financer">Lever des fonds</option><option value="associer">Trouver un associé</option><option value="recruter">Recruter des talents</option><option value="pairs" selected>Échanger entre pairs</option></select></div>
 <p class="champ-aide pre-large" id="objectif-aide">Votre objectif oriente les rendez-vous d'affaires qui vous seront proposés. Il reste modifiable depuis votre espace.</p>
 <div class="pre-demi"><label for="voie" class="etq-champ">Votre justificatif</label><select id="voie" name="voie" aria-describedby="voie-aide" class="champ"><option value="kbis" selected>Extrait Kbis</option><option value="sirene">Avis de situation SIRENE</option><option value="cooptation">Attestation ou parrainage</option></select></div>
 <div class="pre-demi"><label for="siren" class="etq-champ">SIREN · facultatif</label><input id="siren" name="siren" type="text" inputmode="numeric" maxlength="14" placeholder="9 chiffres" aria-describedby="voie-aide" class="champ"></div>
-<p class="champ-aide pre-large" id="voie-aide">Une seule pièce suffit, à transmettre ensuite depuis votre espace&nbsp;; le SIREN accélère l'instruction. <a class="c-terre" href="../pour-qui/#acces">Les modalités d'admission</a>.</p>
+<p class="champ-aide pre-large" id="voie-aide">Une seule pièce suffit, à transmettre ensuite depuis votre espace&nbsp;; le SIREN, rempli par la recherche d'entreprise, accélère l'instruction. <a class="c-terre" href="../pour-qui/#acces">Les modalités d'admission</a>.</p>
 </div>
 </fieldset>
 
@@ -158,7 +159,8 @@
 </div>
 </footer>
 
-<script src="../assets/roi.js?v=7"></script>
-<script src="../assets/compte.js?v=7"></script>
+<script src="../assets/roi.js?v=9"></script>
+<script src="../assets/entreprise.js?v=9"></script>
+<script src="../assets/compte.js?v=10"></script>
 </body>
 </html>

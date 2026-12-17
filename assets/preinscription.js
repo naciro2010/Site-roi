@@ -23,10 +23,11 @@
   // L'état du dossier → l'étape en cours (1 à 5), ce qui est acquis, ce qui suit.
   var STATUTS = {
     preinscrit: [2, 'Préinscription enregistrée.', 'Prochaine étape : constituer votre dossier.'],
-    demande: [2, 'Dossier reçu.', 'Prochaine étape : transmettre votre justificatif depuis votre espace.'],
+    demande: [2, 'Dossier reçu.', 'Prochaine étape : déposer votre justificatif depuis votre espace.'],
     justificatif: [3, 'Justificatif reçu.', 'Votre dossier est en cours de validation ; la réponse vous parvient sous 48 heures ouvrées.'],
-    valide: [4, 'Dossier validé.', 'Le lien de règlement vous est adressé par e-mail.'],
-    paye: [5, 'Dossard confirmé.', 'Rendez-vous sur la ligne de départ.']
+    valide: [4, 'Dossier validé.', 'Le lien de règlement vous est adressé par e-mail ; votre billet est émis dès le règlement reçu.'],
+    paye: [5, 'Dossard confirmé.', 'Votre billet vous attend dans votre espace, avec le code à présenter au retrait.'],
+    refuse: [3, 'Dossier non retenu.', 'Le motif figure dans votre espace. Pour toute question : dossiers@runoninvestment.com.']
   };
 
   function $(s, r) { return (r || d).querySelector(s); }
@@ -35,7 +36,7 @@
   function lit(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
   function ecrit(cle, v) { try { if (v == null) { localStorage.removeItem(cle); } else { localStorage.setItem(cle, JSON.stringify(v)); } } catch (e) { /* navigation privée */ } }
 
-  var bloc = $('#preinscription'), form = $('#f-preinscription'), fait = $('#pre-ok'), rappel = $('.cta-fixe');
+  var bloc = $('#preinscription'), form = $('#f-preinscription'), fait = $('#pre-ok'), rappel = $('.cta-fixe'), retrouve = $('#f-retrouver');
   if (!bloc || !form || !fait) { return; }
   var paie = $('#pre-paie');
   /* Le règlement : « simulation » tant qu'aucun prestataire n'est branché (le
@@ -51,11 +52,15 @@
     var oui = !!(pre && pre.reference);
     form.hidden = oui; fait.hidden = !oui;
     if (paie) { paie.hidden = true; }
+    if (retrouve && oui) { retrouve.hidden = true; }
     if (rappel) { rappel.hidden = oui; }
     if (!oui) { return; }
-    var regle = pre.etat === 'paye', recu = pre.paiement || null;
-    pose('pre.cap', regle ? 'Dossard confirmé' : 'Préinscription enregistrée');
-    pose('pre.titre', regle ? 'Votre dossard est confirmé' : 'Votre place est réservée');
+    /* « paye » : un billet a été émis par la billetterie. Un règlement simulé (reçu SIM-) n'en émet pas :
+       il ne change pas l'état du dossier. */
+    var recu = pre.paiement || null, dossard = pre.etat === 'paye';
+    var simule = !!(recu && recu.mode === 'simulation'), regle = dossard || simule;
+    pose('pre.cap', dossard ? 'Dossard confirmé' : 'Préinscription enregistrée');
+    pose('pre.titre', dossard ? 'Votre dossard est confirmé' : 'Votre place est réservée');
     pose('pre.prenom', pre.prenom ? ', ' + pre.prenom : '');
     pose('pre.reference', pre.reference);
     pose('pre.distance', DISTANCES[pre.distance] || '');
@@ -66,13 +71,9 @@
       li.classList.toggle('fait', i < s[0] - 1);
       if (i === s[0] - 1) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
     });
-    pose('pre.statut', s[1]); pose('pre.suite', s[2]); pose('pre.copie', '');
-    // Un règlement simulé se dit tel quel : rien n'a été débité.
-    var simule = !!(recu && recu.mode === 'simulation');
-    // Les étapes de l'admission ne sont pas cochées par un règlement simulé : elles ne s'affichent pas.
-    var etapes = $('.pre-statut', fait);
-    if (etapes) { etapes.hidden = regle && simule; }
-    if (regle && simule) { pose('pre.suite', 'Règlement simulé : aucun montant n\'a été débité. L\'application vous est ouverte.'); }
+    pose('pre.statut', pre.dossard ? 'Dossard nº ' + pre.dossard + ' confirmé.' : s[1]); pose('pre.suite', s[2]); pose('pre.copie', '');
+    // Un règlement simulé se dit tel quel : rien n'a été débité, et le dossard reste à confirmer par l'organisation.
+    if (simule && !dossard) { pose('pre.suite', 'Règlement simulé : aucun montant n\'a été débité. L\'application vous est ouverte ; votre dossard sera confirmé une fois votre dossier validé.'); }
     var ligneRecu = $('#pre-recu');
     if (ligneRecu) {
       ligneRecu.hidden = !recu;
@@ -190,10 +191,9 @@
     if (chemin.indexOf('api/paiement') === 0) {
       var moi = lit(CLE);
       if (methode !== 'POST' || !moi) { return rep(200, { mode: 'simulation', paiement: moi && moi.paiement || null }); }
-      moi.etat = 'paye';
       return rep(200, { preinscription: moi, paiement: moi.paiement || { reference: 'SIM-APERCU', mode: 'simulation', moyen: c.moyen, montant: (moi.vague || vague).prix } });
     }
-    if (chemin.indexOf('api/invitation') === 0 || chemin.indexOf('api/onboarding') === 0) { return rep(404, { erreur: 'Aperçu sans serveur.' }); }
+    if (chemin.indexOf('api/invitation') === 0 || chemin.indexOf('api/onboarding') === 0 || chemin.indexOf('api/dossier') === 0) { return rep(404, { erreur: 'Aperçu sans serveur.' }); }
     var email = String(c.email || '').trim().toLowerCase(), erreurs = verifie(c);
     if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Certains champs appellent une correction.', champs: erreurs }); }
     var l = lit(CLE_LOCAL) || [];
@@ -254,7 +254,7 @@
         var li = d.createElement('li'), nom = d.createElement('b'), lieu = d.createElement('span');
         li.id = 'pre-entreprise-' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
         nom.textContent = e.nom;
-        lieu.textContent = [e.cp, e.ville].filter(Boolean).join(' ') + ' · SIREN ' + e.siren;
+        lieu.textContent = [e.cp, e.ville].filter(Boolean).join(' ') + ' · SIREN ' + e.siren + (e.active === false ? ' · cessée' : '');
         li.appendChild(nom); li.appendChild(lieu);
         // mousedown : avant que le champ ne perde le focus.
         li.addEventListener('mousedown', function (ev) { ev.preventDefault(); choisit(e); });
@@ -383,6 +383,9 @@
     // D'où vient la préinscription, quand le lien le dit (?utm_source=linkedin).
     corps.source = (new URLSearchParams(location.search).get('utm_source') || '').slice(0, 80);
     if (invitation) { corps.invitation = invitation; }
+    // Le SIREN vient de l'annuaire, dans un champ caché : s'il était mal formé (clé de Luhn), il ne part pas,
+    // plutôt que de bloquer le formulaire sur une erreur que la personne ne peut pas corriger.
+    if (corps.siren && !/^\d{9}$/.test(corps.siren) || corps.siren && corps.siren.split('').reduce(function (t, c, i) { var n = +c * (i % 2 ? 2 : 1); return t + (n > 9 ? n - 9 : n); }, 0) % 10) { corps.siren = ''; }
     bouton.disabled = true; bouton.setAttribute('aria-busy', 'true');
     appel('POST', 'api/preinscription', corps).then(function (rep) {
       bouton.disabled = false; bouton.setAttribute('aria-busy', 'false');
@@ -393,7 +396,7 @@
       // Le SIREN choisi dans l'annuaire : il pré-remplira le dossier.
       pre.siren = corps.siren || '';
       ecrit(CLE, pre);
-      if (modePaiement === 'simulation' && paie && pre.etat !== 'paye') { ouvrePaie(pre, true); } else { affiche(pre, true); }
+      if (modePaiement === 'simulation' && paie && pre.etat !== 'paye' && !pre.paiement) { ouvrePaie(pre, true); } else { affiche(pre, true); }
     }).catch(function () {
       bouton.disabled = false; bouton.setAttribute('aria-busy', 'false');
       erreurs({ erreur: 'Le service est momentanément indisponible. Veuillez réessayer dans un instant, ou nous écrire à contact@runoninvestment.com.' });
@@ -410,9 +413,46 @@
     });
   });
 
+  /* Préinscrit sur un autre appareil : la référence et l'e-mail relisent le statut
+     (GET /api/dossier, la lecture que fait aussi l'application). Le jeton d'accès à
+     l'application n'est pas rendu par cette voie : il n'est remis qu'une fois. */
+  function relu(dossier, email) {
+    dossier.email = email; dossier.jeton = ''; dossier.compte = dossier.etat !== 'preinscrit';
+    ecrit(CLE, dossier);
+    return dossier;
+  }
+  function relit(reference, email) {
+    return appel('GET', 'api/dossier?reference=' + encodeURIComponent(reference) + '&email=' + encodeURIComponent(email));
+  }
+  if (retrouve) {
+    $$('[data-action="preRetrouver"]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        retrouve.hidden = !retrouve.hidden;
+        b.setAttribute('aria-expanded', String(!retrouve.hidden));
+        if (!retrouve.hidden) {
+          if (form.elements.email.value && !retrouve.elements.email.value) { retrouve.elements.email.value = form.elements.email.value; }
+          retrouve.elements.reference.focus();
+        }
+      });
+    });
+    retrouve.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var reference = retrouve.elements.reference.value.trim().toUpperCase(), email = retrouve.elements.email.value.trim().toLowerCase();
+      var msg = $('.form-msg', retrouve), bouton = $('button[type=submit]', retrouve);
+      if (!reference || email.indexOf('@') < 1) { msg.textContent = 'Indiquez votre référence et votre adresse e-mail.'; return; }
+      bouton.disabled = true; msg.textContent = '';
+      relit(reference, email).then(function (rep) {
+        bouton.disabled = false;
+        if (!rep.dossier) { msg.textContent = rep._status === 429 ? 'Trop de tentatives. Veuillez réessayer dans une minute.' : 'Aucune préinscription ne correspond à cette référence et à cette adresse.'; return; }
+        retrouve.reset();
+        affiche(relu(rep.dossier, email), true);
+      }).catch(function () { bouton.disabled = false; msg.textContent = 'Le service est momentanément indisponible. Veuillez réessayer dans un instant.'; });
+    });
+  }
+
   /* « Ce n'est pas moi » : ce navigateur oublie la préinscription (elle reste enregistrée). */
   $$('[data-action="preOublier"]').forEach(function (b) {
-    b.addEventListener('click', function () { ecrit(CLE, null); form.reset(); erreurs({}); va(1); affiche(null); form.elements.prenom.focus(); });
+    b.addEventListener('click', function () { ecrit(CLE, null); form.reset(); if (form.elements.siren) { form.elements.siren.value = ''; } erreurs({}); va(1); affiche(null); form.elements.prenom.focus(); });
   });
 
   /* ---- Tout ce qui mène au formulaire ---- */
@@ -440,6 +480,12 @@
   va(1);
   var connu = lit(CLE);
   affiche(connu);
+  // Retrouvée sans jeton (autre appareil) : le statut se relit avec la référence et l'e-mail.
+  if (connu && !connu.jeton && connu.reference && connu.email) {
+    relit(connu.reference, connu.email).then(function (rep) {
+      if (rep.dossier) { affiche(relu(rep.dossier, connu.email)); }
+    }).catch(function () { /* le dernier statut connu reste affiché */ });
+  }
   if (connu && connu.jeton) {
     appel('GET', 'api/onboarding?jeton=' + encodeURIComponent(connu.jeton)).then(function (rep) {
       if (!rep.onboarding) { return; }
@@ -449,7 +495,7 @@
       if (paie && !paie.hidden) { return; }
       affiche(frais);
       // Réglé ailleurs (un autre appareil) : le reçu se relit.
-      if (frais.etat === 'paye' && !frais.paiement) {
+      if (!frais.paiement) {
         appel('GET', 'api/paiement?jeton=' + encodeURIComponent(connu.jeton)).then(function (p) {
           if (!p.paiement) { return; }
           frais.paiement = p.paiement; ecrit(CLE, frais); affiche(frais);

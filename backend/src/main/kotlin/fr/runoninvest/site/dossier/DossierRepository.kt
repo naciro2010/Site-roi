@@ -7,6 +7,7 @@ import java.security.SecureRandom
 import java.sql.ResultSet
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.Base64
@@ -33,6 +34,13 @@ class DossierRepository(private val jdbc: JdbcClient, private val horloge: Clock
     /** Celles et ceux que ce membre a invités, du plus récent au plus ancien. */
     fun invitesPar(parrainId: UUID): List<Dossier> =
         jdbc.sql("SELECT * FROM dossiers WHERE parrain_id = ? ORDER BY cree DESC").param(parrainId).query(::ligne).list()
+
+    fun parReferenceSeule(reference: String): Dossier? =
+        jdbc.sql("SELECT * FROM dossiers WHERE reference = ?").param(reference).query(::ligne).optional().orElse(null)
+
+    /** La ligne, verrouillée jusqu'à la fin de la transaction : tout ce qui touche à un billet passe par là. */
+    fun verrouille(id: UUID): Dossier? =
+        jdbc.sql("SELECT * FROM dossiers WHERE id = ? FOR UPDATE").param(id).query(::ligne).optional().orElse(null)
 
     fun parReference(reference: String, email: String): Dossier? =
         jdbc.sql("SELECT * FROM dossiers WHERE reference = ? AND email = ?")
@@ -164,12 +172,40 @@ class DossierRepository(private val jdbc: JdbcClient, private val horloge: Clock
         codeInvitation = rs.getString("code_invitation"),
         parrainId = rs.getObject("parrain_id", UUID::class.java),
         bio = rs.getString("bio"),
+        details = Details(
+            telephone = rs.getString("telephone"),
+            naissance = rs.getObject("naissance", LocalDate::class.java),
+            genre = rs.getString("genre"),
+            nationalite = rs.getString("nationalite"),
+            adresse = rs.getString("adresse"),
+            codePostal = rs.getString("code_postal"),
+            ville = rs.getString("ville"),
+            pays = rs.getString("pays"),
+            secteur = rs.getString("secteur"),
+            linkedin = rs.getString("linkedin"),
+            regime = rs.getString("regime"),
+            urgenceNom = rs.getString("urgence_nom"),
+            urgenceTel = rs.getString("urgence_tel"),
+            santeType = rs.getString("sante_type"),
+            santeNumero = rs.getString("sante_numero"),
+            factNom = rs.getString("fact_nom"),
+            factAdresse = rs.getString("fact_adresse"),
+            factTva = rs.getString("fact_tva"),
+        ),
+        decisionMotif = rs.getString("decision_motif"),
+        valideLe = instant(rs, "valide_le"),
+        sirenVerifieLe = instant(rs, "siren_verifie_le"),
+        entrepriseOfficiel = rs.getString("entreprise_officiel"),
     )
 
     private companion object {
         val MODIFIABLES = setOf(
             "mdp", "prenom", "nom", "fonction", "entreprise", "profil", "voie", "siren", "objectif",
             "distance", "sas", "formule", "etat", "inscrit_le", "app_le", "bio",
+            "telephone", "naissance", "genre", "nationalite", "adresse", "code_postal", "ville", "pays", "secteur",
+            "linkedin", "regime", "urgence_nom", "urgence_tel", "sante_type", "sante_numero",
+            "fact_nom", "fact_adresse", "fact_tva", "decision_motif", "valide_le",
+            "siren_verifie_le", "entreprise_officiel",
         )
         const val ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
     }

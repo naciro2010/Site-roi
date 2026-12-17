@@ -15,6 +15,18 @@ object Referentiel {
     /** Ce que le participant vient chercher : affiché sur son profil dans l'app. */
     val OBJECTIFS = listOf("recruter", "financer", "vendre", "associer", "pairs")
 
+    /** Le dossier complet : ces listes vivent aussi dans espace/index.html. */
+    val GENRES = listOf("f", "h", "x")
+    val REGIMES = listOf("", "vegetarien", "vegan", "sans-gluten", "sans-porc", "autre")
+    val SANTE = listOf("pps", "licence")
+    val SECTEURS = listOf(
+        "", "tech", "finance", "conseil", "industrie", "commerce", "sante", "immobilier", "energie", "medias", "juridique",
+        "education", "public", "autre",
+    )
+    val PIECES = listOf("kbis", "sirene", "attestation", "autre")
+    /** Les moyens de règlement qu'on enregistre à la main ; `cession` est réservé au système. */
+    val MOYENS = listOf("carte", "virement", "cheque", "offert")
+
     fun dansListe(valeur: String?, liste: List<String>, defaut: String): String =
         if (valeur != null && valeur in liste) valeur else defaut
 

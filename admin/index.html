@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="text-scale" content="scale">
+<title>Administration · R.O.I. · Run On Investment</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#EFEDE8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<script>document.documentElement.classList.remove('no-js')</script>
+<link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/roi.css?v=13">
+</head>
+<body data-racine="../" data-page="admin">
+<a class="skip" href="#top">Aller au contenu</a>
+<header class="nav" id="nav">
+<div class="nav-in">
+<a class="logo" href="../" aria-label="R.O.I. Run On Investment, retour à l'accueil"></a>
+<span class="cap-s">Administration</span>
+<button type="button" class="btn btn-contour btn-s" id="sortir" hidden>Fermer la session</button>
+</div>
+</header>
+<main id="top" class="page-courte">
+<noscript><p class="wrap pt-7 pb-7">Cette page requiert JavaScript.</p></noscript>
+<section class="p-0 py-e4" id="porte">
+<div class="wrap max-m">
+<p class="cap c-terre m-0">Accès réservé</p>
+<h1 class="titre-m m-0 mt-e1">Instruire les dossiers.</h1>
+<form id="f-porte" class="pas mt-5" novalidate>
+<label for="jeton" class="etq-champ">Jeton d'accès</label>
+<input id="jeton" name="jeton" type="password" autocomplete="off" spellcheck="false" aria-describedby="jeton-aide" class="champ">
+<span id="jeton-aide" class="champ-aide">Le jeton d'administration. Il n'est gardé que le temps de cet onglet.</span>
+<div class="mt-5 gap-y-4 gap-x-5 flex retour ai-centre">
+<button type="submit" class="btn btn-terre"><span>Entrer</span><span aria-hidden="true">→</span></button>
+<p class="form-msg m-0" role="alert"></p>
+</div>
+</form>
+</div>
+</section>
+
+<section class="p-0 py-e3" id="tableau" hidden>
+<div class="wrap">
+<div class="gap-y-4 gap-x-7 flex retour entre ai-fin">
+<div>
+<p class="cap c-terre m-0">Édition 01</p>
+<h1 class="titre-m m-0 mt-e1">Dossiers et dossards.</h1>
+</div>
+<div class="gap-3 flex retour">
+<button type="button" class="btn btn-contour btn-s" data-export="dossiers">Export des dossiers (CSV)</button>
+<button type="button" class="btn btn-contour btn-s" data-export="billets">Liste des billets (CSV)</button>
+<a class="btn btn-terre btn-s" href="../controle/">Retrait des dossards →</a>
+</div>
+</div>
+<dl class="compteurs m-0 mt-e2" id="compteurs"></dl>
+
+<div class="admin-grille mt-e2">
+<div class="min-0">
+<div class="pas">
+<div class="pre-champs">
+<div class="pre-demi"><label for="filtre-etat" class="etq-champ">État</label><select id="filtre-etat" class="champ"><option value="">Tous les états</option><option value="justificatif">À valider (pièce déposée)</option><option value="demande">Dossier ouvert, pièce attendue</option><option value="valide">Validé, règlement attendu</option><option value="paye">Réglé, dossard émis</option><option value="preinscrit">Préinscrit</option><option value="refuse">Non retenu</option></select></div>
+<div class="pre-demi"><label for="filtre-texte" class="etq-champ">Recherche</label><input id="filtre-texte" type="search" placeholder="Nom, e-mail, référence, dossard" class="champ"></div>
+</div>
+</div>
+<p class="cap-s m-0 mt-4" id="liste-compte" role="status"></p>
+<ul class="admin-liste liste-nue m-0 mt-3" id="liste"></ul>
+</div>
+
+<article class="fiche-admin min-0" id="fiche" aria-live="polite" hidden>
+<p class="cap c-terre m-0"><span data-t="f.reference"></span> · <span data-t="f.etat"></span></p>
+<h2 class="titre-s coupe m-0 mt-3" data-t="f.nom"></h2>
+<p class="texte m-0 mt-2" data-t="f.metier"></p>
+<p class="form-msg haut" role="alert" id="fiche-msg"></p>
+
+<div class="mt-4 gap-3 flex retour" id="decisions">
+<button type="button" class="btn btn-terre btn-s" data-decision="valide">Valider le dossier</button>
+<button type="button" class="btn btn-contour btn-s" data-decision="complement">Demander un complément</button>
+<button type="button" class="btn btn-contour btn-s" data-decision="refuse">Ne pas retenir</button>
+</div>
+
+<h3 class="cap c-terre m-0 mt-e2">Pièces</h3>
+<ul class="pieces liste-nue m-0 mt-2" id="f-pieces"></ul>
+
+<div id="reglement" hidden>
+<h3 class="cap c-terre m-0 mt-e2">Enregistrer le règlement</h3>
+<form id="f-paiement" class="pas mt-3" novalidate>
+<div class="pre-champs">
+<div class="pre-demi"><label for="pa-moyen" class="etq-champ">Moyen</label><select id="pa-moyen" name="moyen" class="champ"><option value="virement">Virement</option><option value="carte">Carte</option><option value="cheque">Chèque</option><option value="offert">Offert</option></select></div>
+<div class="pre-demi"><label for="pa-montant" class="etq-champ">Montant (€)</label><input id="pa-montant" name="montant" type="text" inputmode="decimal" class="champ"></div>
+<div class="pre-large"><label for="pa-cle" class="etq-champ">Référence du règlement</label><input id="pa-cle" name="cle" type="text" spellcheck="false" maxlength="120" aria-describedby="pa-cle-aide" class="champ"><span id="pa-cle-aide" class="champ-aide">Le libellé du virement ou le numéro de la transaction. Une même référence n'émet jamais deux billets.</span></div>
+</div>
+<button type="submit" class="btn btn-terre btn-s mt-4"><span>Encaisser et émettre le billet</span></button>
+</form>
+</div>
+
+<h3 class="cap c-terre m-0 mt-e2">Billets</h3>
+<ul class="pieces liste-nue m-0 mt-2" id="f-billets"></ul>
+
+<h3 class="cap c-terre m-0 mt-e2">Le dossier</h3>
+<dl class="m-0 mt-2 trait-h" id="f-details"></dl>
+
+<h3 class="cap c-terre m-0 mt-e2">Journal</h3>
+<ol class="journal liste-nue m-0 mt-2" id="f-journal"></ol>
+</article>
+</div>
+</div>
+</section>
+</main>
+<script src="../assets/admin.js?v=9"></script>
+</body>
+</html>

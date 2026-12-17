@@ -11,6 +11,10 @@ spring:
       maximum-pool-size: ${ROI_POOL:10}
   flyway:
     enabled: true            # le schéma vit dans src/main/resources/db/migration
+  servlet:
+    multipart:
+      max-file-size: 5MB       # une pièce justificative
+      max-request-size: 6MB
   mvc:
     problemdetails:
       enabled: false
@@ -32,6 +36,10 @@ roi:
   app-url: ${ROI_APP_URL:https://roi-mvp.up.railway.app}    # l'adresse publique de l'app, pour les liens d'onboarding
   app-origine: ${ROI_APP_ORIGINE:}                               # le service qui sert l'app web, relayé sous /app
   reprise-json: ${ROI_REPRISE_JSON:}                             # chemin d'un ancien comptes.json à reprendre au démarrage
+  billet-secret: ${ROI_BILLET_SECRET:}                           # scelle les codes des billets ; vide : tiré une fois et gardé en base
+  controle-token: ${ROI_CONTROLE_TOKEN:}                         # les postes de retrait des dossards : contrôle des billets, rien d'autre
+  jauge: ${ROI_JAUGE:10000}                                      # le nombre de dossards de l'édition ; 0 : pas de limite
+  entreprises-url: ${ROI_ENTREPRISES_URL:${ENTREPRISES_API:https://recherche-entreprises.api.gouv.fr}}   # le répertoire public des entreprises ; vide : saisie libre
   site-url: ${ROI_SITE_URL:}                                     # l'adresse publique du site (retours de la connexion unique)
   # La connexion unique (Keycloak, dossier keycloak/). Vide : le site garde ses mots de passe.
   sso:
@@ -46,11 +54,8 @@ roi:
     client-id: ${STRAVA_CLIENT_ID:}
     client-secret: ${STRAVA_CLIENT_SECRET:}
     base: ${STRAVA_BASE:https://www.strava.com}
-  # L'annuaire public des entreprises, pour l'aide à la saisie. Vide : pas de propositions.
-  entreprises:
-    base: ${ENTREPRISES_API:https://recherche-entreprises.api.gouv.fr}
-  # Le règlement du dossard. « simulation » : rien n'est débité, le dossard se confirme quand même.
-  # À passer à « ferme » dès qu'un vrai encaissement est branché.
+  # Le règlement en ligne. « simulation » : rien n'est débité, un reçu « SIM- » est remis ; le dossard,
+  # lui, ne se confirme que par la billetterie. À passer à « ferme » dès qu'un vrai encaissement est branché.
   paiement:
     mode: ${ROI_PAIEMENT:simulation}
 
