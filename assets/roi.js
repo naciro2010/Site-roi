@@ -110,12 +110,12 @@
     var SEGS = [
       { debut: 480, fin: 600, lieu: 'Grande Arche', legende: 'Ouverture du village au pied de la Grande Arche : retrait des dossards, consignes, échauffement et premières présentations.' },
       { debut: 600, fin: 625, lieu: 'Parcours', legende: 'Départ commun des 5 et 10 kilomètres. Chacun trouve son allure et ses voisins de foulée ; la conversation s\'engage dès les premiers hectomètres.' },
-      { debut: 625, fin: 690, lieu: 'Arena de La Défense', legende: 'Arrivées dans l\'Arena, jusqu\'à 11 h 30. Les échanges nés sur le parcours se poursuivent sitôt la ligne franchie.' },
-      { debut: 690, fin: 750, lieu: 'Arena de La Défense', legende: 'Café et récupération, en compagnie de celles et ceux qui ont couru à vos côtés.' },
-      { debut: 750, fin: 840, lieu: 'Arena de La Défense', legende: 'Déjeuner servi sur place, propice aux présentations.' },
-      { debut: 840, fin: 1020, lieu: 'Arena de La Défense', legende: 'Rendez-vous d\'affaires, confirmés par les deux parties, chacun à sa borne.' },
-      { debut: 1035, fin: 1080, lieu: 'Arena de La Défense', legende: 'Prises de parole sur scène, confiées à des participants qui ont couru le matin.' },
-      { debut: 1110, fin: 1200, lieu: 'Arena de La Défense', legende: 'Cocktail et soirée, ouverts à l\'ensemble des participants.' }
+      { debut: 625, fin: 690, lieu: 'Plenitude Arena', legende: 'Arrivées dans l\'Arena, jusqu\'à 11 h 30. Les échanges nés sur le parcours se poursuivent sitôt la ligne franchie.' },
+      { debut: 690, fin: 750, lieu: 'Plenitude Arena', legende: 'Café et récupération, en compagnie de celles et ceux qui ont couru à vos côtés.' },
+      { debut: 750, fin: 840, lieu: 'Plenitude Arena', legende: 'Déjeuner servi sur place, propice aux présentations.' },
+      { debut: 840, fin: 1020, lieu: 'Plenitude Arena', legende: 'Rendez-vous d\'affaires, confirmés par les deux parties, chacun à sa borne.' },
+      { debut: 1035, fin: 1080, lieu: 'Plenitude Arena', legende: 'Prises de parole sur scène, confiées à des participants qui ont couru le matin.' },
+      { debut: 1110, fin: 1200, lieu: 'Plenitude Arena', legende: 'Cocktail et soirée, ouverts à l\'ensemble des participants.' }
     ];
     // Avec prefers-reduced-motion, rien ne bouge seul : la lecture reste à la main.
     var j = { t: J1, lecture: !reduit, vu: false, deja: false, attente: 0, cur: -2 };

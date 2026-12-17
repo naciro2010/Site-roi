@@ -156,9 +156,19 @@ R.O.I s'adresse aux **entrepreneurs, intrapreneurs, cadres dirigeants et commerc
 
 Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accueil (les quatre publics du cahier des charges et le bloc « Admission sur dossier » qui résume les trois justificatifs), et la page dédiée `/pour-qui` qui déroule les six familles de profils, l'admission (justificatifs, parcours du dossier, données), `04 / VOS RENCONTRES, VOS RÈGLES` (ce que les autres voient ou non, une demande qui expire sans notification, la borne du jour J) et une FAQ de douze questions. Le JSON-LD `FAQPage` a été régénéré à partir des questions affichées : les garder alignés.
 
-> ⚠️ **À arbitrer avant mise en ligne** (signalé en commentaire HTML dans les deux pages) : le délai de réponse annoncé (48 h ouvrées), la validité du Kbis (3 mois), la politique de suppression des justificatifs — à faire relire côté RGPD — et les chiffres Paris La Défense, à confirmer sur la source officielle. L'arrivée en salle dans **Paris La Défense Arena** et la jauge de **10 000 participants** viennent du cahier des charges de consultation (v1.0, sept. 2026), où le site indoor est encore « à confirmer ». Le site dit désormais « Run On Investment », comme ce document ; le domaine, les adresses e-mail et le compte Instagram restent sur `runoninvest`.
+> ⚠️ **À arbitrer avant mise en ligne** (signalé en commentaire HTML dans les deux pages) : le délai de réponse annoncé (48 h ouvrées), la validité du Kbis (3 mois), la politique de suppression des justificatifs — à faire relire côté RGPD — et les chiffres Paris La Défense, à confirmer sur la source officielle. L'arrivée en salle dans **Paris La Défense Arena** (devenue Plenitude Arena le 1er juillet 2026) et la jauge de **10 000 participants** viennent du cahier des charges de consultation (v1.0, sept. 2026), où le site indoor est encore « à confirmer ». Le site dit désormais « Run On Investment », comme ce document ; le domaine, les adresses e-mail et le compte Instagram restent sur `runoninvest`.
 
 > **Reste à renseigner** : le lien LinkedIn du footer pointe encore sur `#` (marqué en commentaire dans les deux pages). Instagram est branché sur [@runoninvest](https://www.instagram.com/runoninvest/).
+
+## Ce que le site reprend de la réponse à l'appel d'offres (17/12/2026)
+
+La réponse des agences retenues pour la production (course et Arena) a fourni des éléments publiables, repris sur l'accueil et dans l'app :
+
+- **Le nom de la salle** : Paris La Défense Arena s'appelle **Plenitude Arena** depuis le 1er juillet 2026. Le site la nomme ainsi dans les métadonnées, le haut de page, la frise (`assets/roi.js`) et les tarifs ; « l'Arena » reste la forme courte.
+- **Les tracés envisagés** : 5 km autour de l'Arena et du parc André-Malraux, 10 km par les Terrasses de Nanterre jusqu'aux bords de Seine, sans traverser la Seine. Présentés comme envisagés, soumis à Paris La Défense et à la préfecture.
+- **Les services** (section 02, bloc `.regles` sous l'accès) : meneurs d'allure, zéro plastique et médaille en bois, accès 100 % en transports, accessibilité PSH, retrait des dossards la veille ou l'avant-veille, photos, statistiques et classements par entreprise dans l'app. Côté entreprises : capitaine d'équipe, facturation centralisée, classement par entreprise.
+
+**Ce qui n'a pas été repris, faute d'arbitrage** : la date (la réponse recommande fin mars ou mi-avril 2028 plutôt que l'automne 2027), le jour (un jeudi), le départ par vagues au lieu du départ commun, une jauge de départ à 5 000 avec paliers à 7 500 et 10 000, des partenaires exposants dans l'Arena (le site dit « aucun stand commercial »), les packs équipes à 5, 10 et 25 dossards. Ni le budget, ni les agences, ni la veille concurrentielle ne sont publiés.
 
 ## Le dossier complet, les pièces et la billetterie des dossards (17/12/2026)
 
