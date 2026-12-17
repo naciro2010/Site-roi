@@ -32,7 +32,7 @@
   var remettre = $('#remettre'), dernier = null;
   var TITRES = {
     valable: 'Billet valable', retire: 'Dossard remis', deja_retire: 'Déjà retiré', annule: 'Billet annulé', remplace: 'Billet remplacé',
-    cede: 'Dossard cédé', perime: 'Code périmé', invalide: 'Code invalide', inconnu: 'Billet inconnu'
+    cede: 'Dossard cédé', incomplet: 'Dossier incomplet', perime: 'Code périmé', invalide: 'Code invalide', inconnu: 'Billet inconnu'
   };
 
   function compteurs(etat) { pose('retires', etat.retires || 0); pose('enCours', etat.enCours || 0); }

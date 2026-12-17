@@ -34,6 +34,7 @@ import kotlin.test.assertTrue
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = [
+        "roi.entreprises-url=",   // pas de répertoire des entreprises ici : voir EntreprisesTest
         "spring.datasource.url=jdbc:postgresql://\${PGHOST:localhost}:\${PGPORT:5432}/\${ROI_TEST_DB:roi_test}",
         "roi.admin-token=jeton-admin-de-test",
         "roi.reprise-json=build/tmp/ancien-comptes.json",
@@ -94,7 +95,7 @@ class ParcoursTest {
         val redirection = appel("GET", "/pour-qui?x=1")
         assertEquals(301, redirection.statut)
         assertEquals("/pour-qui/?x=1", redirection.entete("location"))
-        for (p in listOf("/pour-qui/", "/inscription/", "/connexion/", "/espace/", "/cv/", "/v2/")) {
+        for (p in listOf("/pour-qui/", "/inscription/", "/connexion/", "/espace/", "/admin/", "/controle/", "/cv/", "/v2/")) {
             val r = appel("GET", p)
             assertEquals(200, r.statut, p)
             assertTrue(r.entete("content-type")!!.startsWith("text/html"), p)

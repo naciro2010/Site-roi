@@ -300,7 +300,7 @@ class Billetterie(
         var b = parNumero(n) ?: return consigne(Controle("inconnu", "Aucun billet sous le numéro $n."), n, poste, manuel)
         val titulaire = b.dossierId?.let(dossiers::parId)
         fun rend(resultat: String, message: String) =
-            consigne(Controle(resultat, message, b, titulaire, if (resultat == "retire" || resultat == "valable") alertes(titulaire) else emptyList()), n, poste, manuel)
+            consigne(Controle(resultat, message, b, titulaire, if (resultat == "retire" || resultat == "valable" || resultat == "incomplet") alertes(titulaire) else emptyList()), n, poste, manuel)
 
         if (lu != null && lu.second != b.alea) return rend("perime", "Ce code a été renouvelé par son titulaire : demander le billet à jour.")
         when (b.etat) {
@@ -310,6 +310,8 @@ class Billetterie(
             "retire" -> return rend("deja_retire", dejaRetire(b))
         }
         if (!retrait) return rend("valable", "Billet valable. Dossard nº ${b.numero}, ${b.distance} km.")
+        // Le PPS (ou la licence FFA) est obligatoire : sans lui, le dossard reste au poste.
+        if (titulaire != null && !santeEnRegle(titulaire)) return rend("incomplet", "Dossard non remis : $SANS_PPS Le titulaire le renseigne dans son espace, puis le billet se relit.")
         // Deux postes lisent le même billet au même instant : un seul des deux passe.
         val pris = jdbc.sql("UPDATE billets SET etat = 'retire', retire_le = ?, retire_poste = ? WHERE id = ? AND etat = 'emis'")
             .param(sql(horloge.instant())).param(poste.take(40)).param(b.id).update() == 1
@@ -323,11 +325,14 @@ class Billetterie(
     fun alertes(d: Dossier?): List<String> {
         if (d == null) return emptyList()
         val a = mutableListOf<String>()
-        if (d.details.santeNumero.isEmpty()) a += "Justificatif médical (PPS ou licence) non renseigné."
+        if (!santeEnRegle(d)) a += SANS_PPS.replaceFirstChar { it.uppercase() }
         if (d.details.urgenceNom.isEmpty() || d.details.urgenceTel.isEmpty()) a += "Contact d'urgence non renseigné."
         if (d.details.naissance == null) a += "Date de naissance non renseignée."
         return a
     }
+
+    /** Le numéro du PPS, ou celui de la licence FFA, est au dossier. */
+    fun santeEnRegle(d: Dossier): Boolean = d.details.santeType.isNotEmpty() && d.details.santeNumero.isNotEmpty()
 
     private fun dejaRetire(b: Billet) =
         "Dossard déjà retiré" + (b.retireLe?.let { " le ${it.atZone(PARIS).format(HEURE)}" } ?: "") + (if (b.retirePoste.isNotBlank()) ", poste ${b.retirePoste}" else "") + "."
@@ -403,6 +408,7 @@ class Billetterie(
 
     companion object {
         private const val VERROU = 730_001L
+        const val SANS_PPS = "le PPS (Parcours Prévention Santé) ou la licence FFA manque au dossier."
         val DELAI_CESSION: Duration = Duration.ofDays(7)
         private val PARIS = java.time.ZoneId.of("Europe/Paris")
         private val HEURE = java.time.format.DateTimeFormatter.ofPattern("dd/MM 'à' HH'h'mm")

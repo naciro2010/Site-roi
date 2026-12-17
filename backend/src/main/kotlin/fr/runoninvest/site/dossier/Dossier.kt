@@ -47,6 +47,9 @@ data class Dossier(
     /** Ce que l'organisation a répondu : le complément demandé, ou le motif du refus. */
     val decisionMotif: String = "",
     val valideLe: Instant? = null,
+    /** Le SIREN a été retrouvé dans le répertoire public des entreprises : quand, et ce qui y figure. */
+    val sirenVerifieLe: Instant? = null,
+    val entrepriseOfficiel: String = "",
 ) {
     /** Le dossier est constitué : par mot de passe, ou par la connexion unique (pas de mot de passe ici). */
     val aUnCompte: Boolean get() = mdp != null || inscritLe != null

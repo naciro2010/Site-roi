@@ -26,7 +26,7 @@
   var DETAILS = [
     ['E-mail', 'email'], ['Téléphone', 'telephone'], ['Naissance', 'naissance'], ['Catégorie', 'genre'], ['Nationalité', 'nationalite'],
     ['Adresse', 'adresse'], ['Code postal', 'codePostal'], ['Ville', 'ville'], ['Pays', 'pays'], ['Profil', 'profil'], ['Secteur', 'secteur'],
-    ['LinkedIn', 'linkedin'], ['Justificatif', 'voie'], ['SIREN', 'siren'], ['Objectif', 'objectif'], ['Distance', 'distance'], ['Formule', 'formule'],
+    ['LinkedIn', 'linkedin'], ['Justificatif', 'voie'], ['SIREN', 'siren'], ['Répertoire', 'entrepriseVerifiee'], ['Objectif', 'objectif'], ['Distance', 'distance'], ['Formule', 'formule'],
     ['Urgence', 'urgenceNom'], ['Tél. urgence', 'urgenceTel'], ['Médical', 'santeType'], ['Nº médical', 'santeNumero'], ['Régime', 'regime'],
     ['Facturation', 'factNom'], ['Adresse fact.', 'factAdresse'], ['TVA', 'factTva']
   ];

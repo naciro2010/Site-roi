@@ -16,7 +16,7 @@
 <script>document.documentElement.classList.remove('no-js')</script>
 
 <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/roi.css?v=8">
+<link rel="stylesheet" href="../assets/roi.css?v=9">
 </head>
 <body data-racine="../" data-page="espace">
 
@@ -218,11 +218,13 @@
 <div><label for="p-prenom" class="etq-champ">Prénom</label><input id="p-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60" aria-describedby="p-prenom-err" class="champ"><span id="p-prenom-err" data-t="e.prenom" class="champ-err"></span></div>
 <div><label for="p-nom" class="etq-champ">Nom</label><input id="p-nom" name="nom" type="text" autocomplete="family-name" maxlength="60" aria-describedby="p-nom-err" class="champ"><span id="p-nom-err" data-t="e.nom" class="champ-err"></span></div>
 <div><label for="p-fonction" class="etq-champ">Fonction</label><input id="p-fonction" name="fonction" type="text" autocomplete="organization-title" class="champ"></div>
-<div><label for="p-entreprise" class="etq-champ">Entreprise</label><input id="p-entreprise" name="entreprise" type="text" autocomplete="organization" class="champ"></div>
+<div><label for="p-entreprise" class="etq-champ">Entreprise</label><div class="recherche"><input id="p-entreprise" name="entreprise" type="text" autocomplete="organization" maxlength="80" data-entreprise data-siren="p-siren" class="champ"></div></div>
+<p class="champ-aide pre-large gras" data-entreprise-note="p-entreprise" role="status" hidden></p>
 <div class="pre-demi"><label for="p-objectif" class="etq-champ">Votre objectif</label><select id="p-objectif" name="objectif" class="champ"><option value="vendre">Développer ma clientèle</option><option value="financer">Lever des fonds</option><option value="associer">Trouver un associé</option><option value="recruter">Recruter des talents</option><option value="pairs">Échanger entre pairs</option></select></div>
 <div class="pre-demi"><label for="p-profil" class="etq-champ">Votre profil</label><select id="p-profil" name="profil" class="champ"><option value="entrepreneur">Entrepreneur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
 <div class="pre-demi"><label for="p-voie" class="etq-champ">Votre justificatif</label><select id="p-voie" name="voie" class="champ"><option value="kbis">Extrait Kbis</option><option value="sirene">Avis de situation SIRENE</option><option value="cooptation">Attestation ou parrainage</option></select></div>
 <div class="pre-demi"><label for="p-siren" class="etq-champ">SIREN · facultatif</label><input id="p-siren" name="siren" type="text" inputmode="numeric" maxlength="17" aria-describedby="p-siren-err" class="champ"><span id="p-siren-err" data-t="e.siren" class="champ-err"></span></div>
+<p class="champ-aide pre-large" id="es-repertoire" hidden><b class="cap-s c-terre">Répertoire des entreprises</b> <span data-t="repertoire"></span></p>
 <div class="pre-large" data-sso="hors"><label for="p-mdp" class="etq-champ">Nouveau mot de passe · facultatif</label><input id="p-mdp" name="mdp" type="password" autocomplete="new-password" placeholder="Laisser vide pour ne rien changer" class="champ"><span aria-live="polite" data-t="errMdp" class="champ-err"></span></div>
 <div class="toute-ligne">
 <p class="cap-s m-0 mb-2" id="lbl-p-distance">Distance</p>
@@ -262,9 +264,9 @@
 <div class="pre-champs">
 <div class="pre-demi"><label for="d-urgence-nom" class="etq-champ">Contact d'urgence</label><input id="d-urgence-nom" name="urgenceNom" type="text" maxlength="120" placeholder="Prénom et nom" class="champ"></div>
 <div class="pre-demi"><label for="d-urgence-tel" class="etq-champ">Son téléphone</label><input id="d-urgence-tel" name="urgenceTel" type="tel" inputmode="tel" maxlength="30" aria-describedby="d-urgence-tel-err" class="champ"><span id="d-urgence-tel-err" data-t="e.urgenceTel" class="champ-err"></span></div>
-<div class="pre-demi"><label for="d-sante-type" class="etq-champ">Justificatif médical</label><select id="d-sante-type" name="santeType" aria-describedby="d-sante-aide" class="champ"><option value="">À fournir avant le retrait</option><option value="pps">Parcours Prévention Santé (PPS)</option><option value="licence">Licence FFA</option></select></div>
+<div class="pre-demi"><label for="d-sante-type" class="etq-champ">PPS ou licence FFA · obligatoire</label><select id="d-sante-type" name="santeType" aria-describedby="d-sante-aide" class="champ"><option value="">À renseigner</option><option value="pps">Parcours Prévention Santé (PPS)</option><option value="licence">Licence FFA</option></select></div>
 <div class="pre-demi"><label for="d-sante-numero" class="etq-champ">Son numéro</label><input id="d-sante-numero" name="santeNumero" type="text" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="d-sante-err d-sante-aide" class="champ"><span id="d-sante-err" data-t="e.santeNumero" class="champ-err"></span></div>
-<p class="champ-aide pre-large" id="d-sante-aide">Le PPS s'obtient gratuitement en ligne, sur le site de la Fédération française d'athlétisme, dans les trois mois précédant la course. Il peut être renseigné plus tard&nbsp;; il est vérifié au retrait du dossard.</p>
+<p class="champ-aide pre-large" id="d-sante-aide"><b>Le Parcours Prévention Santé (PPS) est obligatoire</b> pour prendre le départ, sauf si vous êtes licencié de la Fédération française d'athlétisme. Il s'obtient gratuitement en ligne, sur <a class="c-terre" href="https://pps.athle.fr" target="_blank" rel="noopener">pps.athle.fr</a>, dans les trois mois précédant la course. Sans son numéro au dossier, le dossard n'est pas remis.</p>
 <div class="pre-large"><label for="d-regime" class="etq-champ">Déjeuner · régime alimentaire</label><select id="d-regime" name="regime" class="champ"><option value="">Aucun régime particulier</option><option value="vegetarien">Végétarien</option><option value="vegan">Végétalien</option><option value="sans-gluten">Sans gluten</option><option value="sans-porc">Sans porc</option><option value="autre">Autre, à préciser par e-mail</option></select></div>
 </div>
 </fieldset>
@@ -313,7 +315,8 @@
 </div>
 </footer>
 
-<script src="../assets/roi.js?v=8"></script>
-<script src="../assets/compte.js?v=8"></script>
+<script src="../assets/roi.js?v=9"></script>
+<script src="../assets/entreprise.js?v=9"></script>
+<script src="../assets/compte.js?v=9"></script>
 </body>
 </html>

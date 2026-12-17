@@ -77,10 +77,13 @@ data class ComptePublic(
     val etat: String, val cree: String, val maj: String,
     /** Le dossier complet : coordonnées, course, facturation. */
     val details: Map<String, String>,
+    /** Ce que le répertoire public dit du SIREN ; vide s'il n'y a pas été retrouvé. */
+    val entrepriseVerifiee: String = "",
 ) {
     constructor(d: Dossier) : this(
         d.id.toString(), d.reference, d.prenom, d.nom, d.email, d.fonction, d.entreprise, d.profil, d.voie, d.siren,
         d.objectif, d.distance, d.sas, d.formule, d.vague, d.etat, d.cree.toString(), d.maj.toString(), detailsPublics(d.details),
+        if (d.sirenVerifieLe != null) d.entrepriseOfficiel else "",
     )
 }
 

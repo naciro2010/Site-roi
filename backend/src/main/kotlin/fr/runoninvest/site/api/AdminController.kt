@@ -196,7 +196,7 @@ class AdminController(
         "reference" to d.reference, "etat" to d.etat, "prenom" to d.prenom, "nom" to d.nom, "email" to d.email,
         "fonction" to d.fonction, "entreprise" to d.entreprise, "profil" to d.profil, "objectif" to d.objectif,
         "distance" to d.distance, "sas" to (d.sas ?: ""), "formule" to d.formule, "vague" to d.vague.nom, "prix" to d.vague.prix,
-        "voie" to (d.voie ?: ""), "siren" to d.siren, "source" to d.source,
+        "voie" to (d.voie ?: ""), "siren" to d.siren, "siren_verifie" to (d.sirenVerifieLe?.toString() ?: ""), "repertoire" to d.entrepriseOfficiel, "source" to d.source,
         "preinscrit_le" to (d.preinscritLe?.toString() ?: ""), "inscrit_le" to (d.inscritLe?.toString() ?: ""),
         "app_le" to (d.appLe?.toString() ?: ""), "code_invitation" to d.codeInvitation,
         "invite" to if (d.parrainId != null) "oui" else "", "lien_app" to lienApp(d),
@@ -217,7 +217,7 @@ class AdminController(
     private companion object {
         val COLONNES = listOf(
             "reference", "etat", "prenom", "nom", "email", "fonction", "entreprise", "profil", "objectif", "distance", "sas",
-            "formule", "vague", "prix", "voie", "siren", "source", "preinscrit_le", "inscrit_le", "app_le", "code_invitation", "invite", "lien_app",
+            "formule", "vague", "prix", "voie", "siren", "siren_verifie", "repertoire", "source", "preinscrit_le", "inscrit_le", "app_le", "code_invitation", "invite", "lien_app",
             "dossard", "telephone", "ville", "pays", "naissance", "genre", "regime", "sante", "urgence", "facturation",
         )
         val COLONNES_BILLETS = listOf(

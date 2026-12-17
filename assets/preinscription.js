@@ -286,7 +286,7 @@
 
   /* « Ce n'est pas moi » : ce navigateur oublie la préinscription (elle reste enregistrée). */
   $$('[data-action="preOublier"]').forEach(function (b) {
-    b.addEventListener('click', function () { ecrit(CLE, null); form.reset(); erreurs({}); va(1); affiche(null); form.elements.prenom.focus(); });
+    b.addEventListener('click', function () { ecrit(CLE, null); form.reset(); if (form.elements.siren) { form.elements.siren.value = ''; } erreurs({}); va(1); affiche(null); form.elements.prenom.focus(); });
   });
 
   /* ---- Tout ce qui mène au formulaire ---- */

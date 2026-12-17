@@ -34,6 +34,7 @@ import kotlin.test.assertTrue
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = [
+        "roi.entreprises-url=",   // pas de répertoire des entreprises ici : voir EntreprisesTest
         "spring.datasource.url=jdbc:postgresql://\${PGHOST:localhost}:\${PGPORT:5432}/\${ROI_TEST_DB:roi_test}",
         "roi.admin-token=jeton-admin-de-test",
         "roi.controle-token=jeton-des-postes",
@@ -321,6 +322,26 @@ class BilletterieTest {
     }
 
     @Test @Order(23)
+    fun `sans PPS ni licence au dossier, le dossard reste au poste`() {
+        val sans = appel("PATCH", "/api/moi", mapOf("santeType" to "", "santeNumero" to ""), cookieAlice)
+        assertEquals(200, sans.statut, sans.texte)
+        assertTrue(sans.corps["dossier"]["billet"]["alertes"].any { "PPS" in it.asString() })
+        assertFalse(sans.corps["dossier"]["completude"]["rubriques"].first { it["cle"].asString() == "course" }["faite"].asBoolean())
+        // Le billet est bon, et le poste le voit ; mais il ne remet rien.
+        val vu = poste(mapOf("code" to codeAlice))
+        assertEquals("valable", vu.corps["resultat"].asString())
+        assertTrue(vu.corps["alertes"].any { "PPS" in it.asString() })
+        val refus = poste(mapOf("code" to codeAlice, "retrait" to true))
+        assertEquals("incomplet", refus.corps["resultat"].asString())
+        assertFalse(refus.corps["ok"].asBoolean())
+        assertTrue("PPS" in refus.corps["message"].asString())
+        assertEquals("emis", moi(cookieAlice).corps["dossier"]["billet"]["etat"].asString(), "rien n'a été retiré")
+        // Le titulaire le renseigne depuis son téléphone : le billet se relit, et passe (test suivant).
+        assertEquals(200, appel("PATCH", "/api/moi", mapOf("santeType" to "pps", "santeNumero" to "P1A2B3C4D"), cookieAlice).statut)
+        assertTrue(moi(cookieAlice).corps["dossier"]["billet"]["alertes"].none { "PPS" in it.asString() })
+    }
+
+    @Test @Order(24)
     fun `huit postes lisent le même billet au même instant - un seul remet le dossard`() {
         val depart = CountDownLatch(1)
         val postes = Executors.newFixedThreadPool(8)
@@ -351,7 +372,7 @@ class BilletterieTest {
         assertEquals(409, appel("POST", "/api/moi/billet/cession", mapOf("email" to "x@billets.test"), cookieAlice).statut)
     }
 
-    @Test @Order(30)
+    @Test @Order(31)
     fun `la distance d'un billet émis ne se change qu'avec l'organisation - nouveau numéro, ancien code refusé`() {
         valide(refBob)
         val r = regle(refBob, "VIR-2027-0003")
@@ -373,7 +394,7 @@ class BilletterieTest {
         assertEquals(409, admin("POST", "/api/admin/billets/$ancien/distance", mapOf("distance" to "5")).statut, "un billet clos ne bouge plus")
     }
 
-    @Test @Order(40)
+    @Test @Order(41)
     fun `le dossard ne se cède qu'à une personne dont le dossier est validé, et qui l'accepte`() {
         // Carla se préinscrit (elle a donc un jeton pour l'application), puis constitue son dossier.
         val pre = appel(
@@ -419,7 +440,7 @@ class BilletterieTest {
         assertEquals(0, jdbc.sql("SELECT montant FROM paiements WHERE cle = ?").param("cession:$cession").query(Int::class.java).single())
     }
 
-    @Test @Order(50)
+    @Test @Order(51)
     fun `la jauge n'est jamais dépassée, même quand deux règlements arrivent ensemble`() {
         // Trois dossards à l'édition (réglage du test). Alice et Carla ont le leur : il en reste un.
         val (_, refDan) = inscrit("Dan", "10", "10.9.0.4")
@@ -445,7 +466,7 @@ class BilletterieTest {
         assertTrue("Complet" in complet.corps["erreur"].asString())
     }
 
-    @Test @Order(60)
+    @Test @Order(61)
     fun `supprimer son compte clôt le billet - le numéro n'est pas réattribué, le règlement reste`() {
         val r = appel("POST", "/api/app/suppression", mapOf("jeton" to jetonCarla), ip = "10.9.0.3")
         assertEquals(200, r.statut, r.texte)

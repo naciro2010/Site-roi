@@ -45,7 +45,7 @@
   }]
 }
 </script>
-<link rel="stylesheet" href="./assets/roi.css?v=8">
+<link rel="stylesheet" href="./assets/roi.css?v=9">
 
 <script type="application/ld+json">
 {
@@ -174,8 +174,10 @@
 <fieldset class="pre-groupe">
 <legend class="pre-legende"><b>02</b>Votre activité</legend>
 <div class="pre-champs">
-<div><label for="pre-fonction" class="etq-champ">Fonction</label><input id="pre-fonction" required aria-describedby="pre-fonction-err" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG…" maxlength="80" class="champ"><span id="pre-fonction-err" data-t="e.fonction" class="champ-err"></span></div>
-<div><label for="pre-entreprise" class="etq-champ">Entreprise</label><input id="pre-entreprise" required aria-describedby="pre-entreprise-err" name="entreprise" type="text" autocomplete="organization" maxlength="80" class="champ"><span id="pre-entreprise-err" data-t="e.entreprise" class="champ-err"></span></div>
+<div class="pre-large"><label for="pre-fonction" class="etq-champ">Fonction</label><input id="pre-fonction" required aria-describedby="pre-fonction-err" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG…" maxlength="80" class="champ"><span id="pre-fonction-err" data-t="e.fonction" class="champ-err"></span></div>
+<div class="pre-large"><label for="pre-entreprise" class="etq-champ">Entreprise</label><div class="recherche"><input id="pre-entreprise" required aria-describedby="pre-entreprise-err pre-entreprise-aide" name="entreprise" type="text" autocomplete="organization" maxlength="80" placeholder="Nom ou SIREN" data-entreprise data-siren="pre-siren" class="champ"></div><input type="hidden" id="pre-siren" name="siren"><span id="pre-entreprise-err" data-t="e.entreprise" class="champ-err"></span></div>
+<p class="champ-aide pre-large" id="pre-entreprise-aide">Saisissez son nom ou son SIREN&nbsp;: votre entreprise est recherchée dans le répertoire public des entreprises. Si elle n'y figure pas, indiquez simplement son nom.</p>
+<p class="champ-aide pre-large gras" data-entreprise-note="pre-entreprise" role="status" hidden></p>
 <div class="pre-large"><label for="pre-profil" class="etq-champ">Votre profil</label><select id="pre-profil" name="profil" class="champ"><option value="entrepreneur" selected>Entrepreneur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
 <div class="pre-large"><label for="pre-objectif" class="etq-champ">Votre objectif</label><select id="pre-objectif" name="objectif" aria-describedby="pre-objectif-aide" class="champ"><option value="vendre">Développer ma clientèle</option><option value="financer">Lever des fonds</option><option value="associer">Trouver un associé</option><option value="recruter">Recruter des talents</option><option value="pairs" selected>Échanger entre pairs</option></select></div>
 <p class="champ-aide pre-large" id="pre-objectif-aide">Il oriente les rendez-vous d'affaires qui vous seront proposés.</p>
@@ -611,7 +613,8 @@
 
 <a class="cta-fixe" href="#preinscription"><span>Se préinscrire</span><span aria-hidden="true">→</span></a>
 
-<script src="./assets/roi.js?v=8"></script>
-<script src="./assets/preinscription.js?v=8"></script>
+<script src="./assets/roi.js?v=9"></script>
+<script src="./assets/entreprise.js?v=9"></script>
+<script src="./assets/preinscription.js?v=9"></script>
 </body>
 </html>

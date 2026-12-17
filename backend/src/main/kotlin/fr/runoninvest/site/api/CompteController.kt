@@ -3,6 +3,7 @@ package fr.runoninvest.site.api
 import fr.runoninvest.site.billet.Billetterie
 import fr.runoninvest.site.dossier.Dossier
 import fr.runoninvest.site.dossier.DossierRepository
+import fr.runoninvest.site.dossier.Entreprises
 import fr.runoninvest.site.dossier.Pieces
 import fr.runoninvest.site.dossier.NouveauDossier
 import fr.runoninvest.site.dossier.Referentiel
@@ -35,6 +36,7 @@ class CompteController(
     private val vues: Vues,
     private val pieces: Pieces,
     private val billetterie: Billetterie,
+    private val entreprises: Entreprises,
 ) {
     @PostMapping("/api/inscription")
     @ResponseStatus(HttpStatus.CREATED)
@@ -90,7 +92,9 @@ class CompteController(
         }
         pieces.note(d.id, "dossier_ouvert", "Référence ${d.reference} · vague ${d.vague.nom}")
         sessions.ouvre(requete, reponse, d.id)
-        return vue(d)
+        // Le SIREN est cherché au répertoire public, sauf s'il l'a déjà été à la préinscription.
+        val suite = if (siren.isEmpty() || (deja != null && deja.siren == siren && deja.sirenVerifieLe != null)) d else constate(d, siren)
+        return vue(suite)
     }
 
     @PostMapping("/api/connexion")
@@ -153,7 +157,15 @@ class CompteController(
             if (s.mdp.length < 8) erreurs["mdp"] = MDP_COURT else m["mdp"] = motsDePasse.hache(s.mdp)
         }
         if (erreurs.isNotEmpty()) throw champsARevoir(erreurs)
-        return vue(dossiers.maj(c.id, m))
+        val d = dossiers.maj(c.id, m)
+        return vue(if (d.siren != c.siren) constate(d, d.siren) else d)
+    }
+
+    /** Le SIREN change : ce que le répertoire public en dit est relu, et l'ancien constat ne reste pas. */
+    private fun constate(d: Dossier, siren: String): Dossier {
+        val constat = entreprises.constat(siren, horloge.instant())
+        (constat["entreprise_officiel"] as String).takeIf { it.isNotEmpty() }?.let { pieces.note(d.id, "entreprise_verifiee", "SIREN $siren · $it") }
+        return dossiers.maj(d.id, constat)
     }
 
     /** La fiche, et tout ce que l'espace affiche autour : complétude, pièces, billet, journal. */

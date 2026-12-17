@@ -161,7 +161,7 @@
       piece_acceptee: 'Pièce acceptée', piece_refusee: 'Pièce refusée', complement_demande: 'Complément demandé', dossier_valide: 'Dossier validé',
       dossier_refuse: 'Dossier non retenu', paiement: 'Règlement reçu', billet_emis: 'Billet émis', billet_annule: 'Billet annulé',
       billet_reemis: 'Billet réémis', code_renouvele: 'Code du billet renouvelé', cession_proposee: 'Cession proposée', cession_retiree: 'Proposition de cession retirée',
-      cession_acceptee: 'Dossard cédé', cession_recue: 'Dossard reçu par cession', dossard_retire: 'Dossard retiré'
+      cession_acceptee: 'Dossard cédé', cession_recue: 'Dossard reçu par cession', dossard_retire: 'Dossard retiré', entreprise_verifiee: 'Entreprise retrouvée au répertoire public'
     }
   };
   /* Les champs du dossier complet (compte.details), les mêmes noms que ceux du serveur (Echanges.kt). */
@@ -483,6 +483,8 @@
 
       // Formulaire de profil pré-rempli.
       ['prenom', 'nom', 'fonction', 'entreprise', 'profil', 'voie', 'siren', 'objectif'].forEach(function (k) { if (fProfil.elements[k]) { fProfil.elements[k].value = c[k] || ''; } });
+      var repertoire = $('#es-repertoire');
+      if (repertoire) { repertoire.hidden = !c.entrepriseVerifiee; pose('repertoire', c.entrepriseVerifiee || ''); }
       DETAILS.forEach(function (k) { if (fProfil.elements[k]) { fProfil.elements[k].value = (c.details && c.details[k]) || ''; } });
       // Le dossier est validé au nom d'une personne : son identité ne se corrige plus seule.
       var fige = c.etat === 'valide' || c.etat === 'paye';
@@ -577,7 +579,7 @@
         $('#es-billet-actions').hidden = billet.etat !== 'emis';
         $('#es-renouveler-aide').hidden = billet.etat !== 'emis';
         var alertes = $('#es-alertes'); vide(alertes);
-        (billet.alertes || []).forEach(function (a) { alertes.appendChild(cree('li', 'alerte', 'À renseigner avant le retrait : ' + a)); });
+        (billet.alertes || []).forEach(function (a) { alertes.appendChild(cree('li', 'alerte', 'À régulariser avant le retrait : ' + a)); });
       }
       $('#es-cession-encours').hidden = !d.cession;
       fCession.hidden = !!d.cession;

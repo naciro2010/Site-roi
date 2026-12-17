@@ -1,6 +1,7 @@
 package fr.runoninvest.site.api
 
 import fr.runoninvest.site.dossier.DossierRepository
+import fr.runoninvest.site.dossier.Entreprises
 import fr.runoninvest.site.dossier.NouveauDossier
 import fr.runoninvest.site.dossier.Pieces
 import fr.runoninvest.site.dossier.Referentiel
@@ -12,6 +13,7 @@ import org.springframework.dao.DuplicateKeyException
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
@@ -24,7 +26,18 @@ class PreinscriptionController(
     private val horloge: Clock,
     private val sso: Sso,
     private val pieces: Pieces,
+    private val entreprises: Entreprises,
 ) {
+    /* La recherche d'entreprise du formulaire : le répertoire public (SIRENE, RNE),
+       interrogé par le serveur. Si le répertoire ne répond pas, `disponible` est
+       faux et le formulaire reste en saisie libre : rien n'est bloqué. */
+    @GetMapping("/api/entreprises")
+    fun entreprises(@RequestParam(required = false) q: String?, requete: HttpServletRequest): Map<String, Any> {
+        if (gardeFou.tropDEssais(requete, "entreprises", 40)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop de recherches. Veuillez réessayer dans une minute.")
+        val trouvees = entreprises.cherche(q ?: "")
+        return mapOf("disponible" to (entreprises.active && trouvees != null), "entreprises" to (trouvees ?: emptyList()))
+    }
+
     @GetMapping("/api/sante")
     fun sante(): Map<String, Any> {
         val sante = mutableMapOf<String, Any>("ok" to true, "vague" to Referentiel.vagueCourante(horloge), "sso" to sso.actif)
@@ -50,6 +63,10 @@ class PreinscriptionController(
         val parrain = if (code.isEmpty()) null else dossiers.parCodeInvitation(code)
             ?: throw champsARevoir(mapOf("invitation" to "Ce code d'invitation n'existe pas."))
 
+        // Le SIREN vient de la recherche d'entreprise ; il reste facultatif à ce stade.
+        val siren = texte(s.siren, 20).replace(Regex("\\s+"), "")
+        if (siren.isNotEmpty() && !sirenValide(siren)) throw champsARevoir(mapOf("siren" to "Ce SIREN n'est pas valide : neuf chiffres."))
+
         dossiers.parEmail(p.email)?.let { throw dejaLa(it.aUnCompte) }
         val maintenant = horloge.instant()
         val d = try {
@@ -60,7 +77,7 @@ class PreinscriptionController(
                     objectif = dansListe(s.objectif, Referentiel.OBJECTIFS, "pairs"),
                     distance = dansListe(texte(s.distance), Referentiel.DISTANCES, "10"),
                     vague = Referentiel.vagueCourante(horloge),
-                    etat = "preinscrit",
+                    etat = "preinscrit", siren = siren,
                     source = texte(s.source, 80).ifEmpty { if (parrain != null) "invitation" else "" },
                     preinscritLe = maintenant,
                     parrainId = parrain?.id,
@@ -71,8 +88,16 @@ class PreinscriptionController(
             // Deux envois au même instant : la contrainte UNIQUE a tranché.
             throw dejaLa(false)
         }
+        constate(d.id, siren)
         pieces.note(d.id, "preinscription", "Tarif garanti : ${d.vague.prix} € · vague ${d.vague.nom}" + (if (parrain != null) " · sur invitation" else ""))
         return mapOf("preinscription" to OnboardingPublic(d, parrain), "jeton" to d.jeton)
+    }
+
+    private fun constate(id: java.util.UUID, siren: String) {
+        if (siren.isEmpty()) return
+        val constat = entreprises.constat(siren, horloge.instant())
+        dossiers.maj(id, constat)
+        (constat["entreprise_officiel"] as String).takeIf { it.isNotEmpty() }?.let { pieces.note(id, "entreprise_verifiee", "SIREN $siren · $it") }
     }
 
     // Rien n'est modifié ni renvoyé : seule la personne qui a le jeton relit sa préinscription.

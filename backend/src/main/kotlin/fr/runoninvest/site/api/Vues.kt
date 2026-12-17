@@ -66,7 +66,7 @@ class Vues(private val pieces: Pieces, private val billetterie: Billetterie, pri
             Triple("coordonnees", "Coordonnées", manque("Téléphone" to x.telephone.isNotEmpty(), "Ville" to x.ville.isNotEmpty(), "Pays" to x.pays.isNotEmpty())),
             Triple("activite", "Activité", manque("Fonction" to d.fonction.isNotEmpty(), "Entreprise" to d.entreprise.isNotEmpty(), "Secteur" to x.secteur.isNotEmpty())),
             Triple("justificatif", "Justificatif professionnel", manque("Pièce à déposer" to justifie)),
-            Triple("course", "Course", manque("Contact d'urgence" to (x.urgenceNom.isNotEmpty() && x.urgenceTel.isNotEmpty()), "Justificatif médical" to x.santeNumero.isNotEmpty())),
+            Triple("course", "Course", manque("Contact d'urgence" to (x.urgenceNom.isNotEmpty() && x.urgenceTel.isNotEmpty()), "PPS ou licence FFA (obligatoire)" to billetterie.santeEnRegle(d))),
         )
         val total = 12
         val manquants = rubriques.sumOf { it.third.size }

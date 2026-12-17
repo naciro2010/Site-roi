@@ -241,6 +241,14 @@ select.champ{appearance:none;-webkit-appearance:none;padding-right:var(--p-7);te
 .etq-champ{display:block;margin-bottom:var(--p-2);font:600 var(--t-1)/var(--lh-dense) Archivo,sans-serif;letter-spacing:var(--ls-cap);text-transform:uppercase}
 .champ-err{display:block;margin-top:var(--p-2);font-size:var(--t-3);font-weight:600;color:var(--terre)}
 .champ-err:empty{display:none}
+/* La recherche d'entreprise : les propositions du répertoire public, sous le champ. */
+.recherche{position:relative}
+.suggestions{position:absolute;z-index:5;inset:100% 0 auto 0;margin:calc(-1 * var(--trait-w)) 0 0;padding:0;list-style:none;max-height:18rem;overflow-y:auto;background:var(--craie);color:var(--encre);border:var(--trait);box-shadow:var(--ombre)}
+.suggestions li{display:grid;gap:var(--p-1);padding:var(--p-3);border-bottom:var(--filet);cursor:pointer;font-size:var(--t-3);line-height:var(--lh-dense)}
+.suggestions li:last-child{border-bottom:0}
+.suggestions li span{color:var(--gris-texte);font-size:var(--t-2)}
+.suggestions li:hover,.suggestions li[aria-selected=true]{background:var(--encre);color:var(--craie)}
+.suggestions li:hover span,.suggestions li[aria-selected=true] span{color:var(--craie)}
 .form-msg{margin:0;font-size:var(--t-3);font-weight:600;color:var(--terre)}
 .form-msg:not(:empty){margin-bottom:var(--p-4)}
 .form-msg.haut:not(:empty){margin:var(--p-4) 0}

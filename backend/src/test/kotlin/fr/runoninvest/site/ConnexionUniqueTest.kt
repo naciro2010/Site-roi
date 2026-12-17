@@ -36,6 +36,7 @@ import kotlin.test.assertTrue
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = [
+        "roi.entreprises-url=",   // pas de répertoire des entreprises ici : voir EntreprisesTest
         "spring.datasource.url=jdbc:postgresql://\${PGHOST:localhost}:\${PGPORT:5432}/\${ROI_TEST_DB:roi_test}",
         "roi.sso.client-secret=secret-de-test",
     ],

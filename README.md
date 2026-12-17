@@ -160,6 +160,29 @@ Ce discours vit à deux endroits : la section `05 / POUR QUI` de la page d'accue
 
 > **Reste à renseigner** : le lien LinkedIn du footer pointe encore sur `#` (marqué en commentaire dans les deux pages). Instagram est branché sur [@runoninvest](https://www.instagram.com/runoninvest/).
 
+## Le dossier complet, les pièces et la billetterie des dossards (17/12/2026)
+
+**Le dossier.** L'espace ne s'arrête plus au profil : identité (naissance, catégorie de classement, nationalité), coordonnées, activité, contact d'urgence, régime alimentaire, facturation. `GET /api/moi` rend `{ compte, dossier }` : la complétude rubrique par rubrique, les pièces, le billet, le journal du dossier. Après la validation, le prénom, le nom et la date de naissance ne se corrigent plus seuls : le dossard est nominatif.
+
+**Les pièces.** Le justificatif se dépose dans l'espace (`POST /api/moi/pieces`, PDF, JPEG ou PNG reconnus à leurs premiers octets, 5 Mo, six pièces au plus). Elles sont gardées en base, relues par leur titulaire et par l'administration seulement, et **supprimées dès que le billet est émis** : il n'en reste que le nom et l'empreinte.
+
+**L'entreprise : le répertoire public.** Le champ « Entreprise » de la préinscription, de l'inscription et de l'espace cherche dans l'API publique de l'État, [recherche-entreprises.api.gouv.fr](https://recherche-entreprises.api.gouv.fr) (SIRENE et RNE, ouverte, sans clé). Le navigateur n'appelle que `GET /api/entreprises?q=` ; c'est le serveur qui interroge le répertoire (3 s au plus, réponses gardées dix minutes, 40 recherches par minute et par IP) et n'en rend que le SIREN, la dénomination, la commune, le code NAF et l'état. Choisir une entreprise pose son SIREN ; le serveur le relit lui-même au répertoire et garde la date et la fiche publiée (`siren_verifie_le`, `entreprise_officiel`, migration V5), que l'administration lit dans la fiche et dans l'export. **Ce n'est jamais un passage obligé** : répertoire muet, entreprise étrangère ou en cours de création, la saisie reste libre et rien n'est bloqué. `ROI_ENTREPRISES_URL` vide coupe la recherche. Le script : `assets/entreprise.js`.
+
+**Le PPS est obligatoire.** Le Parcours Prévention Santé ([pps.athle.fr](https://pps.athle.fr)) ou, à défaut, la licence FFA : son numéro se renseigne dans l'espace. Il compte dans la complétude, il est rappelé sur le billet, et **le poste de retrait ne remet pas le dossard sans lui** (résultat `incomplet`) : le titulaire le saisit depuis son téléphone, puis le billet se relit. Le serveur ne vérifie pas le numéro auprès de la FFA : le poste peut demander à le voir.
+
+**La billetterie.** Les règles qu'elle tient (`billet/Billetterie.kt`), chacune couverte par `BilletterieTest` :
+
+- un billet n'est émis que pour un dossier validé, contre un règlement enregistré par l'administration ; un même règlement (sa clé d'idempotence) n'émet qu'un billet ;
+- un dossier n'a jamais deux billets en cours (index unique), un numéro de dossard n'est jamais réattribué (séquences : 10001… pour le 10 km, 50001… pour le 5 km) ;
+- la jauge (`ROI_JAUGE`) n'est jamais dépassée, même quand deux règlements arrivent ensemble ;
+- le code du billet (QR) est scellé par HMAC (`ROI_BILLET_SECRET`) ; le titulaire peut le renouveler, l'ancien est alors refusé ;
+- un dossard ne se retire qu'une fois, même lu à huit postes au même instant ; chaque lecture est consignée ;
+- le dossard ne change de mains que par une cession, vers une personne dont le dossier est validé et qui l'accepte ; un changement de distance passe par l'organisation et donne un nouveau numéro.
+
+**Deux pages de service**, hors référencement : `/admin/` (instruction des dossiers, pièces, décisions, règlements, billets, exports ; jeton `ROI_ADMIN_TOKEN`) et `/controle/` (retrait des dossards au téléphone ou à la douchette ; jeton `ROI_CONTROLE_TOKEN`, qui ne donne accès qu'au contrôle).
+
+**Ce qui reste à arbitrer.** Aucun prestataire de paiement n'est branché : le règlement est enregistré à la main dans `/admin/`. Le serveur n'envoie aucun e-mail (lien de règlement, cession, décision : à adresser à la main). La date qui fonde la majorité (1er septembre 2027, `JOUR_EVENEMENT`) et les plages de numéros sont des hypothèses à confirmer.
+
 ## La connexion unique : Keycloak
 
 Le dossier `keycloak/` contient un Keycloak prêt à déployer sur Railway, avec sa propre base : image, royaume `roi`, pages et e-mails à la charte. Le guide complet est dans [`keycloak/README.md`](keycloak/README.md).
@@ -341,6 +364,10 @@ Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les donn
 | `PGHOST` · `PGPORT` · `PGDATABASE` · `PGUSER` · `PGPASSWORD` | La base, variable par variable | `localhost` · `5432` · `roi` · `roi` · `roi` |
 | `PORT` | Le port d'écoute | `3000` |
 | `ROI_ADMIN_TOKEN` | Ouvre l'export d'administration | vide : fermé |
+| `ROI_CONTROLE_TOKEN` | Ouvre le retrait des dossards (`/controle/`), et rien d'autre | vide : seul le jeton d'administration contrôle |
+| `ROI_BILLET_SECRET` | Scelle les codes des billets | vide : tiré une fois et gardé en base |
+| `ROI_JAUGE` | Le nombre de dossards de l'édition | `10000` (0 : sans limite) |
+| `ROI_ENTREPRISES_URL` | Le répertoire public des entreprises | `https://recherche-entreprises.api.gouv.fr` (vide : saisie libre) |
 | `ROI_APP_URL` | L'adresse publique de l'app, pour les `lien_app` de l'export | `https://roi-mvp.up.railway.app` |
 | `ROI_APP_ORIGINE` | Le service qui sert l'app web (dépôt `roi`) : le site le relaie sous `/app`. Sur Railway : son adresse privée, ex. `http://roi.railway.internal:8080`, ou son adresse publique `https://….up.railway.app`. Vide : `/app` répond 503 | vide |
 | `ROI_REPRISE_JSON` | Chemin d'un ancien `comptes.json` à reprendre | vide |

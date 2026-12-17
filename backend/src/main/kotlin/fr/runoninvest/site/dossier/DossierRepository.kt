@@ -194,6 +194,8 @@ class DossierRepository(private val jdbc: JdbcClient, private val horloge: Clock
         ),
         decisionMotif = rs.getString("decision_motif"),
         valideLe = instant(rs, "valide_le"),
+        sirenVerifieLe = instant(rs, "siren_verifie_le"),
+        entrepriseOfficiel = rs.getString("entreprise_officiel"),
     )
 
     private companion object {
@@ -203,6 +205,7 @@ class DossierRepository(private val jdbc: JdbcClient, private val horloge: Clock
             "telephone", "naissance", "genre", "nationalite", "adresse", "code_postal", "ville", "pays", "secteur",
             "linkedin", "regime", "urgence_nom", "urgence_tel", "sante_type", "sante_numero",
             "fact_nom", "fact_adresse", "fact_tva", "decision_motif", "valide_le",
+            "siren_verifie_le", "entreprise_officiel",
         )
         const val ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
     }
