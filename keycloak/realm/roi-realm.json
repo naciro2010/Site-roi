@@ -40,7 +40,8 @@
     "port": "${SMTP_PORT:587}",
     "from": "${SMTP_FROM:contact@runoninvestment.com}",
     "fromDisplayName": "R.O.I. · Run On Investment",
-    "starttls": "true",
+    "starttls": "${SMTP_STARTTLS:true}",
+    "ssl": "${SMTP_SSL:false}",
     "auth": "true",
     "user": "${SMTP_USER:}",
     "password": "${SMTP_PASSWORD:}"

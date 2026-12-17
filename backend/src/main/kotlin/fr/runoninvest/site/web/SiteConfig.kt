@@ -34,6 +34,10 @@ class SiteConfig : WebMvcConfigurer {
             .allowedMethods("POST", "OPTIONS").allowedHeaders("Content-Type").maxAge(86400)
         registre.addMapping("/api/app/**").allowedOrigins("*")
             .allowedMethods("GET", "HEAD", "POST", "PATCH", "OPTIONS").allowedHeaders("Content-Type", "Authorization").maxAge(86400)
+        // L'aide à la saisie de l'entreprise, aussi depuis l'app.
+        registre.addMapping("/api/entreprises").allowedOrigins("*").allowedMethods("GET", "HEAD", "OPTIONS").maxAge(86400)
+        // L'app relit le règlement d'un membre (lecture seule).
+        registre.addMapping("/api/paiement").allowedOrigins("*").allowedMethods("GET", "HEAD", "OPTIONS").maxAge(86400)
         registre.addMapping("/api/sante").allowedOrigins("*").allowedMethods("GET", "HEAD", "OPTIONS").maxAge(86400)
     }
 }

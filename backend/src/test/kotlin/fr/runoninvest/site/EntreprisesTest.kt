@@ -85,7 +85,7 @@ class EntreprisesTest {
         assertTrue(e["active"].asBoolean())
         assertFalse(corps["entreprises"][1]["active"].asBoolean(), "une entreprise cessée reste trouvable, et le dit")
         // Rien de plus que ce qui sert à la reconnaître : ni dirigeants, ni adresse complète.
-        assertEquals(setOf("siren", "nom", "ville", "codePostal", "activite", "active"), e.propertyNames().toSet())
+        assertEquals(setOf("siren", "nom", "ville", "codePostal", "cp", "activite", "naf", "active"), e.propertyNames().toSet())
     }
 
     @Test @Order(2)

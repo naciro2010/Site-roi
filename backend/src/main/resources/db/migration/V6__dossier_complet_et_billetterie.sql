@@ -9,6 +9,24 @@
 --      de dossard. Un numéro n'est jamais réattribué ; un dossier n'a jamais deux
 --      billets en cours ; un billet ne se retire qu'une fois.
 
+-- ------------------------------------------------------------ 0. Les règlements simulés
+
+-- La table `paiements` de V5 ne portait que des règlements simulés (aucun
+-- encaissement). Elle prend son vrai nom et laisse `paiements` aux règlements
+-- encaissés de la billetterie, créée plus bas.
+ALTER TABLE paiements RENAME TO paiements_simules;
+ALTER INDEX paiements_pkey RENAME TO paiements_simules_pkey;
+ALTER INDEX paiements_dossier_id_key RENAME TO paiements_simules_dossier_id_key;
+ALTER INDEX paiements_reference_key RENAME TO paiements_simules_reference_key;
+ALTER TABLE paiements_simules RENAME CONSTRAINT paiements_dossier_id_fkey TO paiements_simules_dossier_id_fkey;
+ALTER SEQUENCE paiements_id_seq RENAME TO paiements_simules_id_seq;
+
+-- Un règlement simulé marquait le dossier « paye ». Désormais « paye » veut dire
+-- qu'un billet a été émis : ces dossiers reprennent l'état qu'ils avaient avant.
+UPDATE dossiers d SET etat = p.etat_avant
+  FROM paiements_simules p
+ WHERE p.dossier_id = d.id AND d.etat = 'paye';
+
 -- ------------------------------------------------------------ 1. Le dossier
 
 ALTER TABLE dossiers

@@ -37,6 +37,8 @@ data class Saisie(
     val name: String? = null,
     val motif: String? = null,
     val detail: String? = null,
+    /** Strava : où ramener le membre après son accord ("app" pour l'app installée, sinon une adresse de l'app web). */
+    val retour: String? = null,
     /* Le dossier complet. Ici, un champ vidé est vidé ; un champ absent n'est pas modifié. */
     val telephone: String? = null,
     val naissance: String? = null,

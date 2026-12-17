@@ -39,7 +39,7 @@ roi:
   billet-secret: ${ROI_BILLET_SECRET:}                           # scelle les codes des billets ; vide : tiré une fois et gardé en base
   controle-token: ${ROI_CONTROLE_TOKEN:}                         # les postes de retrait des dossards : contrôle des billets, rien d'autre
   jauge: ${ROI_JAUGE:10000}                                      # le nombre de dossards de l'édition ; 0 : pas de limite
-  entreprises-url: ${ROI_ENTREPRISES_URL:https://recherche-entreprises.api.gouv.fr}   # le répertoire public des entreprises ; vide : saisie libre
+  entreprises-url: ${ROI_ENTREPRISES_URL:${ENTREPRISES_API:https://recherche-entreprises.api.gouv.fr}}   # le répertoire public des entreprises ; vide : saisie libre
   site-url: ${ROI_SITE_URL:}                                     # l'adresse publique du site (retours de la connexion unique)
   # La connexion unique (Keycloak, dossier keycloak/). Vide : le site garde ses mots de passe.
   sso:
@@ -49,6 +49,15 @@ roi:
     email-verifie: ${SSO_EMAIL_VERIFIE:true}                     # n'accepter qu'une adresse vérifiée par Keycloak
     app-client-id: ${SSO_APP_CLIENT_ID:roi-app}                  # le client public de l'application
     audience: ${SSO_AUDIENCE:roi-api}                            # l'audience que portent les jetons d'accès de l'application
+  # Strava (https://www.strava.com/settings/api). Vide : l'app ne propose pas la connexion.
+  strava:
+    client-id: ${STRAVA_CLIENT_ID:}
+    client-secret: ${STRAVA_CLIENT_SECRET:}
+    base: ${STRAVA_BASE:https://www.strava.com}
+  # Le règlement en ligne. « simulation » : rien n'est débité, un reçu « SIM- » est remis ; le dossard,
+  # lui, ne se confirme que par la billetterie. À passer à « ferme » dès qu'un vrai encaissement est branché.
+  paiement:
+    mode: ${ROI_PAIEMENT:simulation}
 
 logging:
   level:

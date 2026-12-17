@@ -33,6 +33,7 @@ class AdminController(
     private val dossiers: DossierRepository,
     private val proprietes: Proprietes,
     private val horloge: Clock,
+    private val paiements: Paiements,
     private val acces: Acces,
     private val pieces: Pieces,
     private val billetterie: Billetterie,
@@ -45,8 +46,10 @@ class AdminController(
         requete: HttpServletRequest,
     ): ResponseEntity<Any> {
         acces.admin(requete)
+        // Un règlement simulé se lit dans la colonne « paiement » : il ne vaut pas encaissement.
+        val modes = paiements.modes()
         val dossards = billetterie.tous().filter { it.etat == "emis" || it.etat == "retire" }.associate { it.dossierId to it.numero }
-        val lignes = dossiers.liste(texte(etat, 20).ifEmpty { null }).map { ligne(it, dossards[it.id]) }
+        val lignes = dossiers.liste(texte(etat, 20).ifEmpty { null }).map { ligne(it, dossards[it.id]) + ("paiement" to (modes[it.id] ?: "")) }
         if (format == "csv") return csv("roi-dossiers", COLONNES, lignes)
         return ResponseEntity.ok(mapOf("total" to lignes.size, "parEtat" to dossiers.parEtat(), "dossiers" to lignes))
     }
@@ -218,7 +221,7 @@ class AdminController(
         val COLONNES = listOf(
             "reference", "etat", "prenom", "nom", "email", "fonction", "entreprise", "profil", "objectif", "distance", "sas",
             "formule", "vague", "prix", "voie", "siren", "siren_verifie", "repertoire", "source", "preinscrit_le", "inscrit_le", "app_le", "code_invitation", "invite", "lien_app",
-            "dossard", "telephone", "ville", "pays", "naissance", "genre", "regime", "sante", "urgence", "facturation",
+            "dossard", "telephone", "ville", "pays", "naissance", "genre", "regime", "sante", "urgence", "facturation", "paiement",
         )
         val COLONNES_BILLETS = listOf(
             "numero", "etat", "distance", "reference", "prenom", "nom", "fonction", "entreprise", "formule", "emis_le", "retire_le", "retire_poste",

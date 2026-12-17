@@ -321,7 +321,7 @@
        la rend (GET /api/onboarding). Rien n'est repris si un champ est déjà saisi. */
     var reprend = function (pre) {
       if (!pre || !pre.reference || pre.compte || el.prenom.value || el.email.value) { return; }
-      ['prenom', 'nom', 'email', 'fonction', 'entreprise', 'profil', 'objectif'].forEach(function (k) { if (pre[k] && el[k]) { el[k].value = pre[k]; } });
+      ['prenom', 'nom', 'email', 'fonction', 'entreprise', 'siren', 'profil', 'objectif'].forEach(function (k) { if (pre[k] && el[k]) { el[k].value = pre[k]; } });
       if (DISTANCES.indexOf(String(pre.distance)) >= 0) {
         $$('input[name=distance]', fInscription).forEach(function (r) { r.checked = (r.value === String(pre.distance)); });
       }

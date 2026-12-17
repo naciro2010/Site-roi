@@ -25,6 +25,8 @@ class PreinscriptionController(
     private val gardeFou: GardeFou,
     private val horloge: Clock,
     private val sso: Sso,
+    private val strava: fr.runoninvest.site.strava.Strava,
+    private val paiements: Paiements,
     private val pieces: Pieces,
     private val entreprises: Entreprises,
 ) {
@@ -35,7 +37,14 @@ class PreinscriptionController(
     fun entreprises(@RequestParam(required = false) q: String?, requete: HttpServletRequest): Map<String, Any> {
         if (gardeFou.tropDEssais(requete, "entreprises", 40)) throw ErreurApi(HttpStatus.TOO_MANY_REQUESTS, "Trop de recherches. Veuillez réessayer dans une minute.")
         val trouvees = entreprises.cherche(q ?: "")
-        return mapOf("disponible" to (entreprises.active && trouvees != null), "entreprises" to (trouvees ?: emptyList()))
+        // `cp` et `naf` : les noms que lisent le formulaire de l'accueil et l'application.
+        val lignes = (trouvees ?: emptyList()).map {
+            mapOf(
+                "siren" to it.siren, "nom" to it.nom, "ville" to it.ville, "codePostal" to it.codePostal, "cp" to it.codePostal,
+                "activite" to it.activite, "naf" to it.activite, "active" to it.active,
+            )
+        }
+        return mapOf("disponible" to (entreprises.active && trouvees != null), "entreprises" to lignes)
     }
 
     @GetMapping("/api/sante")
@@ -43,6 +52,8 @@ class PreinscriptionController(
         val sante = mutableMapOf<String, Any>("ok" to true, "vague" to Referentiel.vagueCourante(horloge), "sso" to sso.actif)
         // Rien de secret : où l'application doit envoyer se connecter, et sous quel client public.
         if (sso.actif) sante["oidc"] = mapOf("issuer" to sso.issuer, "client" to sso.clientApp)
+        sante["strava"] = strava.actif
+        sante["paiement"] = if (paiements.simulation) "simulation" else "ferme"
         return sante
     }
 
