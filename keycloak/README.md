@@ -53,7 +53,8 @@ Le fichier ne contient aucun secret : les adresses, le secret du client et le SM
 | `ROI_APP_URL` | l'adresse publique de l'application, sans barre finale |
 | `ROI_SITE_CLIENT_SECRET` | un secret long et aléatoire (`openssl rand -base64 48`) |
 | `ROI_VERIFY_EMAIL` | `true` (par défaut). `false` seulement pour un essai sans SMTP |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | le service d'envoi d'e-mails |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | le relais d'envoi d'e-mails — voir « L'envoi des e-mails » plus bas |
+| `SMTP_STARTTLS`, `SMTP_SSL` | `true` / `false` pour le port 587 (défaut) ; l'inverse pour le port 465 |
 
 `${{Postgres.…}}` est la syntaxe de Railway pour lire les variables du service PostgreSQL ; remplacer `Postgres` par le nom donné à la base de Keycloak. `KC_HTTP_ENABLED`, `KC_PROXY_HEADERS` et `KC_HTTP_PORT` sont déjà posés par l'image (TLS terminé par Railway).
 
@@ -73,6 +74,66 @@ Tant que `SSO_ISSUER` est vide, rien ne change : le site garde ses mots de passe
 **Sans SMTP, la vérification de l'adresse et le mot de passe oublié ne peuvent pas fonctionner** : personne ne reçoit le lien. À régler avant d'ouvrir au public.
 
 Une fois le premier démarrage passé : se connecter à `/admin`, créer un compte d'administration nominatif, puis supprimer le compte de démarrage.
+
+## L'envoi des e-mails (SMTP)
+
+Sans SMTP, Keycloak ne peut ni vérifier une adresse ni envoyer un lien de mot de passe oublié : personne n'entre. C'est la dernière pièce à poser avant d'ouvrir au public.
+
+Keycloak ne parle que SMTP, jamais une API HTTP. Il lui faut donc un relais qui écoute sur **587 (STARTTLS)** ou **465 (SSL)** : Railway, comme la plupart des hébergeurs, bloque le port 25 en sortie.
+
+### Choisir un relais
+
+| Relais | `SMTP_HOST` | Port | `SMTP_USER` | `SMTP_PASSWORD` |
+|---|---|---|---|---|
+| **Brevo** (ex-Sendinblue, FR, offre gratuite) | `smtp-relay.brevo.com` | 587 (ou 2525) | le « SMTP login » du tableau de bord | une clé SMTP |
+| **Mailjet** (FR) | `in-v3.mailjet.com` | 587 | la clé d'API | la clé secrète |
+| **Resend** | `smtp.resend.com` | 587 ou 465 | `resend` | la clé d'API |
+| **Scaleway TEM** (FR) | `smtp.tem.scw.cloud` | 587 | selon le tableau de bord | idem |
+| **Amazon SES** | `email-smtp.<région>.amazonaws.com` | 587 | identifiants **SMTP** SES (≠ clés IAM) | idem |
+
+Vérifier l'hôte exact dans le tableau de bord du relais choisi : il change d'une offre à l'autre. Et **pas** de compte de messagerie personnel (Gmail, OVH boîte aux lettres) : quotas bas, coupures sans préavis, aucune visibilité sur les rejets.
+
+### Le port et le chiffrement vont par paire
+
+C'est l'erreur la plus fréquente, et elle est silencieuse jusqu'au premier envoi :
+
+| Port | `SMTP_STARTTLS` | `SMTP_SSL` |
+|---|---|---|
+| **587** (recommandé) | `true` | `false` |
+| **465** | `false` | `true` |
+
+Ce sont les valeurs par défaut du royaume pour 587 ; pour 465, poser les deux variables. Un `530 5.7.0 Must issue a STARTTLS command first` dans les journaux, c'est exactement ce croisement.
+
+### Les DNS, avant le premier envoi
+
+Sans ces trois enregistrements sur `runoninvestment.com`, les messages partent en indésirables — et un lien de vérification qui finit en spam, c'est un membre perdu.
+
+| Type | Nom | Valeur |
+|---|---|---|
+| TXT | `@` | `v=spf1 include:<celui du relais> ~all` |
+| TXT ou CNAME | ce que donne le relais | la clé **DKIM** |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc@runoninvestment.com` |
+
+Commencer en `p=none` (on lit les rapports), passer à `p=quarantine` puis `p=reject` une fois SPF et DKIM verts depuis quelques semaines. Penser aussi à **valider l'adresse `SMTP_FROM` comme expéditeur** chez le relais : la plupart refusent d'envoyer pour une adresse non vérifiée.
+
+### Vérifier
+
+1. Console `/admin` → royaume `roi` → Realm settings → Email → **Test connection**. Le bouton exige que l'administrateur connecté ait lui-même une adresse e-mail.
+2. Créer un utilisateur de test, lui envoyer un `Update Password` (onglet Credentials → Credential Reset) et lire le message reçu : il doit arriver en français, à la charte, et non en indésirable.
+3. Puis seulement, passer `ROI_VERIFY_EMAIL` à `true` et ouvrir l'inscription.
+
+### Quand ça ne part pas
+
+| Symptôme | Cause | Correctif |
+|---|---|---|
+| `530 5.7.0 Must issue a STARTTLS command first` | port 587 avec `SMTP_STARTTLS=false` | repasser au tableau ci-dessus |
+| Connexion qui expire sans erreur | port 25, bloqué en sortie | 587 ou 465 |
+| `535 Authentication failed` | identifiant du relais ≠ adresse d'expédition | reprendre le « SMTP login » du tableau de bord, pas l'e-mail |
+| « Test connection » grisé ou en erreur | l'administrateur connecté n'a pas d'adresse | lui en poser une |
+| E-mails reçus en indésirables | SPF/DKIM absents, expéditeur non validé | les DNS ci-dessus |
+| Rien ne part, aucune trace | `SMTP_HOST` vide : le royaume importé a gardé la valeur par défaut vide | poser la variable, puis la reporter dans la console (l'import n'a lieu qu'une fois) |
+
+> **L'import n'a lieu qu'au premier démarrage.** Changer une variable `SMTP_*` après coup ne touche pas un royaume déjà en base : il faut la reporter dans la console d'administration, et dans `.env.example` pour la prochaine installation.
 
 ## La sécurité : OAuth 2.1
 
