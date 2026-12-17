@@ -49,6 +49,10 @@ roi:
   # L'annuaire public des entreprises, pour l'aide à la saisie. Vide : pas de propositions.
   entreprises:
     base: ${ENTREPRISES_API:https://recherche-entreprises.api.gouv.fr}
+  # Le règlement du dossard. « simulation » : rien n'est débité, le dossard se confirme quand même.
+  # À passer à « ferme » dès qu'un vrai encaissement est branché.
+  paiement:
+    mode: ${ROI_PAIEMENT:simulation}
 
 logging:
   level:

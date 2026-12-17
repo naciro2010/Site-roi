@@ -45,7 +45,7 @@
   }]
 }
 </script>
-<link rel="stylesheet" href="./assets/roi.css?v=9">
+<link rel="stylesheet" href="./assets/roi.css?v=11">
 
 <script type="application/ld+json">
 {
@@ -153,10 +153,10 @@
 <form id="f-preinscription" novalidate aria-labelledby="pre-titre">
 <p class="cap c-terre m-0">Préinscription · Édition 01</p>
 <h2 class="titre-m pre-titre m-0 mt-3" id="pre-titre">Réservez votre dossard.</h2>
-<p class="texte m-0 mt-4">Une minute suffit, <b>sans aucun règlement</b>. Vous garantissez le tarif de la vague en cours (<span data-t="pre.tarif">400&nbsp;€</span>) et votre profil est constitué dans l'application.</p>
+<p class="texte m-0 mt-4"><b>Une minute, trois questions.</b> Vous garantissez le tarif de la vague en cours (<span data-t="pre.tarif">400&nbsp;€</span>) et votre profil est constitué dans l'application.</p>
 <ol class="pre-etapes liste-nue" aria-label="Les trois étapes de la préinscription">
 <li aria-current="step"><b>01</b>Vous</li>
-<li><b>02</b>Votre activité</li>
+<li><b>02</b>Votre entreprise</li>
 <li><b>03</b>Votre course</li>
 </ol>
 <p role="status" aria-live="polite" class="form-msg haut"></p>
@@ -172,12 +172,13 @@
 </fieldset>
 
 <fieldset class="pre-groupe">
-<legend class="pre-legende"><b>02</b>Votre activité</legend>
+<legend class="pre-legende"><b>02</b>Votre entreprise</legend>
 <div class="pre-champs">
-<div><label for="pre-fonction" class="etq-champ">Fonction</label><input id="pre-fonction" required aria-describedby="pre-fonction-err" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG…" maxlength="80" class="champ"><span id="pre-fonction-err" data-t="e.fonction" class="champ-err"></span></div>
-<div class="suggere"><label for="pre-entreprise" class="etq-champ">Entreprise</label><input id="pre-entreprise" required aria-describedby="pre-entreprise-err pre-entreprise-aide" name="entreprise" type="text" autocomplete="organization" maxlength="80" class="champ" placeholder="Nom ou SIREN"><input type="hidden" name="siren"><ul id="pre-entreprise-liste" class="suggere-liste" role="listbox" aria-label="Entreprises trouvées" hidden></ul><span id="pre-entreprise-err" data-t="e.entreprise" class="champ-err"></span><span id="pre-entreprise-aide" class="champ-aide" aria-live="polite"></span></div>
-<div class="pre-large"><label for="pre-profil" class="etq-champ">Votre profil</label><select id="pre-profil" name="profil" class="champ"><option value="entrepreneur" selected>Entrepreneur, indépendant</option><option value="intrapreneur">Intrapreneur</option><option value="dirigeant">Cadre dirigeant</option><option value="commercial">Commercial</option><option value="investisseur">Investisseur, conseil</option><option value="autre">Autre</option></select></div>
-<div class="pre-large"><label for="pre-objectif" class="etq-champ">Votre objectif</label><select id="pre-objectif" name="objectif" aria-describedby="pre-objectif-aide" class="champ"><option value="vendre">Développer ma clientèle</option><option value="financer">Lever des fonds</option><option value="associer">Trouver un associé</option><option value="recruter">Recruter des talents</option><option value="pairs" selected>Échanger entre pairs</option></select></div>
+<div class="suggere pre-large"><label for="pre-entreprise" class="etq-champ">Entreprise</label><input id="pre-entreprise" required aria-describedby="pre-entreprise-err pre-entreprise-aide" name="entreprise" type="text" autocomplete="organization" maxlength="80" class="champ" placeholder="Tapez son nom ou son SIREN" enterkeyhint="next"><input type="hidden" name="siren"><ul id="pre-entreprise-liste" class="suggere-liste" role="listbox" aria-label="Entreprises trouvées" hidden></ul><span id="pre-entreprise-err" data-t="e.entreprise" class="champ-err"></span>
+<div id="pre-entreprise-choix" class="suggere-choix" hidden><span class="suggere-coche" aria-hidden="true">✓</span><span class="min-0"><b data-t="ent.nom"></b><span data-t="ent.detail"></span></span><button type="button" class="btn-lien" data-action="entChanger">Changer</button></div>
+<span id="pre-entreprise-aide" class="champ-aide" aria-live="polite">Nous la retrouvons dans l'annuaire officiel des entreprises. En nom propre, indiquez votre nom.</span></div>
+<div class="pre-large"><label for="pre-fonction" class="etq-champ">Votre fonction</label><input id="pre-fonction" required aria-describedby="pre-fonction-err" name="fonction" type="text" autocomplete="organization-title" placeholder="Fondatrice, DG, directeur commercial…" maxlength="80" class="champ"><span id="pre-fonction-err" data-t="e.fonction" class="champ-err"></span></div>
+<div class="pre-large"><label for="pre-objectif" class="etq-champ">Ce que vous venez chercher</label><select id="pre-objectif" name="objectif" aria-describedby="pre-objectif-aide" class="champ"><option value="vendre">Développer ma clientèle</option><option value="financer">Lever des fonds</option><option value="associer">Trouver un associé</option><option value="recruter">Recruter des talents</option><option value="pairs" selected>Échanger entre pairs</option></select></div>
 <p class="champ-aide pre-large" id="pre-objectif-aide">Il oriente les rendez-vous d'affaires qui vous seront proposés.</p>
 </div>
 </fieldset>
@@ -199,16 +200,39 @@
 <button type="submit" class="btn btn-terre pre-envoi"><span data-libelle>Réserver mon dossard</span><span aria-hidden="true">→</span></button>
 </div>
 <ul class="pre-gages liste-nue">
-<li>Règlement après validation</li>
 <li>Tarif de la vague garanti</li>
-<li>Admission sur justificatif</li>
+<li>Entreprise retrouvée dans l'annuaire</li>
+<li>Accès à l'application</li>
 </ul>
 <p class="t-3 m-0 mt-5">Déjà inscrit&nbsp;? <a class="gras c-terre" href="./connexion/">Accéder à mon espace</a></p>
 </form>
 
+<form id="pre-paie" class="sans-contour" hidden tabindex="-1" novalidate aria-labelledby="paie-titre">
+<p class="cap c-terre m-0">✓ Préinscription enregistrée · <span data-t="paie.reference"></span></p>
+<h2 class="titre-m pre-titre m-0 mt-3" id="paie-titre">Réglez votre dossard.</h2>
+<p class="encart"><b class="cap-s c-terre">Simulation.</b> Le paiement en ligne n'est pas encore ouvert&nbsp;: <b>aucun montant n'est débité</b> et aucune coordonnée bancaire ne vous est demandée. Ce règlement fictif confirme votre dossard et vous ouvre l'application.</p>
+<dl class="m-0 trait-h">
+<div class="fiche-ligne"><dt class="fiche-dt" data-t="paie.detail">Dossard</dt><dd class="fiche-dd paie-montant" data-t="paie.montant"></dd></div>
+</dl>
+<fieldset class="moyens-cadre">
+<legend class="etq-champ">Moyen de règlement</legend>
+<div class="moyens" role="radiogroup" aria-label="Moyen de règlement">
+<label><input type="radio" name="moyen" value="applepay" checked><span><b>Apple Pay</b></span></label>
+<label><input type="radio" name="moyen" value="googlepay"><span><b>Google Pay</b></span></label>
+<label><input type="radio" name="moyen" value="paypal"><span><b>PayPal</b></span></label>
+<label><input type="radio" name="moyen" value="carte"><span><b>Carte bancaire</b></span></label>
+</div>
+</fieldset>
+<p role="status" aria-live="polite" class="form-msg haut" data-t="paie.msg"></p>
+<div class="pre-actions">
+<button type="submit" class="btn btn-terre pre-envoi"><span data-t="paie.libelle">Régler</span><span aria-hidden="true">→</span></button>
+</div>
+<p class="t-3 m-0 mt-4"><button type="button" data-action="paiePlusTard" class="btn-lien">Régler plus tard</button></p>
+</form>
+
 <div id="pre-ok" class="sans-contour" hidden tabindex="-1">
-<p class="cap c-terre m-0">✓ Préinscription enregistrée</p>
-<h2 class="titre-m pre-titre coupe m-0 mt-3">Votre place est réservée<span data-t="pre.prenom"></span>.</h2>
+<p class="cap c-terre m-0">✓ <span data-t="pre.cap">Préinscription enregistrée</span></p>
+<h2 class="titre-m pre-titre coupe m-0 mt-3"><span data-t="pre.titre">Votre place est réservée</span><span data-t="pre.prenom"></span>.</h2>
 <ol class="pre-etapes pre-statut liste-nue" aria-label="L'avancement de votre admission">
 <li><b>01</b>Préinscription</li>
 <li><b>02</b>Dossier</li>
@@ -220,8 +244,10 @@
 <div class="fiche-ligne"><dt class="fiche-dt">Référence</dt><dd class="fiche-dd" data-t="pre.reference"></dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Distance</dt><dd class="fiche-dd" data-t="pre.distance"></dd></div>
 <div class="fiche-ligne"><dt class="fiche-dt">Tarif garanti</dt><dd class="fiche-dd" data-t="pre.vague"></dd></div>
+<div class="fiche-ligne" id="pre-recu" hidden><dt class="fiche-dt">Règlement</dt><dd class="fiche-dd" data-t="pre.recu"></dd></div>
 </dl>
 <div class="mt-5 gap-3 grid">
+<button type="button" class="btn btn-terre entre" id="pre-regler" data-action="paieOuvrir" hidden><span>Régler mon dossard</span><span aria-hidden="true">→</span></button>
 <a class="btn btn-terre entre" id="pre-dossier" href="./inscription/"><span>Constituer mon dossier</span><span aria-hidden="true">→</span></a>
 <a class="btn btn-contour entre" id="pre-app" href="https://roi-mvp.up.railway.app/" target="_blank" rel="noopener"><span>Ouvrir l'application</span><span aria-hidden="true">→</span></a>
 </div>
@@ -611,6 +637,6 @@
 <a class="cta-fixe" href="#preinscription"><span>Se préinscrire</span><span aria-hidden="true">→</span></a>
 
 <script src="./assets/roi.js?v=7"></script>
-<script src="./assets/preinscription.js?v=8"></script>
+<script src="./assets/preinscription.js?v=10"></script>
 </body>
 </html>

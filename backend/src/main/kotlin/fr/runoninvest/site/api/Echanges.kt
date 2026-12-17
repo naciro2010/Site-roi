@@ -36,6 +36,8 @@ data class Saisie(
     val detail: String? = null,
     /** Strava : où ramener le membre après son accord ("app" pour l'app installée, sinon une adresse de l'app web). */
     val retour: String? = null,
+    /** Le moyen de règlement choisi : applepay, googlepay, paypal, carte. */
+    val moyen: String? = null,
 )
 
 /** Ce que le navigateur a le droit de voir d'un compte : jamais le hachage ni le jeton d'onboarding. */

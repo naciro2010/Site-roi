@@ -26,6 +26,7 @@ class AdminController(
     private val gardeFou: GardeFou,
     private val proprietes: Proprietes,
     private val horloge: Clock,
+    private val paiements: Paiements,
 ) {
     @GetMapping("/api/admin/dossiers")
     fun export(
@@ -34,7 +35,9 @@ class AdminController(
         requete: HttpServletRequest,
     ): ResponseEntity<Any> {
         if (!autorise(requete) || gardeFou.tropDEssais(requete, "admin", 30)) throw ErreurApi(HttpStatus.NOT_FOUND, "Route inconnue.")
-        val lignes = dossiers.liste(texte(etat, 20).ifEmpty { null }).map(::ligne)
+        // Un règlement simulé se lit dans la colonne « paiement » : il ne vaut pas encaissement.
+        val modes = paiements.modes()
+        val lignes = dossiers.liste(texte(etat, 20).ifEmpty { null }).map { ligne(it) + ("paiement" to (modes[it.id] ?: "")) }
         if (format == "csv") {
             val csv = "﻿" + (listOf(COLONNES.joinToString(";")) + lignes.map { l -> COLONNES.joinToString(";") { cellule(l[it]) } })
                 .joinToString("\r\n") + "\r\n"
@@ -86,7 +89,7 @@ class AdminController(
     private companion object {
         val COLONNES = listOf(
             "reference", "etat", "prenom", "nom", "email", "fonction", "entreprise", "profil", "objectif", "distance", "sas",
-            "formule", "vague", "prix", "voie", "siren", "source", "preinscrit_le", "inscrit_le", "app_le", "code_invitation", "invite", "lien_app",
+            "formule", "vague", "prix", "voie", "siren", "source", "preinscrit_le", "inscrit_le", "app_le", "code_invitation", "invite", "lien_app", "paiement",
         )
     }
 }

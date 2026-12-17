@@ -201,6 +201,20 @@ Le site s'y branche par trois variables (`SSO_ISSUER`, `SSO_CLIENT_SECRET`, `ROI
   - **Ce que la réponse ne contient jamais** : l'e-mail, l'`id`, le SIREN, la voie de justificatif, le hachage de mot de passe, les dates de création et de mise à jour.
 - **CORS.** L'endpoint est fait pour être appelé depuis une autre origine : `Access-Control-Allow-Origin: *` dès que la requête porte un en-tête `Origin` (ce que fait tout navigateur depuis une autre origine), et `Vary: Origin`. Le préflight (`OPTIONS` avec `Origin` et `Access-Control-Request-Method`) répond `200` avec `Access-Control-Allow-Methods` et `Access-Control-Max-Age: 86400` : `GET`, `HEAD` sur `/api/dossier`, plus `POST` et l'en-tête `Content-Type` sur `/api/onboarding`. Une méthode non prévue reçoit `403`. Aucun cookie n'entre en jeu : la session du site reste `SameSite=Lax`, hors de portée de l'app.
 
+## La préinscription en trois questions, puis le règlement simulé
+
+Le formulaire de l'accueil tient en trois écrans courts : **vous** (prénom, nom, e-mail), **votre entreprise** (retrouvée dans l'annuaire, puis la fonction et l'objectif), **votre course** (5 ou 10 km, l'accord). Le profil n'est plus demandé ici : il l'est dans le dossier.
+
+Vient ensuite le **règlement du dossard, en simulation** : Apple Pay, Google Pay, PayPal ou carte bancaire, un bouton, un reçu.
+
+> ⚠️ **Aucun prestataire de paiement n'est branché.** Rien n'est débité, aucune coordonnée bancaire n'est demandée, reçue ni stockée, et l'écran le dit en toutes lettres. Tant que `ROI_PAIEMENT` vaut `simulation`, **un dossard se confirme sans payer** : à passer à `ferme` avant l'ouverture réelle, ou à remplacer par un vrai encaissement.
+
+- **Ce que fait le règlement simulé** : `POST /api/paiement { jeton, moyen }` enregistre une ligne dans `paiements` (mode `simulation`, reçu `SIM-…`, montant de la vague gardée, état d'avant), passe le dossier à l'état `paye` et rend le reçu. Régler deux fois rend le même reçu. `GET /api/paiement?jeton=` le relit.
+- **Ce que voit la personne** : « Votre dossard est confirmé », le reçu marqué « simulation, aucun débit », et le bouton vers l'application (son lien personnel l'y identifie). Les étapes de l'admission ne sont pas cochées par un règlement simulé.
+- **« Régler plus tard »** garde la préinscription ; le bouton « Régler mon dossard » reste dans la confirmation.
+- **L'export d'administration** porte une colonne `paiement` : `simulation` pour ces dossiers, vide sinon. Un `paye` simulé ne se confond pas avec un encaissement.
+- `/api/sante` annonce `paiement: simulation | ferme` ; en `ferme`, le formulaire s'arrête à la préinscription, comme avant.
+
 ## L'entreprise : les propositions de l'annuaire public
 
 À la préinscription, le champ « Entreprise » propose les entreprises qui correspondent à ce qui est tapé (un nom, un SIREN ou un SIRET). En choisir une pose le nom exact et garde son **SIREN**, qui pré-remplit ensuite le dossier et accélère son instruction. Rien n'oblige à choisir : le champ se remplit aussi à la main.
@@ -367,6 +381,7 @@ Au premier démarrage, Flyway crée les tables. Plus besoin de volume : les donn
 | `SSO_ISSUER` | L'émetteur Keycloak, ex. `https://auth.…/realms/roi`. Vide : pas de connexion unique, le site garde ses mots de passe | vide |
 | `SSO_CLIENT_SECRET` | Le secret du client `roi-site` (le `ROI_SITE_CLIENT_SECRET` de Keycloak) | vide |
 | `ROI_SITE_URL` | L'adresse publique du site, pour les retours de la connexion unique | celle de la requête |
+| `ROI_PAIEMENT` | `simulation` : le règlement est simulé, rien n'est débité et le dossard se confirme. `ferme` : pas de règlement en ligne | `simulation` |
 | `ENTREPRISES_API` | L'annuaire public interrogé pour proposer les entreprises. Vide : pas de propositions | `https://recherche-entreprises.api.gouv.fr` |
 | `STRAVA_CLIENT_ID` · `STRAVA_CLIENT_SECRET` | L'application Strava du projet (strava.com/settings/api). Vides : l'app ne propose pas Strava | vides |
 

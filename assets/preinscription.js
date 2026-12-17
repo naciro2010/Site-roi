@@ -37,6 +37,11 @@
 
   var bloc = $('#preinscription'), form = $('#f-preinscription'), fait = $('#pre-ok'), rappel = $('.cta-fixe');
   if (!bloc || !form || !fait) { return; }
+  var paie = $('#pre-paie');
+  /* Le règlement : « simulation » tant qu'aucun prestataire n'est branché (le
+     serveur le dit, GET api/sante). Rien n'est débité, aucune carte n'est saisie. */
+  var modePaiement = '';
+  var MOYENS = { applepay: 'Apple Pay', googlepay: 'Google Pay', paypal: 'PayPal', carte: 'Carte bancaire' };
 
   // Le code d'invitation d'un membre, s'il est dans l'adresse.
   var invitation = (new URLSearchParams(location.search).get('invitation') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
@@ -45,8 +50,12 @@
   function affiche(pre, focus) {
     var oui = !!(pre && pre.reference);
     form.hidden = oui; fait.hidden = !oui;
+    if (paie) { paie.hidden = true; }
     if (rappel) { rappel.hidden = oui; }
     if (!oui) { return; }
+    var regle = pre.etat === 'paye', recu = pre.paiement || null;
+    pose('pre.cap', regle ? 'Dossard confirmé' : 'Préinscription enregistrée');
+    pose('pre.titre', regle ? 'Votre dossard est confirmé' : 'Votre place est réservée');
     pose('pre.prenom', pre.prenom ? ', ' + pre.prenom : '');
     pose('pre.reference', pre.reference);
     pose('pre.distance', DISTANCES[pre.distance] || '');
@@ -58,6 +67,20 @@
       if (i === s[0] - 1) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
     });
     pose('pre.statut', s[1]); pose('pre.suite', s[2]); pose('pre.copie', '');
+    // Un règlement simulé se dit tel quel : rien n'a été débité.
+    var simule = !!(recu && recu.mode === 'simulation');
+    // Les étapes de l'admission ne sont pas cochées par un règlement simulé : elles ne s'affichent pas.
+    var etapes = $('.pre-statut', fait);
+    if (etapes) { etapes.hidden = regle && simule; }
+    if (regle && simule) { pose('pre.suite', 'Règlement simulé : aucun montant n\'a été débité. L\'application vous est ouverte.'); }
+    var ligneRecu = $('#pre-recu');
+    if (ligneRecu) {
+      ligneRecu.hidden = !recu;
+      if (recu) { pose('pre.recu', recu.reference + ' · ' + (MOYENS[recu.moyen] || recu.moyen) + (simule ? ' · simulation, aucun débit' : '')); }
+    }
+    // Tant que le dossard n'est pas réglé, le règlement reste à portée de main.
+    var regler = $('#pre-regler');
+    if (regler) { regler.hidden = regle || modePaiement !== 'simulation' || !pre.jeton && !modeLocal; }
     // L'app relit le dossard avec la référence et l'e-mail (GET /api/dossier) ;
     // le jeton lui ouvre le profil complet pour son onboarding (GET /api/onboarding).
     var app = $('#pre-app');
@@ -70,6 +93,14 @@
       dossier.href = racine + (pre.compte ? 'espace/' : 'inscription/' + (pre.jeton ? '?pre=' + encodeURIComponent(pre.jeton) : ''));
       dossier.firstElementChild.textContent = pre.compte ? 'Accéder à mon espace' : 'Constituer mon dossier';
     }
+    // Un seul bouton plein : le règlement s'il reste à faire, l'application une fois le dossard confirmé, le dossier sinon.
+    var plein = regler && !regler.hidden ? regler : regle && app ? app : dossier;
+    [app, dossier].forEach(function (b) {
+      if (!b) { return; }
+      b.classList.toggle('btn-terre', b === plein); b.classList.toggle('btn-contour', b !== plein);
+    });
+    // Le bouton plein passe en tête.
+    if (plein && plein.parentNode && plein.parentNode.firstElementChild !== plein) { plein.parentNode.insertBefore(plein, plein.parentNode.firstElementChild); }
     if (focus) { fait.focus({ preventScroll: true }); bloc.scrollIntoView({ block: 'nearest' }); }
   }
 
@@ -155,7 +186,13 @@
   function local(methode, chemin, c) {
     var rep = function (status, corps) { corps._status = status; return Promise.resolve(corps); };
     var vague = window.roiVague ? window.roiVague() : { code: 'regulier', nom: 'Régulier', prix: 400 };
-    if (chemin === 'api/sante') { return rep(200, { ok: true, vague: vague }); }
+    if (chemin === 'api/sante') { return rep(200, { ok: true, vague: vague, paiement: 'simulation' }); }
+    if (chemin.indexOf('api/paiement') === 0) {
+      var moi = lit(CLE);
+      if (methode !== 'POST' || !moi) { return rep(200, { mode: 'simulation', paiement: moi && moi.paiement || null }); }
+      moi.etat = 'paye';
+      return rep(200, { preinscription: moi, paiement: moi.paiement || { reference: 'SIM-APERCU', mode: 'simulation', moyen: c.moyen, montant: (moi.vague || vague).prix } });
+    }
     if (chemin.indexOf('api/invitation') === 0 || chemin.indexOf('api/onboarding') === 0) { return rep(404, { erreur: 'Aperçu sans serveur.' }); }
     var email = String(c.email || '').trim().toLowerCase(), erreurs = verifie(c);
     if (Object.keys(erreurs).length) { return rep(422, { erreur: 'Certains champs appellent une correction.', champs: erreurs }); }
@@ -179,7 +216,15 @@
      et sans réponse de l'annuaire il reste un champ ordinaire. */
   (function () {
     var champ = form.elements.entreprise, siren = form.elements.siren;
-    var liste = $('#pre-entreprise-liste'), aide = $('#pre-entreprise-aide');
+    var liste = $('#pre-entreprise-liste'), aide = $('#pre-entreprise-aide'), choix = $('#pre-entreprise-choix');
+    var AIDE = aide ? aide.textContent : '';
+    function retient(e) {
+      if (choix) { choix.hidden = !e; }
+      if (aide) { aide.hidden = !!e; aide.textContent = AIDE; }
+      if (!e) { return; }
+      pose('ent.nom', e.nom);
+      pose('ent.detail', 'SIREN ' + e.siren.replace(/(\d{3})(?=\d)/g, '$1 ') + ([e.cp, e.ville].filter(Boolean).length ? ' · ' + [e.cp, e.ville].filter(Boolean).join(' ') : ''));
+    }
     if (!champ || !siren || !liste || !window.fetch) { return; }
     var trouvees = [], actif = -1, minuteur = null, tour = 0;
     champ.setAttribute('role', 'combobox');
@@ -199,7 +244,9 @@
     function choisit(e) {
       champ.value = e.nom.slice(0, 80); siren.value = e.siren;
       ferme();
-      if (aide) { aide.textContent = 'SIREN ' + e.siren.replace(/(\d{3})(?=\d)/g, '$1 ') + (e.ville ? ' · ' + e.ville : '') + '. Il accélérera la validation de votre dossier.'; }
+      retient(e);
+      // L'entreprise est trouvée : la suite, sans détour.
+      if (form.elements.fonction && !form.elements.fonction.value) { form.elements.fonction.focus({ preventScroll: true }); }
     }
     function montre(l) {
       ferme(); trouvees = l;
@@ -222,12 +269,16 @@
       fetch(racine + 'api/entreprises?q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('application/json') >= 0 ? r.json() : { entreprises: [] }; })
         // Une réponse arrivée après une frappe plus récente ne s'affiche pas.
-        .then(function (j) { if (moi === tour && d.activeElement === champ) { montre(j.entreprises || []); } })
+        .then(function (j) {
+          if (moi !== tour || d.activeElement !== champ) { return; }
+          montre(j.entreprises || []);
+          if (aide && !(j.entreprises || []).length) { aide.textContent = 'Aucune proposition pour cette saisie : vous pouvez garder le nom tel que vous l\'avez écrit.'; }
+        })
         .catch(function () { /* sans annuaire, le champ reste un champ */ });
     }
     champ.addEventListener('input', function () {
       // Le nom a changé : le SIREN choisi ne vaut plus.
-      siren.value = ''; if (aide) { aide.textContent = ''; }
+      siren.value = ''; retient(null);
       clearTimeout(minuteur); minuteur = setTimeout(cherche, 300);
     });
     champ.addEventListener('keydown', function (ev) {
@@ -238,7 +289,51 @@
       else if (ev.key === 'Escape') { ev.preventDefault(); ferme(); }
     });
     champ.addEventListener('blur', function () { tour++; clearTimeout(minuteur); ferme(); });
+    $$('[data-action="entChanger"]', form).forEach(function (b) {
+      b.addEventListener('click', function () { champ.value = ''; siren.value = ''; retient(null); champ.focus(); });
+    });
+    form.addEventListener('reset', function () { retient(null); });
   })();
+
+  /* ---- Le règlement du dossard (simulation) ----
+     Après la préinscription, le dossard se règle : un moyen à choisir, un
+     bouton. Rien n'est débité et aucune coordonnée bancaire n'est demandée ; le
+     serveur confirme le dossard (POST api/paiement) et rend un reçu « SIM-… ». */
+  function ouvrePaie(pre, focus) {
+    if (!paie || !pre) { return; }
+    var prix = pre.vague ? pre.vague.prix + ' €' : '';
+    pose('paie.reference', pre.reference);
+    pose('paie.detail', 'Dossard' + (DISTANCES[pre.distance] ? ' · ' + DISTANCES[pre.distance] : ''));
+    pose('paie.montant', prix);
+    pose('paie.libelle', 'Régler ' + prix);
+    pose('paie.msg', '');
+    form.hidden = true; fait.hidden = true; paie.hidden = false;
+    if (rappel) { rappel.hidden = true; }
+    if (focus) { paie.focus({ preventScroll: true }); bloc.scrollIntoView({ block: 'nearest' }); }
+  }
+  if (paie) {
+    paie.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pre = lit(CLE), bouton = $('button[type=submit]', paie), moyen = (paie.elements.moyen || {}).value || '';
+      if (!pre || bouton.disabled) { return; }
+      bouton.disabled = true; bouton.setAttribute('aria-busy', 'true');
+      pose('paie.libelle', 'Règlement en cours…'); pose('paie.msg', '');
+      var fin = function () { bouton.disabled = false; bouton.setAttribute('aria-busy', 'false'); pose('paie.libelle', 'Régler ' + (pre.vague ? pre.vague.prix + ' €' : '')); };
+      // Une seconde au moins : le temps de voir que quelque chose se passe.
+      var attente = new Promise(function (ok) { setTimeout(ok, 900); });
+      Promise.all([appel('POST', 'api/paiement', { jeton: pre.jeton, moyen: moyen }), attente]).then(function (r) {
+        var rep = r[0];
+        fin();
+        if (rep._status >= 400 || !rep.preinscription) { pose('paie.msg', (rep.champs && rep.champs.moyen) || rep.erreur || 'Le règlement n\'a pas abouti. Veuillez réessayer.'); return; }
+        var suite = rep.preinscription;
+        suite.jeton = pre.jeton; suite.siren = pre.siren || ''; suite.paiement = rep.paiement;
+        ecrit(CLE, suite);
+        affiche(suite, true);
+      }).catch(function () { fin(); pose('paie.msg', 'Le service est momentanément indisponible. Votre préinscription est enregistrée : vous pourrez régler plus tard.'); });
+    });
+  }
+  $$('[data-action="paiePlusTard"]').forEach(function (b) { b.addEventListener('click', function () { affiche(lit(CLE), true); }); });
+  $$('[data-action="paieOuvrir"]').forEach(function (b) { b.addEventListener('click', function () { ouvrePaie(lit(CLE), true); }); });
 
   /* ---- Les erreurs, champ par champ ---- */
   function erreurs(rep) {
@@ -298,7 +393,7 @@
       // Le SIREN choisi dans l'annuaire : il pré-remplira le dossier.
       pre.siren = corps.siren || '';
       ecrit(CLE, pre);
-      affiche(pre, true);
+      if (modePaiement === 'simulation' && paie && pre.etat !== 'paye') { ouvrePaie(pre, true); } else { affiche(pre, true); }
     }).catch(function () {
       bouton.disabled = false; bouton.setAttribute('aria-busy', 'false');
       erreurs({ erreur: 'Le service est momentanément indisponible. Veuillez réessayer dans un instant, ou nous écrire à contact@runoninvestment.com.' });
@@ -348,9 +443,18 @@
   if (connu && connu.jeton) {
     appel('GET', 'api/onboarding?jeton=' + encodeURIComponent(connu.jeton)).then(function (rep) {
       if (!rep.onboarding) { return; }
-      rep.onboarding.jeton = connu.jeton;
-      ecrit(CLE, rep.onboarding);
-      affiche(rep.onboarding);
+      var frais = rep.onboarding;
+      frais.jeton = connu.jeton; frais.siren = connu.siren || ''; frais.paiement = connu.paiement || null;
+      ecrit(CLE, frais);
+      if (paie && !paie.hidden) { return; }
+      affiche(frais);
+      // Réglé ailleurs (un autre appareil) : le reçu se relit.
+      if (frais.etat === 'paye' && !frais.paiement) {
+        appel('GET', 'api/paiement?jeton=' + encodeURIComponent(connu.jeton)).then(function (p) {
+          if (!p.paiement) { return; }
+          frais.paiement = p.paiement; ecrit(CLE, frais); affiche(frais);
+        }).catch(function () { /* le statut suffit */ });
+      }
     }).catch(function () { /* le dernier statut connu reste affiché */ });
   }
   // Venu par le lien d'un membre (?invitation=CODE) : on dit qui invite, et le code part avec le formulaire.
@@ -369,6 +473,9 @@
   appel('GET', 'api/sante').then(function (rep) {
     noteLocal();
     if (rep.vague) { pose('pre.tarif', rep.vague.prix + ' €'); }
+    // Le règlement est-il proposé ? S'il l'est, le bouton « Régler mon dossard » apparaît.
+    modePaiement = rep.paiement || '';
+    if (!fait.hidden) { affiche(lit(CLE)); }
     // Connexion unique : les éléments data-sso="avec" / "hors" suivent (voir compte.js).
     d.documentElement.classList.toggle('sso', !!rep.sso);
     try { if (rep.sso) { localStorage.setItem('roi.sso', '1'); } else { localStorage.removeItem('roi.sso'); } } catch (e) { /* privé */ }
