@@ -42,7 +42,7 @@ dependencies {
    sous static/, par liste blanche : rien d'autre que ces fichiers n'est servi. */
 val site = listOf(
     "index.html", "assets/**", "fonts/**", "connexion/**", "espace/**", "inscription/**", "pour-qui/**", "admin/**", "controle/**",
-    "cv/**", "v2/**", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-512.png", "og.png",
+    "v2/**", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-512.png", "og.png",
     "robots.txt", "sitemap.xml", "site.webmanifest",
 )
 tasks.processResources {

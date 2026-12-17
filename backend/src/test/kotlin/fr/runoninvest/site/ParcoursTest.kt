@@ -95,7 +95,7 @@ class ParcoursTest {
         val redirection = appel("GET", "/pour-qui?x=1")
         assertEquals(301, redirection.statut)
         assertEquals("/pour-qui/?x=1", redirection.entete("location"))
-        for (p in listOf("/pour-qui/", "/inscription/", "/connexion/", "/espace/", "/admin/", "/controle/", "/cv/", "/v2/")) {
+        for (p in listOf("/pour-qui/", "/inscription/", "/connexion/", "/espace/", "/admin/", "/controle/", "/v2/")) {
             val r = appel("GET", p)
             assertEquals(200, r.statut, p)
             assertTrue(r.entete("content-type")!!.startsWith("text/html"), p)
