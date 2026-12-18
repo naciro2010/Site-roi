@@ -6,12 +6,12 @@ Site officiel de **R.O.I — Run On Investment** : un événement de networking 
 
 Le site est servi par **un backend Kotlin + Spring Boot** (`backend/`), qui porte aussi la préinscription, l'inscription, la connexion et l'espace personnel, sur une base **PostgreSQL**. Voir « La préinscription et la base de données », « Le backend » et « Le compte » plus bas.
 
-## Identité visuelle : charte V3 (19/11/2026)
+## Identité visuelle : charte V4 (18/12/2026)
 
-Le site applique la charte graphique V3, portée depuis le projet de design (écrans Accueil, Pour qui, Inscription, Connexion, Espace).
+Le site applique la charte graphique V4 : celle de la V3 (craie, encre, terracotta, Archivo, le logotype), rendue plus sobre. Des titres en casse de phrase, de l'air, des cartes blanches aux angles adoucis, des filets fins qui prennent la couleur du texte, des ombres diffuses ; la terracotta devient un accent plutôt qu'un aplat (le hero est sur la craie, les sections alternent craie, papier et encre).
 
 - **Palette** : craie `#EFEDE8`, encre `#111111`, terracotta `#B5412B` (accent sur fond clair et aplats), terracotta clair `#D9573C` (le même accent sur l'encre), gris `#8C877E`. Les cinq couleurs sont des variables CSS en tête de `assets/roi.css`.
-- **Typographie** : une seule famille, Archivo variable, auto-hébergée (`fonts/`). 900 étendu en capitales pour les titres, 600 en capitales espacées pour les mentions, 400 pour le texte. JetBrains Mono n'est plus utilisée par ces pages.
+- **Typographie** : une seule famille, Archivo variable, auto-hébergée (`fonts/`). 500-600 en largeur normale et casse de phrase pour les titres, 500 en petites capitales espacées pour les mentions, 400 pour le texte. JetBrains Mono n'est plus utilisée par ces pages.
 - **Logotype** : `ROI`, sans points. R et I en Archivo 900 étendu, O en piste d'athlétisme à trois couloirs. Deux fichiers : `assets/logo.svg` (le dessin de référence, pour les grandes tailles) et `assets/logo-s.svg` (mêmes couloirs, intervalles élargis, pour la nav et le dossard, où le premier se boucherait). Les deux se posent en masque CSS par la classe `.logo` : le logo prend la couleur du texte, sa hauteur se règle par `height`. Le texte courant continue d'écrire « R.O.I. ».
 - **Le dossard** : un prénom, un métier, une distance. Il se remplit pendant la saisie à l'inscription et se retrouve dans l'espace.
 - **Nom** : le site dit « Run On Investment » partout (titres, métadonnées, pied de page, manifeste, image de partage) et signe « We run. We talk. We invest. ». Le compte Instagram garde son identifiant `runoninvest`.
@@ -234,16 +234,26 @@ Le site s'y branche par trois variables (`SSO_ISSUER`, `SSO_CLIENT_SECRET`, `ROI
   - **Ce que la réponse ne contient jamais** : l'e-mail, l'`id`, le SIREN, la voie de justificatif, le hachage de mot de passe, les dates de création et de mise à jour.
 - **CORS.** L'endpoint est fait pour être appelé depuis une autre origine : `Access-Control-Allow-Origin: *` dès que la requête porte un en-tête `Origin` (ce que fait tout navigateur depuis une autre origine), et `Vary: Origin`. Le préflight (`OPTIONS` avec `Origin` et `Access-Control-Request-Method`) répond `200` avec `Access-Control-Allow-Methods` et `Access-Control-Max-Age: 86400` : `GET`, `HEAD` sur `/api/dossier`, plus `POST` et l'en-tête `Content-Type` sur `/api/onboarding`. Une méthode non prévue reçoit `403`. Aucun cookie n'entre en jeu : la session du site reste `SameSite=Lax`, hors de portée de l'app.
 
-## La préinscription en trois questions, puis le règlement simulé
+## La préinscription en trois questions, puis la caisse
 
-Le formulaire de l'accueil tient en trois écrans courts : **vous** (prénom, nom, e-mail), **votre entreprise** (retrouvée dans l'annuaire, puis la fonction et l'objectif), **votre course** (5 ou 10 km, l'accord). Le profil n'est plus demandé ici : il l'est dans le dossier.
+Le formulaire de l'accueil tient en trois écrans courts : **vous** (prénom, nom, e-mail), **votre entreprise** (retrouvée dans l'annuaire, puis la fonction et l'objectif), **votre course** (5 ou 10 km, l'accord). Une seule étape est à l'écran à la fois : la carte s'ajuste à son contenu. Le profil n'est plus demandé ici : il l'est dans le dossier.
 
-Vient ensuite le **règlement du dossard, en simulation** : Apple Pay, Google Pay, PayPal ou carte bancaire, un bouton, un reçu.
+Vient ensuite **la caisse** (`assets/caisse.js`), telle qu'elle sera une fois le prestataire de paiement branché : Apple Pay, Google Pay et PayPal en un geste (chacun ouvre sa feuille de confirmation), ou la carte bancaire, avec ses contrôles (numéro et clé de Luhn, marque reconnue, expiration, cryptogramme) et la vérification 3-D Secure de la banque.
 
-> ⚠️ **Aucun prestataire de paiement n'est branché.** Rien n'est débité, aucune coordonnée bancaire n'est demandée, reçue ni stockée, et l'écran le dit en toutes lettres. Un règlement simulé **ne confirme pas le dossard** : il ne change pas l'état du dossier et n'émet aucun billet. Le dossard ne se confirme que par la billetterie (dossier validé, règlement enregistré par l'organisation). `ROI_PAIEMENT` se passe à `ferme` avant l'ouverture réelle, ou se remplace par un vrai encaissement.
+> ⚠️ **Le prestataire de paiement est simulé, en mode test.** Rien n'est débité, et la caisse porte la mention « Mode test ». Le numéro complet, l'expiration et le cryptogramme ne quittent jamais le navigateur : seuls la marque et les quatre derniers chiffres sont envoyés et gardés. Un règlement simulé **ne confirme pas le dossard** : il ne change pas l'état du dossier et n'émet aucun billet. Le jour où le compte est ouvert, une implémentation de l'interface `Psp` (backend, `PaiementController.kt`) remplace `PspSimule`, et `ROI_PAIEMENT` passe à `ferme`.
 
-- **Ce que fait le règlement simulé** : `POST /api/paiement { jeton, moyen }` enregistre une ligne dans `paiements_simules` (mode `simulation`, reçu `SIM-…`, montant de la vague gardée) et rend le reçu. La table `paiements`, elle, ne porte que les règlements encaissés de la billetterie. Régler deux fois rend le même reçu. `GET /api/paiement?jeton=` le relit.
-- **Ce que voit la personne** : « Votre place est réservée », le reçu marqué « simulation, aucun débit », et le bouton vers l'application (son lien personnel l'y identifie). Les étapes de l'admission restent celles du dossier : un règlement simulé n'en coche aucune.
+Les cartes d'essai, comme chez les prestataires :
+
+| Carte | Issue |
+|---|---|
+| `4242 4242 4242 4242` | acceptée |
+| `4000 0025 0000 3155` | acceptée après la vérification 3-D Secure |
+| `4000 0000 0000 0002` | refusée par la banque |
+| `4000 0000 0000 9995` | refusée, fonds insuffisants |
+| `…0069` | refusée, carte expirée |
+
+- **Ce que fait le règlement simulé** : `POST /api/paiement { jeton, moyen, carte?: { marque, fin } }` demande l'accord du prestataire simulé, puis enregistre une ligne dans `paiements_simules` (mode `simulation`, prestataire `simule`, reçu `SIM-…`, détail « Visa •••• 4242 » ou « Apple Pay », montant de la vague gardée) et rend le reçu. Un refus répond `402 { erreur, refus }` et n'enregistre rien. La table `paiements`, elle, ne porte que les règlements encaissés de la billetterie. Régler deux fois rend le même reçu. `GET /api/paiement?jeton=` le relit.
+- **Ce que voit la personne** : « Votre place est réservée », le reçu (« Visa •••• 4242 · mode test »), et le bouton vers l'application (son lien personnel l'y identifie). Les étapes de l'admission restent celles du dossier : un règlement simulé n'en coche aucune.
 - **« Régler plus tard »** garde la préinscription ; le bouton « Régler mon dossard » reste dans la confirmation.
 - **L'export d'administration** porte une colonne `paiement` : `simulation` pour ces dossiers, vide sinon ; la colonne `dossard` porte le numéro du billet émis.
 - `/api/sante` annonce `paiement: simulation | ferme` ; en `ferme`, le formulaire s'arrête à la préinscription, comme avant.

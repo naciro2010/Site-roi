@@ -45,7 +45,7 @@
   }]
 }
 </script>
-<link rel="stylesheet" href="./assets/roi.css?v=13">
+<link rel="stylesheet" href="./assets/roi.css?v=14">
 
 <script type="application/ld+json">
 {
@@ -132,12 +132,12 @@
 
 <main id="top">
 
-<section aria-label="R.O.I. Run On Investment" class="fond-terre">
+<section aria-label="R.O.I. Run On Investment" class="fond-craie hero">
 <div class="m-0 mx-auto p-0 pt-g pb-e3 px-g max-xl">
 <div class="cap gap-y-2 gap-x-6 flex retour entre"><span>Édition 01 · Paris La Défense · Septembre 2027</span><span>Préinscriptions ouvertes</span></div>
 <div class="hero-grille mt-e3">
 <div class="hero-texte min-0">
-<h1 class="titre-xl equilibre m-0">Courir côte à côte. Conclure face à face.</h1>
+<h1 class="titre-xl equilibre m-0">Courir côte à côte. <span class="c-terre">Conclure face à face.</span></h1>
 <p class="chapo soigne m-0 mt-e2 mesure-s">R.O.I. réunit à Paris La Défense dirigeants, entrepreneurs, investisseurs et décideurs sur une même ligne de départ. La matinée se court à allure de conversation, sur 5 ou 10&nbsp;kilomètres&nbsp;; l'après-midi se consacre, dans la Plenitude Arena, à des rendez-vous d'affaires convenus d'un commun accord.</p>
 </div>
 <div class="hero-faits min-0">
@@ -190,13 +190,13 @@
 <label><input type="radio" name="distance" value="10" checked><span>10 km</span></label>
 </div>
 <p id="pre-distance-aide" class="champ-aide">Départ commun à 10&nbsp;h pour les deux distances&nbsp;: la course se vit ensemble, à allure de conversation.</p>
-<label class="consent p-4 mt-5 gap-4 flex ai-debut main"><input class="m-0 mt-1 fixe" type="checkbox" name="consent" required aria-describedby="pre-consent-err"><span class="t-3 lh-texte coupe min-0">J'accepte que R.O.I. traite ces informations afin d'instruire ma préinscription et de constituer mon profil dans l'application. Suppression sur simple demande à <a class="c-terre" href="mailto:contact@runoninvestment.com">contact@runoninvestment.com</a>.</span></label>
+<label class="consent p-4 mt-5 gap-4 flex ai-debut main"><input class="m-0 mt-1 fixe" type="checkbox" name="consent" required aria-describedby="pre-consent-err"><span class="t-3 lh-texte coupe min-0">J'accepte que R.O.I. traite ces informations afin d'instruire ma préinscription et de constituer mon profil dans l'application. Suppression sur simple demande à <span class="sans-retour"><a class="c-terre" href="mailto:contact@runoninvestment.com">contact@runoninvestment.com</a>.</span></span></label>
 <span id="pre-consent-err" data-t="e.consent" class="champ-err"></span>
 </fieldset>
 </div>
 
 <div class="pre-actions">
-<button type="button" class="btn btn-contour pre-retour" hidden><span aria-hidden="true">←</span><span>Retour</span></button>
+<button type="button" class="btn btn-contour pre-retour" aria-label="Retour" hidden><span aria-hidden="true">←</span><span class="pre-retour-txt" aria-hidden="true">Retour</span></button>
 <button type="submit" class="btn btn-terre pre-envoi"><span data-libelle>Réserver mon dossard</span><span aria-hidden="true">→</span></button>
 </div>
 <ul class="pre-gages liste-nue">
@@ -222,27 +222,32 @@
 <p class="champ-aide m-0 mt-3">Référence égarée&nbsp;? Constituez votre dossier avec la même adresse&nbsp;: votre préinscription et votre tarif sont repris. <a class="c-terre" href="./inscription/">Constituer mon dossier</a></p>
 </form>
 
-<form id="pre-paie" class="sans-contour" hidden tabindex="-1" novalidate aria-labelledby="paie-titre">
+<form id="pre-paie" class="sans-contour caisse" hidden tabindex="-1" novalidate aria-labelledby="paie-titre">
 <p class="cap c-terre m-0">✓ Préinscription enregistrée · <span data-t="paie.reference"></span></p>
 <h2 class="titre-m pre-titre m-0 mt-3" id="paie-titre">Réglez votre dossard.</h2>
-<p class="encart"><b class="cap-s c-terre">Simulation.</b> Le paiement en ligne n'est pas encore ouvert&nbsp;: <b>aucun montant n'est débité</b> et aucune coordonnée bancaire ne vous est demandée. Ce règlement fictif confirme votre dossard et vous ouvre l'application.</p>
-<dl class="m-0 trait-h">
-<div class="fiche-ligne"><dt class="fiche-dt" data-t="paie.detail">Dossard</dt><dd class="fiche-dd paie-montant" data-t="paie.montant"></dd></div>
+<dl class="caisse-recap">
+<div><dt data-t="paie.detail">Dossard</dt><dd data-t="paie.montant"></dd></div>
+<div class="caisse-total"><dt>Total TTC</dt><dd data-t="paie.montant"></dd></div>
 </dl>
-<fieldset class="moyens-cadre">
-<legend class="etq-champ">Moyen de règlement</legend>
-<div class="moyens" role="radiogroup" aria-label="Moyen de règlement">
-<label><input type="radio" name="moyen" value="applepay" checked><span><b>Apple Pay</b></span></label>
-<label><input type="radio" name="moyen" value="googlepay"><span><b>Google Pay</b></span></label>
-<label><input type="radio" name="moyen" value="paypal"><span><b>PayPal</b></span></label>
-<label><input type="radio" name="moyen" value="carte"><span><b>Carte bancaire</b></span></label>
+<div class="caisse-express" role="group" aria-label="Paiement express">
+<button type="button" class="pay pay-apple" data-portefeuille="applepay" aria-label="Payer avec Apple Pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Pay</span></button>
+<button type="button" class="pay pay-google" data-portefeuille="googlepay" aria-label="Payer avec Google Pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>Pay</span></button>
+<button type="button" class="pay pay-paypal" data-portefeuille="paypal" aria-label="Payer avec PayPal"><span class="pp-pay">Pay</span><span class="pp-pal">Pal</span></button>
 </div>
-</fieldset>
-<p role="status" aria-live="polite" class="form-msg haut" data-t="paie.msg"></p>
+<p class="caisse-ou"><span>ou par carte bancaire</span></p>
+<input type="hidden" name="moyen" value="carte">
+<div class="caisse-carte">
+<div class="caisse-champ caisse-numero"><label for="cb-numero" class="etq-champ">Numéro de carte</label><div class="rel"><input id="cb-numero" class="champ" name="cbnumero" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23" aria-describedby="cb-numero-err" spellcheck="false"><span class="cb-marque" data-marque="" aria-hidden="true"></span></div><span id="cb-numero-err" class="champ-err"></span></div>
+<div class="caisse-champ"><label for="cb-exp" class="etq-champ">Expiration</label><input id="cb-exp" class="champ" name="cbexp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / AA" maxlength="7" aria-describedby="cb-exp-err"><span id="cb-exp-err" class="champ-err"></span></div>
+<div class="caisse-champ"><label for="cb-cvc" class="etq-champ">Cryptogramme</label><input id="cb-cvc" class="champ" name="cbcvc" inputmode="numeric" autocomplete="cc-csc" placeholder="CVC" maxlength="4" aria-describedby="cb-cvc-err"><span id="cb-cvc-err" class="champ-err"></span></div>
+<div class="caisse-champ caisse-nom"><label for="cb-nom" class="etq-champ">Titulaire de la carte</label><input id="cb-nom" class="champ" name="cbnom" autocomplete="cc-name" autocapitalize="characters" placeholder="Prénom Nom" maxlength="60" aria-describedby="cb-nom-err"><span id="cb-nom-err" class="champ-err"></span></div>
+</div>
+<p role="alert" aria-live="assertive" class="form-msg haut" data-t="paie.msg"></p>
 <div class="pre-actions">
-<button type="submit" class="btn btn-terre pre-envoi"><span data-t="paie.libelle">Régler</span><span aria-hidden="true">→</span></button>
+<button type="submit" class="btn btn-terre pre-envoi caisse-payer"><span class="caisse-cadenas" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M4.5 7V5a3.5 3.5 0 1 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7h.5zm1.5 0h4V5a2 2 0 1 0-4 0v2z"/></svg></span><span data-t="paie.libelle">Payer</span></button>
 </div>
-<p class="t-3 m-0 mt-4"><button type="button" data-action="paiePlusTard" class="btn-lien">Régler plus tard</button></p>
+<p class="caisse-note"><span class="caisse-test">Mode test</span> Paiement chiffré, aucune somme n'est débitée tant que l'encaissement n'est pas ouvert. Carte d'essai&nbsp;: 4242&nbsp;4242&nbsp;4242&nbsp;4242.</p>
+<p class="t-3 m-0 mt-2"><button type="button" data-action="paiePlusTard" class="btn-lien">Régler plus tard</button></p>
 </form>
 
 <div id="pre-ok" class="sans-contour" hidden tabindex="-1">
@@ -372,11 +377,11 @@
 </div>
 </section>
 
-<section id="arena" class="sec differee fond-terre">
+<section id="arena" class="sec differee fond-papier">
 <div class="wrap">
 <div class="entete">
 <div>
-<p class="cap m-0">03 · Les rencontres</p>
+<p class="cap c-terre m-0">03 · Les rencontres</p>
 <h2 class="titre-l equilibre m-0 mt-e1">Des rendez-vous d'affaires convenus d'un commun accord.</h2>
 </div>
 <p class="chapo">La ligne franchie, l'Arena accueille le déjeuner, les rendez-vous, les prises de parole et la soirée. <b>Vous sollicitez un créneau depuis l'application&nbsp;; la rencontre se confirme dès lors que votre interlocuteur y consent à son tour.</b></p>
@@ -569,14 +574,14 @@
 </div>
 </section>
 
-<section class="fond-terre p-0 py-e5" id="rejoindre">
+<section class="fond-encre p-0 py-e5" id="rejoindre">
 <div class="wrap">
 <h2 class="titre-xl equilibre m-0">Prenez place sur la ligne de départ.</h2>
 <div class="mt-e3 pt-e2 gap-y-6 gap-x-8 flex retour ai-fin trait-craie-h">
 <p class="chapo m-0 base-l mesure">Édition 01 · Paris La Défense · Septembre 2027. La préinscription demande une minute et n'engage aucun règlement avant la validation de votre dossier.</p>
 <div class="gap-y-4 gap-x-5 flex retour ai-centre">
-<a href="#preinscription" class="btn btn-craie"><span>Réserver mon dossard</span><span aria-hidden="true">→</span></a>
-<a class="cap-s c-craie" href="./connexion/">Déjà inscrit&nbsp;? Accéder à mon espace</a>
+<a href="#preinscription" class="btn btn-terre"><span>Réserver mon dossard</span><span aria-hidden="true">→</span></a>
+<a class="t-2 lien-craie" href="./connexion/">Déjà inscrit&nbsp;? Accéder à mon espace</a>
 </div>
 </div>
 </div>
@@ -661,6 +666,7 @@
 <a class="cta-fixe" href="#preinscription"><span>Se préinscrire</span><span aria-hidden="true">→</span></a>
 
 <script src="./assets/roi.js?v=9"></script>
+<script src="./assets/caisse.js?v=1" defer></script>
 <script src="./assets/preinscription.js?v=11"></script>
 </body>
 </html>

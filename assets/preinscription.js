@@ -73,11 +73,11 @@
     });
     pose('pre.statut', pre.dossard ? 'Dossard nº ' + pre.dossard + ' confirmé.' : s[1]); pose('pre.suite', s[2]); pose('pre.copie', '');
     // Un règlement simulé se dit tel quel : rien n'a été débité, et le dossard reste à confirmer par l'organisation.
-    if (simule && !dossard) { pose('pre.suite', 'Règlement simulé : aucun montant n\'a été débité. L\'application vous est ouverte ; votre dossard sera confirmé une fois votre dossier validé.'); }
+    if (simule && !dossard) { pose('pre.suite', 'Paiement reçu en mode test : aucun montant n\'a été débité. L\'application vous est ouverte ; votre dossard sera confirmé une fois votre dossier validé.'); }
     var ligneRecu = $('#pre-recu');
     if (ligneRecu) {
       ligneRecu.hidden = !recu;
-      if (recu) { pose('pre.recu', recu.reference + ' · ' + (MOYENS[recu.moyen] || recu.moyen) + (simule ? ' · simulation, aucun débit' : '')); }
+      if (recu) { pose('pre.recu', recu.reference + ' · ' + (recu.detail || MOYENS[recu.moyen] || recu.moyen) + (simule ? ' · mode test' : '')); }
     }
     // Tant que le dossard n'est pas réglé, le règlement reste à portée de main.
     var regler = $('#pre-regler');
@@ -191,7 +191,10 @@
     if (chemin.indexOf('api/paiement') === 0) {
       var moi = lit(CLE);
       if (methode !== 'POST' || !moi) { return rep(200, { mode: 'simulation', paiement: moi && moi.paiement || null }); }
-      return rep(200, { preinscription: moi, paiement: moi.paiement || { reference: 'SIM-APERCU', mode: 'simulation', moyen: c.moyen, montant: (moi.vague || vague).prix } });
+      var fin = c.carte && c.carte.fin, refus = { '0002': 'Votre banque a refusé ce paiement. Essayez une autre carte ou un autre moyen.', '9995': 'Le paiement a été refusé : fonds insuffisants. Essayez une autre carte.', '0069': 'Cette carte a expiré. Essayez une autre carte.' };
+      if (c.moyen === 'carte' && refus[fin]) { return rep(402, { erreur: refus[fin], refus: 'refus' }); }
+      var detail = c.moyen === 'carte' ? ({ visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express' }[c.carte.marque] || 'Carte') + ' •••• ' + fin : MOYENS[c.moyen];
+      return rep(200, { preinscription: moi, paiement: moi.paiement || { reference: 'SIM-APERCU', mode: 'simulation', moyen: c.moyen, detail: detail, montant: (moi.vague || vague).prix } });
     }
     if (chemin.indexOf('api/invitation') === 0 || chemin.indexOf('api/onboarding') === 0 || chemin.indexOf('api/dossier') === 0) { return rep(404, { erreur: 'Aperçu sans serveur.' }); }
     var email = String(c.email || '').trim().toLowerCase(), erreurs = verifie(c);
@@ -295,43 +298,45 @@
     form.addEventListener('reset', function () { retient(null); });
   })();
 
-  /* ---- Le règlement du dossard (simulation) ----
-     Après la préinscription, le dossard se règle : un moyen à choisir, un
-     bouton. Rien n'est débité et aucune coordonnée bancaire n'est demandée ; le
-     serveur confirme le dossard (POST api/paiement) et rend un reçu « SIM-… ». */
+  /* ---- Le règlement du dossard ----
+     Après la préinscription, le dossard se règle dans la caisse (assets/caisse.js) :
+     Apple Pay, Google Pay, PayPal ou carte bancaire. Le prestataire est simulé
+     côté serveur tant que le compte n'est pas ouvert : rien n'est débité, et le
+     navigateur n'envoie jamais que la marque et les quatre derniers chiffres de la carte. */
   function ouvrePaie(pre, focus) {
     if (!paie || !pre) { return; }
-    var prix = pre.vague ? pre.vague.prix + ' €' : '';
+    var prix = pre.vague ? euros(pre.vague.prix) : '';
     pose('paie.reference', pre.reference);
-    pose('paie.detail', 'Dossard' + (DISTANCES[pre.distance] ? ' · ' + DISTANCES[pre.distance] : ''));
+    pose('paie.detail', 'Dossard R.O.I.' + (DISTANCES[pre.distance] ? ' · ' + DISTANCES[pre.distance] : ''));
     pose('paie.montant', prix);
-    pose('paie.libelle', 'Régler ' + prix);
+    pose('paie.libelle', 'Payer ' + prix);
     pose('paie.msg', '');
     form.hidden = true; fait.hidden = true; paie.hidden = false;
     if (rappel) { rappel.hidden = true; }
+    if (window.roiCaisse) { window.roiCaisse.prepare(pre); }
     if (focus) { paie.focus({ preventScroll: true }); bloc.scrollIntoView({ block: 'nearest' }); }
   }
-  if (paie) {
-    paie.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var pre = lit(CLE), bouton = $('button[type=submit]', paie), moyen = (paie.elements.moyen || {}).value || '';
-      if (!pre || bouton.disabled) { return; }
-      bouton.disabled = true; bouton.setAttribute('aria-busy', 'true');
-      pose('paie.libelle', 'Règlement en cours…'); pose('paie.msg', '');
-      var fin = function () { bouton.disabled = false; bouton.setAttribute('aria-busy', 'false'); pose('paie.libelle', 'Régler ' + (pre.vague ? pre.vague.prix + ' €' : '')); };
-      // Une seconde au moins : le temps de voir que quelque chose se passe.
-      var attente = new Promise(function (ok) { setTimeout(ok, 900); });
-      Promise.all([appel('POST', 'api/paiement', { jeton: pre.jeton, moyen: moyen }), attente]).then(function (r) {
-        var rep = r[0];
-        fin();
-        if (rep._status >= 400 || !rep.preinscription) { pose('paie.msg', (rep.champs && rep.champs.moyen) || rep.erreur || 'Le règlement n\'a pas abouti. Veuillez réessayer.'); return; }
-        var suite = rep.preinscription;
-        suite.jeton = pre.jeton; suite.siren = pre.siren || ''; suite.paiement = rep.paiement;
-        ecrit(CLE, suite);
-        affiche(suite, true);
-      }).catch(function () { fin(); pose('paie.msg', 'Le service est momentanément indisponible. Votre préinscription est enregistrée : vous pourrez régler plus tard.'); });
+  function euros(n) { return Number(n).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }); }
+  /* Le règlement lui-même, appelé par la caisse. Rend { ok, message } ;
+     en cas de succès, la préinscription passe à l'état réglé. */
+  window.roiRegler = function (moyen, carte) {
+    var pre = lit(CLE);
+    if (!pre) { return Promise.resolve({ ok: false, message: 'Préinscription introuvable dans ce navigateur.' }); }
+    var corps = { jeton: pre.jeton, moyen: moyen };
+    if (carte) { corps.carte = carte; }
+    return appel('POST', 'api/paiement', corps).then(function (rep) {
+      if (rep._status >= 400 || !rep.preinscription) {
+        return { ok: false, refus: rep.refus || '', message: (rep.champs && (rep.champs.carte || rep.champs.moyen)) || rep.erreur || 'Le paiement n\'a pas abouti. Veuillez réessayer.' };
+      }
+      var suite = rep.preinscription;
+      suite.jeton = pre.jeton; suite.siren = pre.siren || ''; suite.paiement = rep.paiement;
+      ecrit(CLE, suite);
+      return { ok: true, paiement: rep.paiement, termine: function () { affiche(suite, true); } };
+    }, function () {
+      return { ok: false, message: 'Le service est momentanément indisponible. Votre préinscription est enregistrée : vous pourrez régler plus tard.' };
     });
-  }
+  };
+  window.roiPreActuelle = function () { return lit(CLE); };
   $$('[data-action="paiePlusTard"]').forEach(function (b) { b.addEventListener('click', function () { affiche(lit(CLE), true); }); });
   $$('[data-action="paieOuvrir"]').forEach(function (b) { b.addEventListener('click', function () { ouvrePaie(lit(CLE), true); }); });
 

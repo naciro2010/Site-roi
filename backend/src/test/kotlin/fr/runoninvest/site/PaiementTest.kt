@@ -110,14 +110,52 @@ class PaiementTest {
     }
 
     @Test
-    fun `aucune donnee de carte n'est acceptee ni gardee`() {
+    fun `aucune donnee de carte n'est gardee - seulement la marque et les quatre derniers chiffres`() {
         val pre = preinscrit()
-        // Un numéro envoyé par erreur est ignoré : le corps n'a pas de champ pour lui.
-        val r = appel("POST", "/api/paiement", mapOf("jeton" to pre.jeton, "moyen" to "carte", "numero" to "4242424242424242", "cvc" to "123"))
+        // Un numéro complet ou un cryptogramme envoyés par erreur sont ignorés : le corps n'a pas de champ pour eux.
+        val r = appel(
+            "POST", "/api/paiement",
+            mapOf("jeton" to pre.jeton, "moyen" to "carte", "numero" to "4242424242424242", "cvc" to "123", "carte" to mapOf("marque" to "visa", "fin" to "4242", "numero" to "4242424242424242", "cvc" to "123")),
+        )
         assertEquals(200, r.statusCode(), r.body())
-        assertFalse("4242" in r.body())
+        assertFalse("4242424242424242" in r.body())
+        assertFalse("123" in corps(r).path("paiement").toString())
+        assertEquals("Visa •••• 4242", corps(r).path("paiement").path("detail").asString())
+        assertEquals("simule", corps(r).path("paiement").path("psp").asString())
         val colonnes = jdbc.sql("SELECT column_name FROM information_schema.columns WHERE table_name = 'paiements_simules'").query(String::class.java).list()
-        assertEquals(setOf("id", "dossier_id", "reference", "mode", "moyen", "montant", "etat_avant", "cree"), colonnes.toSet())
+        assertEquals(setOf("id", "dossier_id", "reference", "mode", "moyen", "montant", "etat_avant", "cree", "psp", "detail"), colonnes.toSet())
+    }
+
+    @Test
+    fun `une carte sans ses quatre chiffres est a revoir`() {
+        val pre = preinscrit()
+        val r = appel("POST", "/api/paiement", mapOf("jeton" to pre.jeton, "moyen" to "carte", "carte" to mapOf("marque" to "visa", "fin" to "42a")))
+        assertEquals(422, r.statusCode())
+        assertTrue(corps(r).path("champs").has("carte"))
+        assertTrue(corps(appel("GET", "/api/paiement?jeton=${pre.jeton}")).path("paiement").isNull)
+    }
+
+    @Test
+    fun `le prestataire simule refuse les cartes de test refusees, et rien n'est regle`() {
+        val pre = preinscrit()
+        for ((fin, code) in listOf("0002" to "carte_refusee", "9995" to "fonds_insuffisants", "0069" to "carte_expiree")) {
+            val r = appel("POST", "/api/paiement", mapOf("jeton" to pre.jeton, "moyen" to "carte", "carte" to mapOf("marque" to "visa", "fin" to fin)))
+            assertEquals(402, r.statusCode(), r.body())
+            assertEquals(code, corps(r).path("refus").asString())
+            assertTrue(corps(r).path("erreur").asString().isNotBlank())
+        }
+        assertTrue(corps(appel("GET", "/api/paiement?jeton=${pre.jeton}")).path("paiement").isNull)
+        // Une autre carte, ensuite, passe.
+        val ok = appel("POST", "/api/paiement", mapOf("jeton" to pre.jeton, "moyen" to "carte", "carte" to mapOf("marque" to "mastercard", "fin" to "4444")))
+        assertEquals(200, ok.statusCode(), ok.body())
+        assertEquals("Mastercard •••• 4444", corps(ok).path("paiement").path("detail").asString())
+    }
+
+    @Test
+    fun `un portefeuille garde son nom comme detail`() {
+        val pre = preinscrit()
+        val r = appel("POST", "/api/paiement", mapOf("jeton" to pre.jeton, "moyen" to "applepay"))
+        assertEquals("Apple Pay", corps(r).path("paiement").path("detail").asString())
     }
 
     @Test
